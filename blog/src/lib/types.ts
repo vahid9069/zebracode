@@ -66,6 +66,8 @@ export interface PostSummary {
     author: Author;
     featuredImage?: FeaturedImage;
     seo?: RankMathSeo;
+    views?: number;
+    likes?: number;
 }
 
 export interface AdCampaign {
@@ -103,6 +105,7 @@ export interface PostComment {
     content: string;
     date: string;
     isAdmin?: boolean;
+    likes?: number;
 }
 
 export interface SiteSocialLinks {
@@ -121,4 +124,6 @@ export interface Post extends PostSummary {
     disableAds?: boolean;
     ads?: AdCampaign[];
     comments?: PostComment[];
+    audioUrl?: string;
+    audioDuration?: string;
 }

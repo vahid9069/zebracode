@@ -1,6 +1,7 @@
 import { createElement, useState, useEffect } from '@wordpress/element';
 import { Card, CardBody, CardHeader, Button, Spinner, Notice } from '@wordpress/components';
 import { apiFetch } from '../utils/api';
+import Pagination from './Pagination';
 
 export default function SocialBroadcastCard() {
   const [loading, setLoading] = useState(true);
@@ -9,6 +10,8 @@ export default function SocialBroadcastCard() {
   const [testingPlatform, setTestingPlatform] = useState(null);
   const [testingReminder, setTestingReminder] = useState(false);
   const [sendingPostId, setSendingPostId] = useState(null);
+  const [postsPage, setPostsPage] = useState(1);
+  const postsPageSize = 8;
   const [notice, setNotice] = useState(null);
   const [secretCopied, setSecretCopied] = useState(false);
 
@@ -482,7 +485,9 @@ export default function SocialBroadcastCard() {
                       </tr>
                     </thead>
                     <tbody>
-                      {posts.map((p) => (
+                      {posts
+                        .slice((postsPage - 1) * postsPageSize, postsPage * postsPageSize)
+                        .map((p) => (
                         <tr key={p.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
                           <td style={{ padding: '8px 12px', fontWeight: 500 }}>{p.title}</td>
                           <td style={{ padding: '8px 12px' }}>
@@ -508,6 +513,12 @@ export default function SocialBroadcastCard() {
                       ))}
                     </tbody>
                   </table>
+                  <Pagination
+                    currentPage={postsPage}
+                    totalItems={posts.length}
+                    pageSize={postsPageSize}
+                    onPageChange={setPostsPage}
+                  />
                 </div>
               </div>
             )}

@@ -220,6 +220,24 @@ class Rest_Controller {
             ],
         ]);
 
+        // Article-to-Audio (TTS & ArvanCloud S3) management endpoints
+        register_rest_route(self::NAMESPACE, '/audio', [
+            [
+                'methods'             => \WP_REST_Server::READABLE,
+                'callback'            => [$this, 'handle_get_audio'],
+                'permission_callback' => function () {
+                    return current_user_can('edit_posts');
+                },
+            ],
+            [
+                'methods'             => \WP_REST_Server::CREATABLE,
+                'callback'            => [$this, 'handle_post_audio'],
+                'permission_callback' => function () {
+                    return current_user_can('edit_posts');
+                },
+            ],
+        ]);
+
         // Register Headless Blog & SEO public and management routes
         (new Headless_Controller())->register_routes();
 
@@ -286,6 +304,24 @@ class Rest_Controller {
             [
                 'methods'             => \WP_REST_Server::CREATABLE,
                 'callback'            => [$this, 'handle_post_web_trends'],
+                'permission_callback' => function () {
+                    return current_user_can('edit_posts');
+                },
+            ],
+        ]);
+
+        // Article-to-Audio (TTS & ArvanCloud S3) management endpoints
+        register_rest_route(self::NAMESPACE, '/audio', [
+            [
+                'methods'             => \WP_REST_Server::READABLE,
+                'callback'            => [$this, 'handle_get_audio'],
+                'permission_callback' => function () {
+                    return current_user_can('edit_posts');
+                },
+            ],
+            [
+                'methods'             => \WP_REST_Server::CREATABLE,
+                'callback'            => [$this, 'handle_post_audio'],
                 'permission_callback' => function () {
                     return current_user_can('edit_posts');
                 },
@@ -376,6 +412,24 @@ class Rest_Controller {
             ],
         ]);
 
+        // Article-to-Audio (TTS & ArvanCloud S3) management endpoints
+        register_rest_route(self::NAMESPACE, '/audio', [
+            [
+                'methods'             => \WP_REST_Server::READABLE,
+                'callback'            => [$this, 'handle_get_audio'],
+                'permission_callback' => function () {
+                    return current_user_can('edit_posts');
+                },
+            ],
+            [
+                'methods'             => \WP_REST_Server::CREATABLE,
+                'callback'            => [$this, 'handle_post_audio'],
+                'permission_callback' => function () {
+                    return current_user_can('edit_posts');
+                },
+            ],
+        ]);
+
         register_rest_route(self::NAMESPACE, '/tools/sync', [
             'methods'             => \WP_REST_Server::CREATABLE,
             'callback'            => [$this, 'handle_sync_tools'],
@@ -442,6 +496,24 @@ class Rest_Controller {
             ],
         ]);
 
+        // Article-to-Audio (TTS & ArvanCloud S3) management endpoints
+        register_rest_route(self::NAMESPACE, '/audio', [
+            [
+                'methods'             => \WP_REST_Server::READABLE,
+                'callback'            => [$this, 'handle_get_audio'],
+                'permission_callback' => function () {
+                    return current_user_can('edit_posts');
+                },
+            ],
+            [
+                'methods'             => \WP_REST_Server::CREATABLE,
+                'callback'            => [$this, 'handle_post_audio'],
+                'permission_callback' => function () {
+                    return current_user_can('edit_posts');
+                },
+            ],
+        ]);
+
         // CI/CD Blog Deployment & GitHub Actions monitor
         register_rest_route(self::NAMESPACE, '/deploy', [
             [
@@ -496,6 +568,24 @@ class Rest_Controller {
             [
                 'methods'             => \WP_REST_Server::CREATABLE,
                 'callback'            => [$this, 'handle_post_web_trends'],
+                'permission_callback' => function () {
+                    return current_user_can('edit_posts');
+                },
+            ],
+        ]);
+
+        // Article-to-Audio (TTS & ArvanCloud S3) management endpoints
+        register_rest_route(self::NAMESPACE, '/audio', [
+            [
+                'methods'             => \WP_REST_Server::READABLE,
+                'callback'            => [$this, 'handle_get_audio'],
+                'permission_callback' => function () {
+                    return current_user_can('edit_posts');
+                },
+            ],
+            [
+                'methods'             => \WP_REST_Server::CREATABLE,
+                'callback'            => [$this, 'handle_post_audio'],
                 'permission_callback' => function () {
                     return current_user_can('edit_posts');
                 },
@@ -3785,5 +3875,100 @@ class Rest_Controller {
         } catch (\Throwable $e) {
             return new \WP_REST_Response(['success' => false, 'message' => 'خطا در تولید مقاله: ' . $e->getMessage()], 500);
         }
+    }
+
+    /**
+     * Get Article-to-Audio (TTS + ArvanCloud S3) settings and post audio status.
+     */
+    public function handle_get_audio(\WP_REST_Request $request): \WP_REST_Response {
+        $settings = \OmniAI\Modules\Audio_Generator::get_settings();
+        $secret = $settings['s3_secret_key'] ?? '';
+        $tts_key = $settings['openai_api_key'] ?? '';
+
+        $posts = get_posts([
+            'post_type'      => 'post',
+            'post_status'    => ['publish', 'draft'],
+            'posts_per_page' => 50,
+            'orderby'        => 'date',
+            'order'          => 'DESC',
+        ]);
+
+        $posts_data = [];
+        foreach ($posts as $p) {
+            $audio_url = get_post_meta($p->ID, \OmniAI\Modules\Audio_Generator::META_AUDIO_URL, true);
+            $duration  = get_post_meta($p->ID, \OmniAI\Modules\Audio_Generator::META_DURATION, true);
+            $posts_data[] = [
+                'id'             => (int) $p->ID,
+                'title'          => $p->post_title,
+                'status'         => $p->post_status,
+                'audio_url'      => $audio_url ?: '',
+                'audio_duration' => $duration ?: '',
+            ];
+        }
+
+        return new \WP_REST_Response([
+            'success'  => true,
+            'settings' => [
+                'enabled'        => !empty($settings['enabled']),
+                'tts_provider'   => $settings['tts_provider'] ?? 'gemini',
+                'gemini_model'   => $settings['gemini_model'] ?? 'gemini-2.5-flash-preview-tts',
+                'gemini_voice'   => $settings['gemini_voice'] ?? 'Kore',
+                'openai_model'   => $settings['openai_model'],
+                'openai_voice'   => $settings['openai_voice'],
+                'has_tts_key'    => !empty($tts_key),
+                's3_enabled'     => !empty($settings['s3_enabled']),
+                's3_endpoint'    => $settings['s3_endpoint'],
+                's3_region'      => $settings['s3_region'],
+                's3_bucket'      => $settings['s3_bucket'],
+                's3_access_key'  => $settings['s3_access_key'],
+                'has_s3_secret'  => !empty($secret),
+                's3_secret_mask' => !empty($secret) ? (substr($secret, 0, 4) . '••••' . substr($secret, -4)) : '',
+                's3_public_base' => $settings['s3_public_base'],
+            ],
+            'posts' => $posts_data,
+        ], 200);
+    }
+
+    /**
+     * Save audio settings or generate/delete audio for a specific post.
+     */
+    public function handle_post_audio(\WP_REST_Request $request): \WP_REST_Response {
+        $params = $request->get_json_params() ?: $request->get_params();
+        $action = sanitize_text_field($params['action'] ?? 'save_settings');
+
+        if ($action === 'save_settings') {
+            $res = \OmniAI\Modules\Audio_Generator::save_settings($params);
+            return new \WP_REST_Response($res, 200);
+        }
+
+        $post_id = absint($params['post_id'] ?? 0);
+        if ($post_id <= 0) {
+            return new \WP_REST_Response(['success' => false, 'message' => 'شناسه مقاله نامعتبر است.'], 400);
+        }
+
+        if ($action === 'delete_audio') {
+            $res = \OmniAI\Modules\Audio_Generator::delete_for_post($post_id);
+            return new \WP_REST_Response($res, 200);
+        }
+
+        if ($action === 'get_prompt') {
+            $res = \OmniAI\Modules\Audio_Generator::build_audio_prompt($post_id);
+            return new \WP_REST_Response($res, !empty($res['success']) ? 200 : 400);
+        }
+
+        if ($action === 'get_summary_script') {
+            $res = \OmniAI\Modules\Audio_Generator::build_summary_script($post_id);
+            return new \WP_REST_Response($res, !empty($res['success']) ? 200 : 400);
+        }
+
+        if ($action === 'save_manual_audio') {
+            $audio_url = (string) ($params['audio_url'] ?? '');
+            $duration  = (string) ($params['duration'] ?? '');
+            $res = \OmniAI\Modules\Audio_Generator::save_manual_audio($post_id, $audio_url, $duration);
+            return new \WP_REST_Response($res, !empty($res['success']) ? 200 : 400);
+        }
+
+        $res = \OmniAI\Modules\Audio_Generator::generate_for_post($post_id);
+        return new \WP_REST_Response($res, !empty($res['success']) ? 200 : 400);
     }
 }

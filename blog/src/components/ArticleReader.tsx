@@ -6,8 +6,10 @@ import TableOfContents from '@/components/TableOfContents';
 import BackToTop from '@/components/BackToTop';
 import ImageLightbox from '@/components/ImageLightbox';
 import CommentsSection from '@/components/CommentsSection';
+import ArticleAudioPlayer from '@/components/ArticleAudioPlayer';
+import ArticleEngagementBar from '@/components/ArticleEngagementBar';
 import { AdBanner } from '@/components/AdBanner';
-import { categoryPath, formatDate, formatNumber, getToolUrl, postPath } from '@/lib/site';
+import { absoluteUrl, categoryPath, formatDate, formatNumber, getToolUrl, postPath } from '@/lib/site';
 import type { ArticleBlock, Category, InlineToken, Post, PostSummary } from '@/lib/types';
 
 interface ArticleReaderProps {
@@ -15,6 +17,8 @@ interface ArticleReaderProps {
     categories: Category[];
     related: PostSummary[];
     commentsApiBase?: string;
+    prevPost?: PostSummary;
+    nextPost?: PostSummary;
 }
 
 function renderInlineTokens(tokens?: InlineToken[], fallbackText?: string) {
@@ -89,7 +93,7 @@ function ArticleContentBlock({ block }: { block: ArticleBlock }) {
     }
 }
 
-export default function ArticleReader({ post, categories, related, commentsApiBase }: ArticleReaderProps) {
+export default function ArticleReader({ post, categories, related, commentsApiBase, prevPost, nextPost }: ArticleReaderProps) {
     const category = categories.find((item) => item.slug === post.category);
     const hasContents = post.blocks.some((block) => block.type === 'heading') || post.faq.length > 0 || post.references.length > 0;
 
@@ -122,6 +126,20 @@ export default function ArticleReader({ post, categories, related, commentsApiBa
                                 <span>{formatNumber(post.readingMinutes)} دقیقه مطالعه</span>
                             </div>
                         </div>
+                        <ArticleEngagementBar
+                            slug={post.slug}
+                            title={post.title}
+                            url={absoluteUrl(postPath(post.slug))}
+                            initialViews={post.views ?? 0}
+                            initialLikes={post.likes ?? 0}
+                            commentCount={post.comments?.length ?? 0}
+                            apiBaseUrl={commentsApiBase}
+                        />
+                        <ArticleAudioPlayer
+                            audioUrl={post.audioUrl}
+                            audioDuration={post.audioDuration}
+                            title={post.title}
+                        />
                     </div>
                     <div className="article-hero-art">
                         {post.featuredImage?.url ? (
@@ -199,16 +217,78 @@ export default function ArticleReader({ post, categories, related, commentsApiBa
                         </section>
                     </div>
 
-                    {hasContents && (
-                        <aside className="article-toc-sidebar" aria-label="فهرست مطالب مقاله">
-                            <div className="article-toc-sticky-box reading-toc">
-                                <span className="toc-sidebar-heading">فهرست محتوا</span>
-                                <nav aria-label="فهرست مطالب"><TableOfContents post={post} /></nav>
-                            </div>
+                    {(hasContents || related.length > 0) && (
+                        <aside className="article-toc-sidebar" aria-label="فهرست مطالب و پیشنهادها">
+                            {hasContents && (
+                                <div className="article-toc-sticky-box reading-toc">
+                                    <span className="toc-sidebar-heading">فهرست محتوا</span>
+                                    <nav aria-label="فهرست مطالب"><TableOfContents post={post} /></nav>
+                                </div>
+                            )}
+                            {(prevPost || nextPost) && (
+                <nav className="mt-10 grid gap-4 sm:grid-cols-2" aria-label="ناوبری مقاله‌ها">
+                    {prevPost ? (
+                        <Link
+                            href={postPath(prevPost.slug)}
+                            className="group rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 transition hover:border-[var(--brand)]"
+                        >
+                            <span className="block text-[11px] font-semibold text-[var(--muted)]">← مقاله قبلی</span>
+                            <strong className="mt-1 block text-sm font-bold text-[var(--ink)] group-hover:text-[var(--brand)]">
+                                {prevPost.title}
+                            </strong>
+                        </Link>
+                    ) : <div />}
+                    {nextPost && (
+                        <Link
+                            href={postPath(nextPost.slug)}
+                            className="group rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 text-left transition hover:border-[var(--brand)]"
+                        >
+                            <span className="block text-[11px] font-semibold text-[var(--muted)]">مقاله بعدی →</span>
+                            <strong className="mt-1 block text-sm font-bold text-[var(--ink)] group-hover:text-[var(--brand)]">
+                                {nextPost.title}
+                            </strong>
+                        </Link>
+                    )}
+                </nav>
+            )}
+
+            {related.length > 0 && (
+                                <div className="mt-5 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4">
+                                    <span className="mb-3 block text-xs font-bold text-[var(--ink)]">مطالب پیشنهادی</span>
+                                    <ul className="space-y-3">
+                                        {related.slice(0, 3).map((item) => (
+                                            <li key={item.slug} className="border-b border-[var(--line-subtle)] pb-2.5 last:border-b-0 last:pb-0">
+                                                <Link href={postPath(item.slug)} className="block text-xs font-semibold leading-5 text-[var(--ink)] transition hover:text-[var(--brand)]">
+                                                    {item.title}
+                                                </Link>
+                                                <span className="mt-1 block text-[11px] text-[var(--muted)]">
+                                                    {formatNumber(item.readingMinutes)} دقیقه مطالعه
+                                                </span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
                         </aside>
                     )}
                 </div>
             </article>
+
+            {/* Author Bio Box */}
+            <aside className="mt-8 flex items-start gap-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5" aria-label="درباره نویسنده">
+                <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-full bg-[var(--brand)] text-sm font-bold text-white" aria-hidden="true">
+                    {post.author.avatarUrl ? <img src={post.author.avatarUrl} alt={post.author.name} className="h-full w-full object-cover" loading="lazy" /> : post.author.initials}
+                </span>
+                <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <strong className="text-sm font-bold text-[var(--ink)]">{post.author.name}</strong>
+                        <span className="rounded-md bg-[var(--brand-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--brand)]">
+                            {post.author.role}
+                        </span>
+                    </div>
+                    <p className="mt-1.5 text-xs leading-6 text-[var(--muted)] sm:text-sm">{post.author.bio}</p>
+                </div>
+            </aside>
 
             {post.tools.length > 0 && (
                 <section className="article-tools" aria-labelledby="reading-tools-title">
@@ -243,6 +323,33 @@ export default function ArticleReader({ post, categories, related, commentsApiBa
                     initialComments={post.comments ?? []}
                     apiBaseUrl={commentsApiBase}
                 />
+            )}
+
+            {(prevPost || nextPost) && (
+                <nav className="mt-10 grid gap-4 sm:grid-cols-2" aria-label="ناوبری مقاله‌ها">
+                    {prevPost ? (
+                        <Link
+                            href={postPath(prevPost.slug)}
+                            className="group rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 transition hover:border-[var(--brand)]"
+                        >
+                            <span className="block text-[11px] font-semibold text-[var(--muted)]">← مقاله قبلی</span>
+                            <strong className="mt-1 block text-sm font-bold text-[var(--ink)] group-hover:text-[var(--brand)]">
+                                {prevPost.title}
+                            </strong>
+                        </Link>
+                    ) : <div />}
+                    {nextPost && (
+                        <Link
+                            href={postPath(nextPost.slug)}
+                            className="group rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 text-left transition hover:border-[var(--brand)]"
+                        >
+                            <span className="block text-[11px] font-semibold text-[var(--muted)]">مقاله بعدی →</span>
+                            <strong className="mt-1 block text-sm font-bold text-[var(--ink)] group-hover:text-[var(--brand)]">
+                                {nextPost.title}
+                            </strong>
+                        </Link>
+                    )}
+                </nav>
             )}
 
             {related.length > 0 && (

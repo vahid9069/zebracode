@@ -120,6 +120,20 @@ class Headless_Controller {
             ],
         ]);
 
+        // Public Article Views, Article Likes & Comment Likes Endpoint
+        register_rest_route(self::NAMESPACE, '/engagement', [
+            [
+                'methods'             => \WP_REST_Server::READABLE,
+                'callback'            => [$this, 'handle_get_engagement'],
+                'permission_callback' => '__return_true',
+            ],
+            [
+                'methods'             => \WP_REST_Server::CREATABLE,
+                'callback'            => [$this, 'handle_post_engagement'],
+                'permission_callback' => '__return_true',
+            ],
+        ]);
+
         // Signed Headless Preview Endpoint for static Next.js frontend
         register_rest_route(self::NAMESPACE, '/preview', [
             'methods'             => \WP_REST_Server::READABLE,
@@ -256,6 +270,7 @@ class Headless_Controller {
                     'content'     => wp_strip_all_tags((string) $c->comment_content),
                     'date'        => get_comment_date('c', $c),
                     'is_admin'    => (int) $c->user_id > 0 && user_can((int) $c->user_id, 'edit_posts'),
+                    'likes'       => (int) get_comment_meta((int) $c->comment_ID, '_omni_ai_comment_likes', true),
                 ];
             }
         }
@@ -441,6 +456,92 @@ class Headless_Controller {
             'challenge'  => $this->generate_comment_challenge(),
             'message'    => 'دیدگاه شما با موفقیت ثبت شد و پس از تایید مدیر نمایش داده می‌شود.',
         ], 201);
+    }
+
+    /**
+     * Get live views and likes count for a post by slug or post_id.
+     */
+    public function handle_get_engagement(\WP_REST_Request $request): \WP_REST_Response {
+        $post_id = absint($request->get_param('post_id'));
+        $slug    = sanitize_title((string) ($request->get_param('slug') ?? ''));
+        if ($post_id <= 0 && $slug !== '') {
+            $post = get_page_by_path($slug, OBJECT, 'post');
+            if ($post instanceof \WP_Post) {
+                $post_id = (int) $post->ID;
+            }
+        }
+        if ($post_id <= 0) {
+            return $this->cors_blog_response(['success' => true, 'views' => 0, 'likes' => 0], 200);
+        }
+
+        return $this->cors_blog_response([
+            'success' => true,
+            'post_id' => $post_id,
+            'views'   => (int) get_post_meta($post_id, '_omni_ai_views', true),
+            'likes'   => (int) get_post_meta($post_id, '_omni_ai_likes', true),
+        ], 200);
+    }
+
+    /**
+     * Increment post views, post likes, or comment likes with lightweight IP throttling.
+     */
+    public function handle_post_engagement(\WP_REST_Request $request): \WP_REST_Response {
+        $params = $request->get_json_params() ?: $request->get_params();
+        $action = sanitize_text_field((string) ($params['action'] ?? 'view'));
+        $ip     = isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : 'unknown';
+
+        if ($action === 'like_comment') {
+            $comment_id = absint($params['comment_id'] ?? 0);
+            if ($comment_id <= 0 || !get_comment($comment_id)) {
+                return $this->cors_blog_response(['success' => false, 'message' => 'دیدگاه یافت نشد.'], 404);
+            }
+            $rl_key = 'omni_ai_clike_' . md5($ip . '_' . $comment_id);
+            $likes  = (int) get_comment_meta($comment_id, '_omni_ai_comment_likes', true);
+            if (!get_transient($rl_key)) {
+                $likes++;
+                update_comment_meta($comment_id, '_omni_ai_comment_likes', $likes);
+                set_transient($rl_key, 1, DAY_IN_SECONDS);
+            }
+            return $this->cors_blog_response(['success' => true, 'comment_id' => $comment_id, 'likes' => $likes], 200);
+        }
+
+        $post_id = absint($params['post_id'] ?? 0);
+        $slug    = sanitize_title((string) ($params['slug'] ?? ''));
+        if ($post_id <= 0 && $slug !== '') {
+            $post = get_page_by_path($slug, OBJECT, 'post');
+            if ($post instanceof \WP_Post) {
+                $post_id = (int) $post->ID;
+            }
+        }
+        if ($post_id <= 0) {
+            return $this->cors_blog_response(['success' => false, 'message' => 'مقاله یافت نشد.'], 404);
+        }
+
+        $views = (int) get_post_meta($post_id, '_omni_ai_views', true);
+        $likes = (int) get_post_meta($post_id, '_omni_ai_likes', true);
+
+        if ($action === 'like_post') {
+            $rl_key = 'omni_ai_plike_' . md5($ip . '_' . $post_id);
+            if (!get_transient($rl_key)) {
+                $likes++;
+                update_post_meta($post_id, '_omni_ai_likes', $likes);
+                set_transient($rl_key, 1, DAY_IN_SECONDS);
+            }
+        } else {
+            $rl_key = 'omni_ai_pview_' . md5($ip . '_' . $post_id);
+            if (!get_transient($rl_key)) {
+                $views++;
+                update_post_meta($post_id, '_omni_ai_views', $views);
+                set_transient($rl_key, 1, HOUR_IN_SECONDS);
+            }
+        }
+
+        return $this->cors_blog_response([
+            'success' => true,
+            'post_id' => $post_id,
+            'views'   => $views,
+            'likes'   => $likes,
+        ], 200);
     }
 
     /**
@@ -909,6 +1010,9 @@ class Headless_Controller {
         $is_featured = ($site_settings['featured_mode'] ?? 'latest') === 'custom'
             && (int) ($site_settings['featured_post_id'] ?? 0) === $post_id;
 
+        $audio_url = esc_url_raw((string) get_post_meta($post_id, \OmniAI\Modules\Audio_Generator::META_AUDIO_URL, true));
+        $audio_duration = sanitize_text_field((string) get_post_meta($post_id, \OmniAI\Modules\Audio_Generator::META_DURATION, true));
+
         return [
             'id'               => $post_id,
             'slug'             => sanitize_title($post->post_name),
@@ -916,6 +1020,10 @@ class Headless_Controller {
             'excerpt'          => $post_excerpt,
             'content'          => $rendered_content,
             'featured'         => $is_featured,
+            'audio_url'        => $audio_url ?: null,
+            'audio_duration'   => $audio_duration ?: null,
+            'views'            => (int) get_post_meta($post_id, '_omni_ai_views', true),
+            'likes'            => (int) get_post_meta($post_id, '_omni_ai_likes', true),
             'category'         => $primary_category,
             'categories'       => $category_list,
             'tags'             => $tags,

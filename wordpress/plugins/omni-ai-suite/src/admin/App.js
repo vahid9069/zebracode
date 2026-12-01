@@ -44,7 +44,9 @@ export default function App() {
 
   const initial = parseHash();
   const [activeTab, setActiveTab] = useState(initial.tab);
-  const [studioSubView, setStudioSubView] = useState(initial.sub === 'bulk' ? 'bulk' : 'json');
+  const [studioSubView, setStudioSubView] = useState(
+    initial.sub === 'bulk' || initial.sub === 'calendar' ? initial.sub : 'json'
+  );
   const [settingsSubTab, setSettingsSubTab] = useState(initial.sub || 'api');
   const [activeProvider, setActiveProvider] = useState('gemini');
   const [isConfigured, setIsConfigured] = useState(true);
@@ -116,7 +118,6 @@ export default function App() {
 
   const isFa = document.dir === 'rtl' || (window.omniAiData?.isRtl ?? true);
 
-  // 6 Flat, Minimal Linear/Vercel Tabs
   const navTabs = [
     {
       id: 'dashboard',
@@ -127,6 +128,11 @@ export default function App() {
       id: 'studio',
       icon: 'dashicons-edit-page',
       title: isFa ? 'استودیو محتوا' : __('Content Studio', 'omni-ai-suite'),
+    },
+    {
+      id: 'calendar',
+      icon: 'dashicons-calendar-alt',
+      title: isFa ? 'تقویم و اخبار وب' : __('Calendar & Trends', 'omni-ai-suite'),
     },
     {
       id: 'ranking',
@@ -146,7 +152,12 @@ export default function App() {
     {
       id: 'ads',
       icon: 'dashicons-megaphone',
-      title: isFa ? 'تبلیغات و اسپانسر' : __('Ads & Sponsorship', 'omni-ai-suite'),
+      title: isFa ? 'تبلیغات و چرخش ابزار' : __('Ads & Tools', 'omni-ai-suite'),
+    },
+    {
+      id: 'cicd',
+      icon: 'dashicons-cloud-upload',
+      title: isFa ? 'وبلاگ و شبکه‌ها' : __('Blog & Social', 'omni-ai-suite'),
     },
     {
       id: 'security',
@@ -156,7 +167,7 @@ export default function App() {
     {
       id: 'settings',
       icon: 'dashicons-admin-settings',
-      title: isFa ? 'تنظیمات و ماژول‌ها' : __('Settings & Modules', 'omni-ai-suite'),
+      title: isFa ? 'تنظیمات و ابزارها' : __('Settings & Tools', 'omni-ai-suite'),
     },
   ];
 
@@ -206,7 +217,12 @@ export default function App() {
       <div className="omni-ai-nav-panel">
         <div className="omni-ai-nav-groups" role="tablist">
           {navTabs.map((tab) => {
-            const isActive = activeTab === tab.id;
+            const isActive =
+              (tab.id === 'calendar' && activeTab === 'studio' && studioSubView === 'calendar') ||
+              (tab.id === 'studio' && activeTab === 'studio' && studioSubView !== 'calendar') ||
+              (tab.id === 'cicd' && activeTab === 'settings' && settingsSubTab === 'cicd') ||
+              (tab.id === 'settings' && activeTab === 'settings' && settingsSubTab !== 'cicd') ||
+              (tab.id !== 'calendar' && tab.id !== 'studio' && tab.id !== 'cicd' && tab.id !== 'settings' && activeTab === tab.id);
             return (
               <button
                 key={tab.id}

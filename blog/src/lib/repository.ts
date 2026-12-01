@@ -204,6 +204,7 @@ export function toPost(value: unknown): Post | undefined {
                 content: typeof c.content === 'string' ? c.content.trim() : '',
                 date: typeof c.date === 'string' ? c.date : new Date().toISOString(),
                 isAdmin: Boolean(c.is_admin),
+                likes: typeof c.likes === 'number' ? c.likes : Number(c.likes) || 0,
             }))
             .filter((c) => c.id > 0 && c.content.length > 0)
         : [];
@@ -232,6 +233,10 @@ export function toPost(value: unknown): Post | undefined {
         ...(typeof item.disable_ads === 'boolean' ? { disableAds: item.disable_ads } : {}),
         ...(Array.isArray(item.ads) ? { ads: item.ads } : {}),
         ...(parsedComments.length > 0 ? { comments: parsedComments } : {}),
+        ...(typeof item.audio_url === 'string' && /^https?:\/\//i.test(item.audio_url.trim()) ? { audioUrl: item.audio_url.trim() } : {}),
+        ...(typeof item.audio_duration === 'string' && item.audio_duration.trim() ? { audioDuration: item.audio_duration.trim() } : {}),
+        views: typeof item.views === 'number' ? item.views : Number(item.views) || 0,
+        likes: typeof item.likes === 'number' ? item.likes : Number(item.likes) || 0,
     };
 }
 
@@ -408,6 +413,8 @@ function summarize(post: Post): PostSummary {
         author: { ...post.author },
         ...(post.featuredImage ? { featuredImage: { ...post.featuredImage } } : {}),
         ...(post.seo ? { seo: { ...post.seo } } : {}),
+        ...(typeof post.views === 'number' ? { views: post.views } : {}),
+        ...(typeof post.likes === 'number' ? { likes: post.likes } : {}),
     };
 }
 

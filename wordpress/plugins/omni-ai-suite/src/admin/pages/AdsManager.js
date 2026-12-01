@@ -11,6 +11,7 @@ import {
 } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { apiFetch } from '../utils/api';
+import Pagination from '../components/Pagination';
 
 const PLACEMENT_LABELS = {
   before_content: 'ابتدای مقاله (قبل از متن)',
@@ -52,6 +53,8 @@ export default function AdsManager() {
   const [filterType, setFilterType] = useState('all');
   const [filterPlacement, setFilterPlacement] = useState('all');
   const [search, setSearch] = useState('');
+  const [adsPage, setAdsPage] = useState(1);
+  const [adsPageSize, setAdsPageSize] = useState(10);
   const [categories, setCategories] = useState(() => {
     return Array.isArray(window.omniAiData?.categories) ? window.omniAiData.categories : [];
   });
@@ -714,7 +717,9 @@ export default function AdsManager() {
                   </td>
                 </tr>
               ) : (
-                filteredCampaigns.map((c) => {
+                filteredCampaigns
+                  .slice((adsPage - 1) * adsPageSize, adsPage * adsPageSize)
+                  .map((c) => {
                   const typeBadge = {
                     image: { label: '🖼️ بنر تصویری', bg: '#e0f2fe', color: '#0369a1' },
                     script: { label: '💻 اسکریپت', bg: '#fef3c7', color: '#b45309' },
@@ -857,6 +862,16 @@ export default function AdsManager() {
             </tbody>
           </table>
         </div>
+        <Pagination
+          currentPage={adsPage}
+          totalItems={filteredCampaigns.length}
+          pageSize={adsPageSize}
+          onPageChange={setAdsPage}
+          onPageSizeChange={(sz) => {
+            setAdsPageSize(sz);
+            setAdsPage(1);
+          }}
+        />
       </Card>
 
       {/* Campaign Create/Edit Modal */}

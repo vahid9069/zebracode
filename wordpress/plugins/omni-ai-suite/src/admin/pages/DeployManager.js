@@ -3,6 +3,7 @@ import { Card, CardBody, CardHeader, Button, Spinner, Notice, TextControl, Check
 import { __ } from '@wordpress/i18n';
 import { apiFetch } from '../utils/api';
 import SocialBroadcastCard from '../components/SocialBroadcastCard';
+import AudioTtsCard from '../components/AudioTtsCard';
 
 export default function DeployManager() {
   const [loading, setLoading] = useState(true);
@@ -737,6 +738,7 @@ export default function DeployManager() {
       </Card>
 
       <SocialBroadcastCard />
+      <AudioTtsCard />
     </div>
   );
 }

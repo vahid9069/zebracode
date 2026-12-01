@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import ArticleReader from '@/components/ArticleReader';
-import { getAllPosts, getCategories, getPostBySlug, getRelatedPosts } from '@/lib/repository';
+import { getAllPosts, getCategories, getPostBySlug, getPostSummaries, getRelatedPosts } from '@/lib/repository';
 import { absoluteUrl, categoryPath, postPath, site } from '@/lib/site';
 import type { ArticleBlock } from '@/lib/types';
 
@@ -121,7 +121,14 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     } catch {}
     const post = (await getPostBySlug(decodedSlug)) || (await getPostBySlug(slug));
     if (!post) notFound();
-    const [categories, related] = await Promise.all([getCategories(), getRelatedPosts(post, 3)]);
+    const [categories, related, allSummaries] = await Promise.all([
+        getCategories(),
+        getRelatedPosts(post, 3),
+        getPostSummaries(),
+    ]);
+    const currentIdx = allSummaries.findIndex((item) => item.slug === post.slug);
+    const nextPost = currentIdx > 0 ? allSummaries[currentIdx - 1] : undefined;
+    const prevPost = currentIdx >= 0 && currentIdx < allSummaries.length - 1 ? allSummaries[currentIdx + 1] : undefined;
     const category = categories.find((item) => item.slug === post.category);
     const url = absoluteUrl(postPath(post.slug));
     const breadcrumbItems = [
@@ -155,6 +162,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                 },
                 articleBody: post.blocks.map(blockText).join('\n\n'),
                 ...(post.comments && post.comments.length > 0 ? { commentCount: post.comments.length } : {}),
+                ...(post.audioUrl ? { audio: { '@type': 'AudioObject', contentUrl: post.audioUrl } } : {}),
             },
             {
                 '@type': 'BreadcrumbList',
@@ -180,7 +188,14 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
     return (
         <>
-            <ArticleReader post={post} categories={categories} related={related} commentsApiBase={commentsApiBase} />
+            <ArticleReader
+                post={post}
+                categories={categories}
+                related={related}
+                commentsApiBase={commentsApiBase}
+                prevPost={prevPost}
+                nextPost={nextPost}
+            />
             <script type="application/ld+json">{JSON.stringify(structuredData).replace(/</g, '\\u003c')}</script>
         </>
     );

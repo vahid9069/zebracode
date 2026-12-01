@@ -12,6 +12,7 @@ import {
 } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { apiFetch } from '../utils/api';
+import Pagination from '../components/Pagination';
 
 export default function RedirectsManager() {
   const isFa = true;
@@ -408,6 +409,12 @@ export default function RedirectsManager() {
                       ))}
                     </tbody>
                   </table>
+                  <Pagination
+                    currentPage={redirectPage}
+                    totalItems={totalRedirects}
+                    pageSize={20}
+                    onPageChange={(p) => fetchRedirects(p)}
+                  />
                 </div>
               )}
             </CardBody>
@@ -503,6 +510,12 @@ export default function RedirectsManager() {
                       ))}
                     </tbody>
                   </table>
+                  <Pagination
+                    currentPage={page404}
+                    totalItems={total404}
+                    pageSize={20}
+                    onPageChange={(p) => fetch404s(p)}
+                  />
                 </div>
               )}
             </CardBody>

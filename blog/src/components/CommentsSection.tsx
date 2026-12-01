@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { MessageSquareReply, Send, X } from 'lucide-react';
+import { MessageSquareReply, Send, ThumbsUp, X } from 'lucide-react';
 import { formatDate, formatNumber } from '@/lib/site';
 import type { PostComment } from '@/lib/types';
 
@@ -68,9 +68,18 @@ export default function CommentsSection({ slug, initialComments, apiBaseUrl }: C
     const [challenge, setChallenge] = useState<{ question: string; exp: number; sig: string } | null>(null);
     const [captchaAnswer, setCaptchaAnswer] = useState('');
     const [replyTo, setReplyTo] = useState<{ id: number; authorName: string } | null>(null);
+    const [sortBy, setSortBy] = useState<'newest' | 'popular'>('newest');
+    const [likedCommentIds, setLikedCommentIds] = useState<number[]>([]);
     const [submitting, setSubmitting] = useState(false);
     const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+    useEffect(() => {
+        try {
+            const raw = JSON.parse(localStorage.getItem('zc_liked_comments') || '[]') as number[];
+            if (Array.isArray(raw)) setLikedCommentIds(raw);
+        } catch {}
+    }, []);
 
     useEffect(() => {
         if (!apiBaseUrl || !slug) return;
@@ -94,6 +103,7 @@ export default function CommentsSection({ slug, initialComments, apiBaseUrl }: C
                             content: typeof c.content === 'string' ? c.content : '',
                             date: typeof c.date === 'string' ? c.date : new Date().toISOString(),
                             isAdmin: Boolean(c.is_admin),
+                            likes: Number(c.likes) || 0,
                         }))
                         .filter((c) => c.id > 0 && c.content.length > 0);
                     setComments(parsed);
@@ -104,7 +114,37 @@ export default function CommentsSection({ slug, initialComments, apiBaseUrl }: C
         return () => controller.abort();
     }, [apiBaseUrl, slug]);
 
-    const commentTree = useMemo(() => buildCommentTree(comments), [comments]);
+    const commentTree = useMemo(() => {
+        const tree = buildCommentTree(comments);
+        if (sortBy === 'popular') {
+            return [...tree].sort((a, b) => (b.likes ?? 0) - (a.likes ?? 0));
+        }
+        return [...tree].reverse();
+    }, [comments, sortBy]);
+
+    const handleLikeComment = async (commentId: number) => {
+        if (likedCommentIds.includes(commentId)) return;
+        const nextIds = [...likedCommentIds, commentId];
+        setLikedCommentIds(nextIds);
+        setComments((prev) => prev.map((c) => (c.id === commentId ? { ...c, likes: (c.likes ?? 0) + 1 } : c)));
+        try {
+            localStorage.setItem('zc_liked_comments', JSON.stringify(nextIds));
+        } catch {}
+
+        if (apiBaseUrl) {
+            try {
+                const res = await fetch(`${apiBaseUrl.replace(/\/$/, '')}/engagement`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'like_comment', comment_id: commentId }),
+                });
+                const data = (await res.json()) as { success?: boolean; likes?: number };
+                if (data?.success && typeof data.likes === 'number') {
+                    setComments((prev) => prev.map((c) => (c.id === commentId ? { ...c, likes: data.likes } : c)));
+                }
+            } catch {}
+        }
+    };
 
     const handleReplyClick = (comment: PostComment) => {
         setReplyTo({ id: comment.id, authorName: comment.authorName });
@@ -207,6 +247,20 @@ export default function CommentsSection({ slug, initialComments, apiBaseUrl }: C
                             <time dateTime={node.date}>{formatDate(node.date)}</time>
                             <button
                                 type="button"
+                                onClick={() => handleLikeComment(node.id)}
+                                aria-pressed={likedCommentIds.includes(node.id)}
+                                className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition ${
+                                    likedCommentIds.includes(node.id)
+                                        ? 'bg-[var(--brand-soft)] text-[var(--brand)]'
+                                        : 'text-[var(--muted)] hover:bg-[var(--brand-soft)] hover:text-[var(--brand)]'
+                                }`}
+                                title="پسندیدن دیدگاه"
+                            >
+                                <ThumbsUp size={12} aria-hidden="true" />
+                                <span>{formatNumber(node.likes ?? 0)}</span>
+                            </button>
+                            <button
+                                type="button"
                                 onClick={() => handleReplyClick(node)}
                                 className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-[var(--brand)] transition hover:bg-[var(--brand-soft)]"
                             >
@@ -244,6 +298,28 @@ export default function CommentsSection({ slug, initialComments, apiBaseUrl }: C
                         دیدگاه‌ها پیش از انتشار بررسی می‌شوند و ایمیل شما منتشر نخواهد شد.
                     </p>
                 </div>
+                {comments.length > 1 && (
+                    <div className="flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--soft)] p-1 text-xs">
+                        <button
+                            type="button"
+                            onClick={() => setSortBy('newest')}
+                            className={`rounded-md px-2.5 py-1 font-medium transition ${
+                                sortBy === 'newest' ? 'bg-[var(--surface)] text-[var(--ink)] shadow-sm' : 'text-[var(--muted)]'
+                            }`}
+                        >
+                            جدیدترین
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setSortBy('popular')}
+                            className={`rounded-md px-2.5 py-1 font-medium transition ${
+                                sortBy === 'popular' ? 'bg-[var(--surface)] text-[var(--ink)] shadow-sm' : 'text-[var(--muted)]'
+                            }`}
+                        >
+                            محبوب‌ترین
+                        </button>
+                    </div>
+                )}
             </div>
 
             {commentTree.length > 0 ? (

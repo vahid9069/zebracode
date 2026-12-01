@@ -2,6 +2,7 @@ import { createElement, useState, useEffect } from '@wordpress/element';
 import { Card, CardBody, CardHeader, Button, Spinner, Notice } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { apiFetch } from '../utils/api';
+import Pagination from '../components/Pagination';
 
 export default function ToolsManager() {
   const [tools, setTools] = useState([]);
@@ -15,6 +16,8 @@ export default function ToolsManager() {
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState('');
   const [selectedDomain, setSelectedDomain] = useState('all');
+  const [toolsPage, setToolsPage] = useState(1);
+  const [toolsPageSize, setToolsPageSize] = useState(20);
   const [notice, setNotice] = useState(null);
 
   // New tool modal / inline state
@@ -499,7 +502,9 @@ export default function ToolsManager() {
                   </td>
                 </tr>
               ) : (
-                filteredTools.map((tool) => {
+                filteredTools
+                  .slice((toolsPage - 1) * toolsPageSize, toolsPage * toolsPageSize)
+                  .map((tool) => {
                   // Find original index in tools state for editing
                   const originalIndex = tools.findIndex((t) => t.slug === tool.slug);
                   const isKit = tool.domain?.includes('kit');
@@ -660,6 +665,16 @@ export default function ToolsManager() {
             </tbody>
           </table>
         </div>
+        <Pagination
+          currentPage={toolsPage}
+          totalItems={filteredTools.length}
+          pageSize={toolsPageSize}
+          onPageChange={setToolsPage}
+          onPageSizeChange={(sz) => {
+            setToolsPageSize(sz);
+            setToolsPage(1);
+          }}
+        />
       </Card>
     </div>
   );

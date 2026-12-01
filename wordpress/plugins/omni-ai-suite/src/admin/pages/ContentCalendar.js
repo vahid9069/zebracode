@@ -11,6 +11,7 @@ import {
 } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { apiFetch } from '../utils/api';
+import Pagination from '../components/Pagination';
 
 const KNOWN_CATEGORY_COLORS = {
   tools: '#0284c7',
@@ -75,6 +76,8 @@ export default function ContentCalendar({ categories = [], onSelectTopic }) {
   const [filterCat, setFilterCat] = useState('all');
   const [filterStatus, setFilterStatus] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [calendarPage, setCalendarPage] = useState(1);
+  const [calendarPageSize, setCalendarPageSize] = useState(15);
 
   // Web Trends / RSS-to-Article state
   const [trendCat, setTrendCat] = useState('ai');
@@ -950,7 +953,9 @@ Requirements:
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredItems.map((item, index) => {
+                  {filteredItems
+                    .slice((calendarPage - 1) * calendarPageSize, calendarPage * calendarPageSize)
+                    .map((item, index) => {
                     const isCompleted = item.status === 'completed';
                     const catObj = enrichedCategories.find((c) => c.slug === item.category_slug) || {
                       name: item.category_slug,
@@ -1117,6 +1122,16 @@ Requirements:
                   })}
                 </tbody>
               </table>
+              <Pagination
+                currentPage={calendarPage}
+                totalItems={filteredItems.length}
+                pageSize={calendarPageSize}
+                onPageChange={setCalendarPage}
+                onPageSizeChange={(sz) => {
+                  setCalendarPageSize(sz);
+                  setCalendarPage(1);
+                }}
+              />
             </div>
           )}
         </CardBody>

@@ -711,10 +711,23 @@ class Social_Broadcast implements Module_Interface {
             update_option('omni_ai_last_reminder_date', $today, false);
         }
 
+        $err_msg = 'هیچ کانال/ربات فعالی برای ارسال هشدار تنظیم نشده است.';
+        if (!$any_sent && !empty($results)) {
+            $errors = [];
+            foreach ($results as $plat => $r) {
+                if (!empty($r['error'])) {
+                    $errors[] = strtoupper($plat) . ': ' . $r['error'];
+                }
+            }
+            if (!empty($errors)) {
+                $err_msg = implode(' | ', $errors);
+            }
+        }
+
         return [
             'success' => $any_sent,
             'results' => $results,
-            'message' => $any_sent ? 'هشدار یادآور با موفقیت ارسال شد.' : 'هیچ کانال/ربات فعالی برای ارسال هشدار تنظیم نشده است.',
+            'message' => $any_sent ? 'هشدار یادآور با موفقیت ارسال شد.' : $err_msg,
         ];
     }
 }

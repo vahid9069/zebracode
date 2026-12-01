@@ -1,0 +1,511 @@
+import { createElement, useState, useEffect } from '@wordpress/element';
+import { Card, CardBody, CardHeader, Button, Spinner, Notice } from '@wordpress/components';
+import { apiFetch } from '../utils/api';
+import Pagination from './Pagination';
+
+export default function AudioTtsCard() {
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [generatingId, setGeneratingId] = useState(null);
+  const [notice, setNotice] = useState(null);
+  const [posts, setPosts] = useState([]);
+  const [page, setPage] = useState(1);
+  const pageSize = 8;
+
+  const [settings, setSettings] = useState({
+    enabled: true,
+    tts_provider: 'gemini',
+    gemini_model: 'gemini-2.5-flash-preview-tts',
+    gemini_voice: 'Kore',
+    openai_model: 'tts-1',
+    openai_voice: 'nova',
+    has_tts_key: false,
+    s3_enabled: true,
+    s3_endpoint: 'https://s3.ir-central1.arvanstorage.ir',
+    s3_region: 'ir-central1',
+    s3_bucket: 'zebracode-audio',
+    s3_access_key: '',
+    has_s3_secret: false,
+    s3_secret_mask: '',
+    s3_public_base: '',
+  });
+  const [secretInput, setSecretInput] = useState('');
+  const [ttsKeyInput, setTtsKeyInput] = useState('');
+  const [promptModal, setPromptModal] = useState(null);
+  const [promptCopied, setPromptCopied] = useState(false);
+  const [buildingSummary, setBuildingSummary] = useState(false);
+  const [manualUrl, setManualUrl] = useState('');
+  const [manualDuration, setManualDuration] = useState('');
+
+  const safeJson = async (res) => {
+    const text = await res.text();
+    try {
+      return JSON.parse(text);
+    } catch (_) {
+      if (text.trim().startsWith('<')) {
+        throw new Error(`سرور پاسخ غیرمعتبر HTML برگرداند (احتمالاً تایم‌اوت HTTP ${res.status}). از دکمه «پرامپت صوت» استفاده کنید یا دوباره امتحان کنید.`);
+      }
+      throw new Error(`خطا در پاسخ سرور (HTTP ${res.status})`);
+    }
+  };
+
+  const fetchAudioData = async () => {
+    setLoading(true);
+    try {
+      const res = await apiFetch('audio');
+      const data = await safeJson(res);
+      if (data?.success) {
+        if (data.settings) setSettings(data.settings);
+        setPosts(Array.isArray(data.posts) ? data.posts : []);
+      }
+    } catch (err) {
+      setNotice({ type: 'error', message: err?.message || 'خطا در دریافت تنظیمات صوتی' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchAudioData();
+  }, []);
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    setNotice(null);
+    try {
+      const res = await apiFetch('audio', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'save_settings',
+          ...settings,
+          s3_secret_key: secretInput.trim(),
+          openai_api_key: ttsKeyInput.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (data?.success) {
+        setNotice({ type: 'success', message: data.message });
+        setSecretInput('');
+        setTtsKeyInput('');
+        await fetchAudioData();
+      } else {
+        setNotice({ type: 'error', message: data?.message || 'خطا در ذخیره تنظیمات' });
+      }
+    } catch (err) {
+      setNotice({ type: 'error', message: err?.message || 'خطا در ارتباط با سرور' });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleGenerate = async (postId) => {
+    setGeneratingId(postId);
+    setNotice(null);
+    try {
+      const res = await apiFetch('audio', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'generate_audio', post_id: postId }),
+      });
+      const data = await safeJson(res);
+      if (data?.success) {
+        setNotice({
+          type: 'success',
+          message: `✅ ${data.message} (مدت: ${data.audio_duration} • حجم: ${data.size_kb} KB • محل ذخیره: ${data.storage === 'arvan_s3' ? 'ابر آروان' : 'هاست'})`,
+        });
+        await fetchAudioData();
+      } else {
+        setNotice({ type: 'error', message: data?.message || 'خطا در تولید صوت' });
+      }
+    } catch (err) {
+      setNotice({ type: 'error', message: err?.message || 'خطا در ارتباط با سرور' });
+    } finally {
+      setGeneratingId(null);
+    }
+  };
+
+  const handleOpenPrompt = async (postId) => {
+    setNotice(null);
+    setPromptCopied(false);
+    try {
+      const res = await apiFetch('audio', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'get_prompt', post_id: postId }),
+      });
+      const data = await safeJson(res);
+      if (data?.success) {
+        setPromptModal(data);
+        setManualUrl('');
+        setManualDuration(data.estimated_duration || '');
+      } else {
+        setNotice({ type: 'error', message: data?.message || 'خطا در ساخت پرامپت صوتی' });
+      }
+    } catch (err) {
+      setNotice({ type: 'error', message: err?.message || 'خطا در ارتباط با سرور' });
+    }
+  };
+
+  const handleBuildSummaryScript = async () => {
+    if (!promptModal) return;
+    setBuildingSummary(true);
+    setNotice(null);
+    setPromptCopied(false);
+    try {
+      const res = await apiFetch('audio', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'get_summary_script', post_id: promptModal.post_id }),
+      });
+      const data = await safeJson(res);
+      if (data?.success) {
+        setPromptModal(data);
+        setManualDuration(data.estimated_duration || '');
+      } else {
+        setNotice({ type: 'error', message: data?.message || 'خطا در ساخت خلاصه صوتی ۳ دقیقه‌ای' });
+      }
+    } catch (err) {
+      setNotice({ type: 'error', message: err?.message || 'خطا در ارتباط با سرور' });
+    } finally {
+      setBuildingSummary(false);
+    }
+  };
+
+  const handleSaveManualAudio = async () => {
+    if (!promptModal || !manualUrl.trim()) return;
+    try {
+      const res = await apiFetch('audio', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'save_manual_audio',
+          post_id: promptModal.post_id,
+          audio_url: manualUrl.trim(),
+          duration: manualDuration.trim(),
+        }),
+      });
+      const data = await safeJson(res);
+      if (data?.success) {
+        setNotice({ type: 'success', message: data.message });
+        setPromptModal(null);
+        await fetchAudioData();
+      } else {
+        setNotice({ type: 'error', message: data?.message || 'خطا در ثبت لینک صوتی' });
+      }
+    } catch (err) {
+      setNotice({ type: 'error', message: err?.message || 'خطا در ارتباط با سرور' });
+    }
+  };
+
+  const handleDeleteAudio = async (postId) => {
+    try {
+      const res = await apiFetch('audio', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'delete_audio', post_id: postId }),
+      });
+      const data = await res.json();
+      if (data?.success) {
+        setNotice({ type: 'success', message: data.message });
+        await fetchAudioData();
+      }
+    } catch (_) {}
+  };
+
+  return (
+    <Card style={{ marginTop: '22px', border: '1px solid #e2e8f0', borderRadius: '10px' }}>
+      <CardHeader style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
+        <span style={{ fontWeight: 700, fontSize: '14px', color: '#0f172a' }}>
+          🎧 نسخه صوتی مقالات («به مقاله گوش بده» + ذخیره در فضای ابری آروان)
+        </span>
+      </CardHeader>
+      <CardBody>
+        {notice && (
+          <Notice status={notice.type} onRemove={() => setNotice(null)} style={{ marginBottom: '14px' }}>
+            {notice.message}
+          </Notice>
+        )}
+
+        {loading ? (
+          <div style={{ textAlign: 'center', padding: '24px' }}>
+            <Spinner />
+          </div>
+        ) : (
+          <>
+            <form onSubmit={handleSave} style={{ marginBottom: '20px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '12px', marginBottom: '12px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>موتور تبدیل متن به صوت (TTS)</label>
+                  <select
+                    value={settings.tts_provider || 'gemini'}
+                    onChange={(e) => setSettings({ ...settings, tts_provider: e.target.value })}
+                    style={{ width: '100%', height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 8px', fontSize: '12.5px' }}
+                  >
+                    <option value="gemini">Google Gemini TTS (رایگان با کلید جمینای)</option>
+                    <option value="openai">OpenAI TTS (نیازمند شارژ اکانت)</option>
+                  </select>
+                </div>
+
+                {(settings.tts_provider || 'gemini') === 'gemini' ? (
+                  <>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>مدل Gemini TTS</label>
+                      <input
+                        type="text"
+                        value={settings.gemini_model || 'gemini-2.5-flash-preview-tts'}
+                        onChange={(e) => setSettings({ ...settings, gemini_model: e.target.value })}
+                        style={{ width: '100%', height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 8px', fontSize: '12px', direction: 'ltr' }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>صدای گوینده Gemini</label>
+                      <select
+                        value={settings.gemini_voice || 'Kore'}
+                        onChange={(e) => setSettings({ ...settings, gemini_voice: e.target.value })}
+                        style={{ width: '100%', height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 8px', fontSize: '12.5px' }}
+                      >
+                        <option value="Kore">Kore (زن - شفاف و حرفه‌ای)</option>
+                        <option value="Puck">Puck (پرانرژی)</option>
+                        <option value="Charon">Charon (مرد - بم و رسمی)</option>
+                        <option value="Fenrir">Fenrir (مرد - جدی)</option>
+                        <option value="Aoede">Aoede (زن - ملایم)</option>
+                      </select>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>مدل صوتی OpenAI</label>
+                      <select
+                        value={settings.openai_model}
+                        onChange={(e) => setSettings({ ...settings, openai_model: e.target.value })}
+                        style={{ width: '100%', height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 8px', fontSize: '12.5px' }}
+                      >
+                        <option value="tts-1">tts-1 (سریع و اقتصادی)</option>
+                        <option value="tts-1-hd">tts-1-hd (کیفیت بالا)</option>
+                        <option value="gpt-4o-mini-tts">gpt-4o-mini-tts (جدید)</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>صدای گوینده (Voice)</label>
+                      <select
+                        value={settings.openai_voice}
+                        onChange={(e) => setSettings({ ...settings, openai_voice: e.target.value })}
+                        style={{ width: '100%', height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 8px', fontSize: '12.5px' }}
+                      >
+                        <option value="nova">Nova (زن - طبیعی و شفاف)</option>
+                        <option value="onyx">Onyx (مرد - رسمی و بم)</option>
+                        <option value="alloy">Alloy (متعادل)</option>
+                        <option value="echo">Echo (مرد - ملایم)</option>
+                        <option value="shimmer">Shimmer (زن - گرم)</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
+                        کلید OpenAI مجزا برای صوت {settings.has_tts_key ? '(ذخیره شده)' : '(خالی = کلید اصلی پلاگین)'}
+                      </label>
+                      <input
+                        type="password"
+                        value={ttsKeyInput}
+                        onChange={(e) => setTtsKeyInput(e.target.value)}
+                        placeholder="sk-..."
+                        style={{ width: '100%', height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 10px', fontSize: '12px', direction: 'ltr' }}
+                      />
+                    </div>
+                  </>
+                )}
+              </div>
+
+              <div style={{ padding: '12px 14px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', marginBottom: '12px' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 700, marginBottom: '10px', cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(settings.s3_enabled)}
+                    onChange={(e) => setSettings({ ...settings, s3_enabled: e.target.checked })}
+                  />
+                  <span>آپلود خودکار فایل MP3 در فضای ابری آروان (S3) به جای هاست وردپرس</span>
+                </label>
+
+                {settings.s3_enabled && (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '10px' }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '11.5px', fontWeight: 600, marginBottom: '4px' }}>Endpoint آروان</label>
+                      <input
+                        type="text"
+                        value={settings.s3_endpoint || ''}
+                        onChange={(e) => setSettings({ ...settings, s3_endpoint: e.target.value })}
+                        placeholder="https://s3.ir-central1.arvanstorage.ir"
+                        style={{ width: '100%', height: '34px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 8px', fontSize: '12px', direction: 'ltr' }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '11.5px', fontWeight: 600, marginBottom: '4px' }}>نام صندوقچه (Bucket)</label>
+                      <input
+                        type="text"
+                        value={settings.s3_bucket || ''}
+                        onChange={(e) => setSettings({ ...settings, s3_bucket: e.target.value })}
+                        placeholder="zebracode-audio"
+                        style={{ width: '100%', height: '34px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 8px', fontSize: '12px', direction: 'ltr' }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '11.5px', fontWeight: 600, marginBottom: '4px' }}>Access Key</label>
+                      <input
+                        type="text"
+                        value={settings.s3_access_key || ''}
+                        onChange={(e) => setSettings({ ...settings, s3_access_key: e.target.value })}
+                        style={{ width: '100%', height: '34px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 8px', fontSize: '12px', direction: 'ltr' }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '11.5px', fontWeight: 600, marginBottom: '4px' }}>
+                        Secret Key {settings.has_s3_secret ? `(${settings.s3_secret_mask})` : ''}
+                      </label>
+                      <input
+                        type="password"
+                        value={secretInput}
+                        onChange={(e) => setSecretInput(e.target.value)}
+                        placeholder={settings.has_s3_secret ? 'برای حفظ کلید فعلی خالی بگذارید' : 'Secret Key...'}
+                        style={{ width: '100%', height: '34px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 8px', fontSize: '12px', direction: 'ltr' }}
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <Button variant="primary" type="submit" disabled={saving}>
+                {saving ? <Spinner /> : 'ذخیره تنظیمات صوتی و آروان'}
+              </Button>
+            </form>
+
+            {posts.length > 0 && (
+              <div style={{ overflowX: 'auto', border: '1px solid #e2e8f0', borderRadius: '8px' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px' }}>
+                  <thead>
+                    <tr style={{ background: '#f1f5f9', textAlign: 'right' }}>
+                      <th style={{ padding: '8px 12px', borderBottom: '1px solid #e2e8f0' }}>عنوان مقاله</th>
+                      <th style={{ padding: '8px 12px', borderBottom: '1px solid #e2e8f0' }}>وضعیت صوت</th>
+                      <th style={{ padding: '8px 12px', borderBottom: '1px solid #e2e8f0' }}>عملیات</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {posts.slice((page - 1) * pageSize, page * pageSize).map((p) => (
+                      <tr key={p.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                        <td style={{ padding: '8px 12px', fontWeight: 500 }}>{p.title}</td>
+                        <td style={{ padding: '8px 12px' }}>
+                          {p.audio_url ? (
+                            <a href={p.audio_url} target="_blank" rel="noreferrer" style={{ color: '#059669', fontWeight: 600, textDecoration: 'none' }}>
+                              🎧 آماده ({p.audio_duration || 'MP3'})
+                            </a>
+                          ) : (
+                            <span style={{ color: '#94a3b8' }}>بدون فایل صوتی</span>
+                          )}
+                        </td>
+                        <td style={{ padding: '8px 12px' }}>
+                          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                            <Button
+                              variant="secondary"
+                              size="small"
+                              disabled={generatingId === p.id}
+                              onClick={() => handleGenerate(p.id)}
+                            >
+                              {generatingId === p.id ? 'در حال تولید...' : p.audio_url ? '🔄 بازتولید صوت' : '🎙️ تولید صوت'}
+                            </Button>
+                            <Button
+                              variant="secondary"
+                              size="small"
+                              onClick={() => handleOpenPrompt(p.id)}
+                            >
+                              📋 پرامپت صوت
+                            </Button>
+                            {p.audio_url && (
+                              <Button variant="tertiary" size="small" isDestructive onClick={() => handleDeleteAudio(p.id)}>
+                                حذف
+                              </Button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <Pagination currentPage={page} totalItems={posts.length} pageSize={pageSize} onPageChange={setPage} />
+              </div>
+            )}
+
+            {promptModal && (
+              <div style={{ marginTop: '18px', padding: '16px', background: '#f8fafc', border: '1px solid #93c5fd', borderRadius: '10px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' }}>
+                  <strong style={{ fontSize: '13.5px', color: '#0f172a' }}>
+                    📋 پرامپت آماده تولید صوت برای: {promptModal.title} ({promptModal.word_count} کلمه • حدود {promptModal.estimated_duration})
+                  </strong>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    <Button
+                      variant="secondary"
+                      size="small"
+                      disabled={buildingSummary}
+                      onClick={handleBuildSummaryScript}
+                    >
+                      {buildingSummary ? 'در حال خلاصه‌سازی...' : '✨ خلاصه صوتی ۳ دقیقه‌ای (پیشنهادی)'}
+                    </Button>
+                    <Button
+                      variant="primary"
+                      size="small"
+                      onClick={() => {
+                        navigator.clipboard.writeText(promptModal.prompt || '');
+                        setPromptCopied(true);
+                        setTimeout(() => setPromptCopied(false), 2500);
+                      }}
+                    >
+                      {promptCopied ? '✅ کپی شد!' : '📋 کپی متن برای AI Studio'}
+                    </Button>
+                    <Button variant="secondary" size="small" onClick={() => setPromptModal(null)}>
+                      بستن
+                    </Button>
+                  </div>
+                </div>
+                <textarea
+                  readOnly
+                  rows={7}
+                  value={promptModal.prompt || ''}
+                  style={{ width: '100%', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '10px', fontSize: '12px', marginBottom: '12px', background: '#ffffff' }}
+                />
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'flex-end' }}>
+                  <div style={{ flex: '1 1 280px' }}>
+                    <label style={{ display: 'block', fontSize: '11.5px', fontWeight: 600, marginBottom: '4px' }}>
+                      اگر صوت را بیرون ساختید (مثلاً Google AI Studio) و در آروان آپلود کردید، لینک فایل را اینجا ثبت کنید:
+                    </label>
+                    <input
+                      type="url"
+                      value={manualUrl}
+                      onChange={(e) => setManualUrl(e.target.value)}
+                      placeholder="https://zebracode-audio.s3.ir-central1.arvanstorage.ir/..."
+                      style={{ width: '100%', height: '34px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 8px', fontSize: '12px', direction: 'ltr' }}
+                    />
+                  </div>
+                  <div style={{ width: '110px' }}>
+                    <label style={{ display: 'block', fontSize: '11.5px', fontWeight: 600, marginBottom: '4px' }}>مدت (MM:SS)</label>
+                    <input
+                      type="text"
+                      value={manualDuration}
+                      onChange={(e) => setManualDuration(e.target.value)}
+                      placeholder="03:15"
+                      style={{ width: '100%', height: '34px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 8px', fontSize: '12px', direction: 'ltr' }}
+                    />
+                  </div>
+                  <Button variant="secondary" onClick={handleSaveManualAudio}>
+                    💾 ثبت لینک صوتی
+                  </Button>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </CardBody>
+    </Card>
+  );
+}
