@@ -218,7 +218,7 @@ class Breadcrumbs {
             $html .= '</li>';
 
             if (!$is_last) {
-                $html .= '<span class="omni-breadcrumb-separator" aria-hidden="true">' . esc_html($separator) . '</span>';
+                $html .= '<li class="omni-breadcrumb-separator" aria-hidden="true">' . esc_html($separator) . '</li>';
             }
         }
 

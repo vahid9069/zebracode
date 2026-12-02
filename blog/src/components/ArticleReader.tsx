@@ -225,32 +225,6 @@ export default function ArticleReader({ post, categories, related, commentsApiBa
                                     <nav aria-label="فهرست مطالب"><TableOfContents post={post} /></nav>
                                 </div>
                             )}
-                            {(prevPost || nextPost) && (
-                <nav className="mt-10 grid gap-4 sm:grid-cols-2" aria-label="ناوبری مقاله‌ها">
-                    {prevPost ? (
-                        <Link
-                            href={postPath(prevPost.slug)}
-                            className="group rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 transition hover:border-[var(--brand)]"
-                        >
-                            <span className="block text-[11px] font-semibold text-[var(--muted)]">← مقاله قبلی</span>
-                            <strong className="mt-1 block text-sm font-bold text-[var(--ink)] group-hover:text-[var(--brand)]">
-                                {prevPost.title}
-                            </strong>
-                        </Link>
-                    ) : <div />}
-                    {nextPost && (
-                        <Link
-                            href={postPath(nextPost.slug)}
-                            className="group rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 text-left transition hover:border-[var(--brand)]"
-                        >
-                            <span className="block text-[11px] font-semibold text-[var(--muted)]">مقاله بعدی →</span>
-                            <strong className="mt-1 block text-sm font-bold text-[var(--ink)] group-hover:text-[var(--brand)]">
-                                {nextPost.title}
-                            </strong>
-                        </Link>
-                    )}
-                </nav>
-            )}
 
             {related.length > 0 && (
                                 <div className="mt-5 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4">
@@ -273,22 +247,6 @@ export default function ArticleReader({ post, categories, related, commentsApiBa
                     )}
                 </div>
             </article>
-
-            {/* Author Bio Box */}
-            <aside className="mt-8 flex items-start gap-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5" aria-label="درباره نویسنده">
-                <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-full bg-[var(--brand)] text-sm font-bold text-white" aria-hidden="true">
-                    {post.author.avatarUrl ? <img src={post.author.avatarUrl} alt={post.author.name} className="h-full w-full object-cover" loading="lazy" /> : post.author.initials}
-                </span>
-                <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                        <strong className="text-sm font-bold text-[var(--ink)]">{post.author.name}</strong>
-                        <span className="rounded-md bg-[var(--brand-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--brand)]">
-                            {post.author.role}
-                        </span>
-                    </div>
-                    <p className="mt-1.5 text-xs leading-6 text-[var(--muted)] sm:text-sm">{post.author.bio}</p>
-                </div>
-            </aside>
 
             {post.tools.length > 0 && (
                 <section className="article-tools" aria-labelledby="reading-tools-title">

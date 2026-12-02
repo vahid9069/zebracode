@@ -128,7 +128,7 @@ export default function LogsHistory({ onNavigate }) {
             >
               {loading ? __('Loading...', 'omni-ai-suite') : __('🔄 Refresh', 'omni-ai-suite')}
             </Button>
-            {logs.length > 0 && (
+            {Boolean(window.omniAiData?.currentUser?.canManage) && logs.length > 0 && (
               <Button variant="tertiary" isDestructive size="small" onClick={handleClearAll}>
                 {__('Clear All Logs', 'omni-ai-suite')}
               </Button>
@@ -221,14 +221,16 @@ export default function LogsHistory({ onNavigate }) {
                         >
                           {__('View Details', 'omni-ai-suite')}
                         </Button>
-                        <Button
-                          variant="tertiary"
-                          isDestructive
-                          size="small"
-                          onClick={() => handleDelete(row.id)}
-                        >
-                          {__('Delete', 'omni-ai-suite')}
-                        </Button>
+                        {Boolean(window.omniAiData?.currentUser?.canManage) && (
+                          <Button
+                            variant="tertiary"
+                            isDestructive
+                            size="small"
+                            onClick={() => handleDelete(row.id)}
+                          >
+                            {__('Delete', 'omni-ai-suite')}
+                          </Button>
+                        )}
                       </td>
                     </tr>
                   ))}

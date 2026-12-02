@@ -142,7 +142,7 @@ class Webp_Converter implements Module_Interface {
      * @param int $attach_id
      * @return void
      */
-    public function auto_fill_attachment_metadata(int $attach_id): void {
+    public function auto_fill_attachment_metadata(int $attach_id, int $forced_parent_id = 0): void {
         $attachment = get_post($attach_id);
         if (!$attachment || $attachment->post_type !== 'attachment') {
             return;
@@ -154,7 +154,7 @@ class Webp_Converter implements Module_Interface {
         }
 
         // 1. Detect parent post ID
-        $parent_id = (int) $attachment->post_parent;
+        $parent_id = $forced_parent_id > 0 ? $forced_parent_id : (int) $attachment->post_parent;
         if (!$parent_id && !empty($_REQUEST['post_id'])) {
             $parent_id = (int) $_REQUEST['post_id'];
         }
@@ -243,7 +243,7 @@ class Webp_Converter implements Module_Interface {
 
         $attach_id = (int) $meta_value;
         if ($attach_id > 0) {
-            $this->auto_fill_attachment_metadata($attach_id);
+            $this->auto_fill_attachment_metadata($attach_id, $post_id);
         }
     }
 

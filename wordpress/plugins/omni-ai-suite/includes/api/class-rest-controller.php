@@ -238,6 +238,15 @@ class Rest_Controller {
             ],
         ]);
 
+        register_rest_route(self::NAMESPACE, '/audio/upload', [
+            'methods'             => \WP_REST_Server::CREATABLE,
+            'callback'            => [$this, 'handle_upload_audio'],
+            'permission_callback' => function () {
+                return current_user_can('edit_posts');
+            },
+        ]);
+
+
         // Register Headless Blog & SEO public and management routes
         (new Headless_Controller())->register_routes();
 
@@ -268,65 +277,6 @@ class Rest_Controller {
             ],
         ]);
 
-        // Social Broadcast (Telegram & Bale) endpoints
-        register_rest_route(self::NAMESPACE, '/social-broadcast', [
-            [
-                'methods'             => \WP_REST_Server::READABLE,
-                'callback'            => [$this, 'handle_get_social_broadcast'],
-                'permission_callback' => function () {
-                    return current_user_can('manage_options');
-                },
-            ],
-            [
-                'methods'             => \WP_REST_Server::CREATABLE,
-                'callback'            => [$this, 'handle_post_social_broadcast'],
-                'permission_callback' => function () {
-                    return current_user_can('manage_options');
-                },
-            ],
-        ]);
-
-        register_rest_route(self::NAMESPACE, '/social-broadcast/webhook', [
-            'methods'             => \WP_REST_Server::CREATABLE,
-            'callback'            => [$this, 'handle_social_broadcast_webhook'],
-            'permission_callback' => '__return_true',
-        ]);
-
-        // Web Trends / RSS-to-Article endpoints by category
-        register_rest_route(self::NAMESPACE, '/web-trends', [
-            [
-                'methods'             => \WP_REST_Server::READABLE,
-                'callback'            => [$this, 'handle_get_web_trends'],
-                'permission_callback' => function () {
-                    return current_user_can('edit_posts');
-                },
-            ],
-            [
-                'methods'             => \WP_REST_Server::CREATABLE,
-                'callback'            => [$this, 'handle_post_web_trends'],
-                'permission_callback' => function () {
-                    return current_user_can('edit_posts');
-                },
-            ],
-        ]);
-
-        // Article-to-Audio (TTS & ArvanCloud S3) management endpoints
-        register_rest_route(self::NAMESPACE, '/audio', [
-            [
-                'methods'             => \WP_REST_Server::READABLE,
-                'callback'            => [$this, 'handle_get_audio'],
-                'permission_callback' => function () {
-                    return current_user_can('edit_posts');
-                },
-            ],
-            [
-                'methods'             => \WP_REST_Server::CREATABLE,
-                'callback'            => [$this, 'handle_post_audio'],
-                'permission_callback' => function () {
-                    return current_user_can('edit_posts');
-                },
-            ],
-        ]);
 
         // Security Settings & Routes management endpoints
         register_rest_route(self::NAMESPACE, '/security/settings', [
@@ -370,65 +320,6 @@ class Rest_Controller {
             ],
         ]);
 
-        // Social Broadcast (Telegram & Bale) endpoints
-        register_rest_route(self::NAMESPACE, '/social-broadcast', [
-            [
-                'methods'             => \WP_REST_Server::READABLE,
-                'callback'            => [$this, 'handle_get_social_broadcast'],
-                'permission_callback' => function () {
-                    return current_user_can('manage_options');
-                },
-            ],
-            [
-                'methods'             => \WP_REST_Server::CREATABLE,
-                'callback'            => [$this, 'handle_post_social_broadcast'],
-                'permission_callback' => function () {
-                    return current_user_can('manage_options');
-                },
-            ],
-        ]);
-
-        register_rest_route(self::NAMESPACE, '/social-broadcast/webhook', [
-            'methods'             => \WP_REST_Server::CREATABLE,
-            'callback'            => [$this, 'handle_social_broadcast_webhook'],
-            'permission_callback' => '__return_true',
-        ]);
-
-        // Web Trends / RSS-to-Article endpoints by category
-        register_rest_route(self::NAMESPACE, '/web-trends', [
-            [
-                'methods'             => \WP_REST_Server::READABLE,
-                'callback'            => [$this, 'handle_get_web_trends'],
-                'permission_callback' => function () {
-                    return current_user_can('edit_posts');
-                },
-            ],
-            [
-                'methods'             => \WP_REST_Server::CREATABLE,
-                'callback'            => [$this, 'handle_post_web_trends'],
-                'permission_callback' => function () {
-                    return current_user_can('edit_posts');
-                },
-            ],
-        ]);
-
-        // Article-to-Audio (TTS & ArvanCloud S3) management endpoints
-        register_rest_route(self::NAMESPACE, '/audio', [
-            [
-                'methods'             => \WP_REST_Server::READABLE,
-                'callback'            => [$this, 'handle_get_audio'],
-                'permission_callback' => function () {
-                    return current_user_can('edit_posts');
-                },
-            ],
-            [
-                'methods'             => \WP_REST_Server::CREATABLE,
-                'callback'            => [$this, 'handle_post_audio'],
-                'permission_callback' => function () {
-                    return current_user_can('edit_posts');
-                },
-            ],
-        ]);
 
         register_rest_route(self::NAMESPACE, '/tools/sync', [
             'methods'             => \WP_REST_Server::CREATABLE,
@@ -449,70 +340,11 @@ class Rest_Controller {
                 'methods'             => \WP_REST_Server::CREATABLE,
                 'callback'            => [$this, 'handle_manage_ads'],
                 'permission_callback' => function () {
-                    return current_user_can('edit_posts');
-                },
-            ],
-        ]);
-
-        // Social Broadcast (Telegram & Bale) endpoints
-        register_rest_route(self::NAMESPACE, '/social-broadcast', [
-            [
-                'methods'             => \WP_REST_Server::READABLE,
-                'callback'            => [$this, 'handle_get_social_broadcast'],
-                'permission_callback' => function () {
-                    return current_user_can('manage_options');
-                },
-            ],
-            [
-                'methods'             => \WP_REST_Server::CREATABLE,
-                'callback'            => [$this, 'handle_post_social_broadcast'],
-                'permission_callback' => function () {
                     return current_user_can('manage_options');
                 },
             ],
         ]);
 
-        register_rest_route(self::NAMESPACE, '/social-broadcast/webhook', [
-            'methods'             => \WP_REST_Server::CREATABLE,
-            'callback'            => [$this, 'handle_social_broadcast_webhook'],
-            'permission_callback' => '__return_true',
-        ]);
-
-        // Web Trends / RSS-to-Article endpoints by category
-        register_rest_route(self::NAMESPACE, '/web-trends', [
-            [
-                'methods'             => \WP_REST_Server::READABLE,
-                'callback'            => [$this, 'handle_get_web_trends'],
-                'permission_callback' => function () {
-                    return current_user_can('edit_posts');
-                },
-            ],
-            [
-                'methods'             => \WP_REST_Server::CREATABLE,
-                'callback'            => [$this, 'handle_post_web_trends'],
-                'permission_callback' => function () {
-                    return current_user_can('edit_posts');
-                },
-            ],
-        ]);
-
-        // Article-to-Audio (TTS & ArvanCloud S3) management endpoints
-        register_rest_route(self::NAMESPACE, '/audio', [
-            [
-                'methods'             => \WP_REST_Server::READABLE,
-                'callback'            => [$this, 'handle_get_audio'],
-                'permission_callback' => function () {
-                    return current_user_can('edit_posts');
-                },
-            ],
-            [
-                'methods'             => \WP_REST_Server::CREATABLE,
-                'callback'            => [$this, 'handle_post_audio'],
-                'permission_callback' => function () {
-                    return current_user_can('edit_posts');
-                },
-            ],
-        ]);
 
         // CI/CD Blog Deployment & GitHub Actions monitor
         register_rest_route(self::NAMESPACE, '/deploy', [
@@ -520,77 +352,18 @@ class Rest_Controller {
                 'methods'             => \WP_REST_Server::READABLE,
                 'callback'            => [$this, 'handle_get_deploy_status'],
                 'permission_callback' => function () {
-                    return current_user_can('edit_posts');
+                    return current_user_can('manage_options');
                 },
             ],
             [
                 'methods'             => \WP_REST_Server::CREATABLE,
                 'callback'            => [$this, 'handle_trigger_deploy'],
                 'permission_callback' => function () {
-                    return current_user_can('edit_posts');
-                },
-            ],
-        ]);
-
-        // Social Broadcast (Telegram & Bale) endpoints
-        register_rest_route(self::NAMESPACE, '/social-broadcast', [
-            [
-                'methods'             => \WP_REST_Server::READABLE,
-                'callback'            => [$this, 'handle_get_social_broadcast'],
-                'permission_callback' => function () {
-                    return current_user_can('manage_options');
-                },
-            ],
-            [
-                'methods'             => \WP_REST_Server::CREATABLE,
-                'callback'            => [$this, 'handle_post_social_broadcast'],
-                'permission_callback' => function () {
                     return current_user_can('manage_options');
                 },
             ],
         ]);
 
-        register_rest_route(self::NAMESPACE, '/social-broadcast/webhook', [
-            'methods'             => \WP_REST_Server::CREATABLE,
-            'callback'            => [$this, 'handle_social_broadcast_webhook'],
-            'permission_callback' => '__return_true',
-        ]);
-
-        // Web Trends / RSS-to-Article endpoints by category
-        register_rest_route(self::NAMESPACE, '/web-trends', [
-            [
-                'methods'             => \WP_REST_Server::READABLE,
-                'callback'            => [$this, 'handle_get_web_trends'],
-                'permission_callback' => function () {
-                    return current_user_can('edit_posts');
-                },
-            ],
-            [
-                'methods'             => \WP_REST_Server::CREATABLE,
-                'callback'            => [$this, 'handle_post_web_trends'],
-                'permission_callback' => function () {
-                    return current_user_can('edit_posts');
-                },
-            ],
-        ]);
-
-        // Article-to-Audio (TTS & ArvanCloud S3) management endpoints
-        register_rest_route(self::NAMESPACE, '/audio', [
-            [
-                'methods'             => \WP_REST_Server::READABLE,
-                'callback'            => [$this, 'handle_get_audio'],
-                'permission_callback' => function () {
-                    return current_user_can('edit_posts');
-                },
-            ],
-            [
-                'methods'             => \WP_REST_Server::CREATABLE,
-                'callback'            => [$this, 'handle_post_audio'],
-                'permission_callback' => function () {
-                    return current_user_can('edit_posts');
-                },
-            ],
-        ]);
 
         // Google Search Console endpoints
         register_rest_route(self::NAMESPACE, '/gsc/status', [
@@ -775,6 +548,9 @@ class Rest_Controller {
         $raw_excerpt = sanitize_textarea_field($params['excerpt'] ?? '');
         $category_id = intval($params['category_id'] ?? 0);
         $status = sanitize_text_field($params['status'] ?? 'draft');
+        if (in_array($status, ['publish', 'future'], true) && !current_user_can('publish_posts')) {
+            $status = 'pending';
+        }
         $post_type = sanitize_text_field($params['post_type'] ?? 'post');
         $scheduled_date = sanitize_text_field($params['scheduled_date'] ?? '');
         $generate_image = !empty($params['generate_image']);
@@ -1448,6 +1224,9 @@ class Rest_Controller {
         $raw_input = (string) ($params['raw_json'] ?? '');
         $category_id = intval($params['category_id'] ?? 0);
         $status = sanitize_text_field($params['status'] ?? 'draft');
+        if (in_array($status, ['publish', 'future'], true) && !current_user_can('publish_posts')) {
+            $status = 'pending';
+        }
         $seo_target = sanitize_text_field($params['seo_target'] ?? 'auto'); // auto, rank_math, yoast, both
 
         if (empty(trim($raw_input))) {
@@ -3699,10 +3478,10 @@ class Rest_Controller {
         $items = [];
 
         foreach (array_slice($urls, 0, 3) as $feed_url) {
-            if (!filter_var($feed_url, FILTER_VALIDATE_URL)) {
+            if (!wp_http_validate_url($feed_url)) {
                 continue;
             }
-            $res = wp_remote_get($feed_url, [
+            $res = wp_safe_remote_get($feed_url, [
                 'timeout'    => 12,
                 'user-agent' => 'OmniAI-TrendFetcher/1.0 (+https://zebracode.ir)',
             ]);
@@ -3937,6 +3716,9 @@ class Rest_Controller {
         $action = sanitize_text_field($params['action'] ?? 'save_settings');
 
         if ($action === 'save_settings') {
+            if (!current_user_can('manage_options')) {
+                return new \WP_REST_Response(['success' => false, 'message' => __('Unauthorized.', 'omni-ai-suite')], 403);
+            }
             $res = \OmniAI\Modules\Audio_Generator::save_settings($params);
             return new \WP_REST_Response($res, 200);
         }
@@ -3953,6 +3735,11 @@ class Rest_Controller {
 
         if ($action === 'get_prompt') {
             $res = \OmniAI\Modules\Audio_Generator::build_audio_prompt($post_id);
+            $nlm = \OmniAI\Modules\Audio_Generator::build_notebooklm_payload($post_id);
+            if (!empty($nlm['success'])) {
+                $res['notebook_source']       = $nlm['source_text'];
+                $res['notebook_focus_prompt'] = $nlm['focus_prompt'];
+            }
             return new \WP_REST_Response($res, !empty($res['success']) ? 200 : 400);
         }
 
@@ -3968,7 +3755,25 @@ class Rest_Controller {
             return new \WP_REST_Response($res, !empty($res['success']) ? 200 : 400);
         }
 
-        $res = \OmniAI\Modules\Audio_Generator::generate_for_post($post_id);
+        $mode = ($params['mode'] ?? 'summary') === 'full' ? 'full' : 'summary';
+        $res = \OmniAI\Modules\Audio_Generator::generate_for_post($post_id, $mode);
+        return new \WP_REST_Response($res, !empty($res['success']) ? 200 : 400);
+    }
+
+    /**
+     * Handle direct multipart audio file upload (MP3/WAV/M4A) to ArvanCloud S3 or local uploads.
+     */
+    public function handle_upload_audio(\WP_REST_Request $request): \WP_REST_Response {
+        $post_id  = absint($request->get_param('post_id') ?? ($_POST['post_id'] ?? 0));
+        $duration = sanitize_text_field((string) ($request->get_param('duration') ?? ($_POST['duration'] ?? '')));
+        $files    = $request->get_file_params();
+        $file     = $files['audio_file'] ?? ($_FILES['audio_file'] ?? []);
+
+        if ($post_id <= 0) {
+            return new \WP_REST_Response(['success' => false, 'message' => 'شناسه مقاله نامعتبر است.'], 400);
+        }
+
+        $res = \OmniAI\Modules\Audio_Generator::upload_manual_file($post_id, is_array($file) ? $file : [], $duration);
         return new \WP_REST_Response($res, !empty($res['success']) ? 200 : 400);
     }
 }

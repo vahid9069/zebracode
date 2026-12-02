@@ -294,15 +294,18 @@ class Security_Module implements Module_Interface {
     }
 
     /**
-     * Get real client IP address considering proxy headers.
+     * Get client IP address, trusting proxy headers only when explicitly enabled.
      */
     public static function get_client_ip(): string {
-        $headers = [
-            'HTTP_CF_CONNECTING_IP', // Cloudflare
-            'HTTP_X_FORWARDED_FOR',  // Proxies / Load Balancers
-            'HTTP_CLIENT_IP',
-            'REMOTE_ADDR'
-        ];
+        $trust_proxy = (bool) apply_filters('omni_ai_trust_proxy_headers', false);
+        $headers = $trust_proxy
+            ? [
+                'HTTP_CF_CONNECTING_IP', // Cloudflare
+                'HTTP_X_FORWARDED_FOR',  // Proxies / Load Balancers
+                'HTTP_CLIENT_IP',
+                'REMOTE_ADDR',
+            ]
+            : ['REMOTE_ADDR'];
 
         foreach ($headers as $h) {
             if (!empty($_SERVER[$h])) {
@@ -413,9 +416,15 @@ class Security_Module implements Module_Interface {
             // Essential public endpoints for headless blog and embeds
             $default_public = [
                 '/oembed/1.0/embed',
-                '/omni-ai/v1',
                 '/omni-ai/v1/posts',
                 '/omni-ai/v1/categories',
+                '/omni-ai/v1/site-settings',
+                '/omni-ai/v1/comments',
+                '/omni-ai/v1/engagement',
+                '/omni-ai/v1/preview',
+                '/omni-ai/v1/tools',
+                '/omni-ai/v1/ads',
+                '/omni-ai/v1/social-broadcast/webhook',
             ];
             $public_allowed = apply_filters('omni_ai_public_rest_routes', $default_public);
             $is_public = $route_explicitly_public;

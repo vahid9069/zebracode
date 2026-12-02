@@ -193,7 +193,8 @@ class Sitemap_Module implements Module_Interface {
                 $alt = get_post_meta($thumb_id, '_wp_attachment_image_alt', true) ?: $post->post_title;
                 $xml .= "    <image:image>\n";
                 $xml .= "      <image:loc>" . esc_url($thumb_url) . "</image:loc>\n";
-                $xml .= "      <image:title>" . esc_html(htmlspecialchars($alt, ENT_XML1, 'UTF-8')) . "</image:title>\n";
+                $safe_alt = function_exists('esc_xml') ? esc_xml($alt) : htmlspecialchars($alt, ENT_XML1 | ENT_COMPAT, 'UTF-8');
+                $xml .= "      <image:title>" . $safe_alt . "</image:title>\n";
                 $xml .= "    </image:image>\n";
             }
 

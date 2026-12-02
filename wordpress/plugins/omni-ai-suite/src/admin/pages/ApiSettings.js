@@ -53,7 +53,7 @@ export default function ApiSettings({ onSettingsUpdated }) {
           default_provider: data.settings.default_provider || 'gemini',
           default_image_provider: data.settings.default_image_provider || 'gemini',
           gemini_api_key: '',
-          gemini_model: data.settings.gemini_model || 'gemini-1.5-flash',
+          gemini_model: data.settings.gemini_model || 'gemini-2.5-flash',
           openai_api_key: '',
           openai_model: data.settings.openai_model || 'gpt-4o-mini',
           claude_api_key: '',

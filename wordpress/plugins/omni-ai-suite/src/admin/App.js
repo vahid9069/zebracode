@@ -117,8 +117,9 @@ export default function App() {
   };
 
   const isFa = document.dir === 'rtl' || (window.omniAiData?.isRtl ?? true);
+  const canManage = Boolean(window.omniAiData?.currentUser?.canManage);
 
-  const navTabs = [
+  const allNavTabs = [
     {
       id: 'dashboard',
       icon: 'dashicons-dashboard',
@@ -153,23 +154,28 @@ export default function App() {
       id: 'ads',
       icon: 'dashicons-megaphone',
       title: isFa ? 'تبلیغات و چرخش ابزار' : __('Ads & Tools', 'omni-ai-suite'),
+      adminOnly: true,
     },
     {
       id: 'cicd',
       icon: 'dashicons-cloud-upload',
       title: isFa ? 'وبلاگ و شبکه‌ها' : __('Blog & Social', 'omni-ai-suite'),
+      adminOnly: true,
     },
     {
       id: 'security',
       icon: 'dashicons-shield',
       title: isFa ? 'امنیت و API' : __('Security & API', 'omni-ai-suite'),
+      adminOnly: true,
     },
     {
       id: 'settings',
       icon: 'dashicons-admin-settings',
       title: isFa ? 'تنظیمات و ابزارها' : __('Settings & Tools', 'omni-ai-suite'),
+      adminOnly: true,
     },
   ];
+  const navTabs = allNavTabs.filter((tab) => !tab.adminOnly || canManage);
 
   const renderActiveView = () => {
     switch (activeTab) {
@@ -190,11 +196,11 @@ export default function App() {
       case 'redirects':
         return <RedirectsManager />;
       case 'ads':
-        return <AdsManager />;
+        return canManage ? <AdsManager /> : <Dashboard onNavigate={handleSelectTab} />;
       case 'security':
-        return <SecuritySettings />;
+        return canManage ? <SecuritySettings /> : <Dashboard onNavigate={handleSelectTab} />;
       case 'settings':
-        return (
+        return canManage ? (
           <SettingsHub
             initialSubTab={settingsSubTab}
             onNavigate={handleSelectTab}
@@ -204,6 +210,8 @@ export default function App() {
               }
             }}
           />
+        ) : (
+          <Dashboard onNavigate={handleSelectTab} />
         );
       default:
         return <Dashboard onNavigate={handleSelectTab} />;

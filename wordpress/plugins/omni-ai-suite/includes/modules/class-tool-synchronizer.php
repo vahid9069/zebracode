@@ -231,7 +231,7 @@ class Tool_Synchronizer {
      */
     public static function get_synced_tools(): array {
         $tools = get_option(self::OPTION_SYNCED_TOOLS, null);
-        if (!is_array($tools) || count($tools) < 100) {
+        if ($tools === null || !is_array($tools)) {
             $tools = self::get_default_seed_tools();
             update_option(self::OPTION_SYNCED_TOOLS, $tools, false);
         }
@@ -334,7 +334,10 @@ class Tool_Synchronizer {
             if (!str_contains($u, '.xml') && !str_ends_with($u, 'sitemap')) {
                 $u = rtrim($u, '/') . '/sitemap.xml';
             }
-            $normalized_sitemaps[] = esc_url_raw($u);
+            $u = esc_url_raw($u);
+            if ($u !== '' && wp_http_validate_url($u)) {
+                $normalized_sitemaps[] = $u;
+            }
         }
 
         $normalized_sitemaps = array_values(array_unique(array_filter($normalized_sitemaps)));
@@ -359,15 +362,15 @@ class Tool_Synchronizer {
 
         while (!empty($queue) && $fetches < $max_fetches) {
             $sitemap_url = array_shift($queue);
-            if (isset($visited[$sitemap_url])) {
+            if (isset($visited[$sitemap_url]) || !wp_http_validate_url($sitemap_url)) {
                 continue;
             }
             $visited[$sitemap_url] = true;
             $fetches++;
 
-            $response = wp_remote_get($sitemap_url, [
+            $response = wp_safe_remote_get($sitemap_url, [
                 'timeout'     => 12,
-                'sslverify'   => false,
+                'sslverify'   => apply_filters('https_ssl_verify', true),
                 'user-agent'  => 'OmniAISuite-SitemapCrawler/1.0 (+https://zebracode.ir)',
             ]);
 
@@ -383,8 +386,8 @@ class Tool_Synchronizer {
             // Check for sitemap index
             if (preg_match_all('/<sitemap>\s*<loc>\s*([^<]+)\s*<\/loc>/is', $body, $sub_matches)) {
                 foreach ($sub_matches[1] as $sub_url) {
-                    $sub_url = trim($sub_url);
-                    if (!isset($visited[$sub_url]) && count($queue) < 15) {
+                    $sub_url = esc_url_raw(trim($sub_url));
+                    if ($sub_url !== '' && wp_http_validate_url($sub_url) && !isset($visited[$sub_url]) && count($queue) < 15) {
                         $queue[] = $sub_url;
                     }
                 }

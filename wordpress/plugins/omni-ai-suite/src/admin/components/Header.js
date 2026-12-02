@@ -9,6 +9,7 @@ export default function Header({ configured = true, activeProvider = 'gemini' })
   };
 
   const isFa = document.dir === 'rtl' || (window.omniAiData?.isRtl ?? true);
+  const canManage = Boolean(window.omniAiData?.currentUser?.canManage);
 
   return (
     <header className="omni-ai-header">
@@ -21,31 +22,33 @@ export default function Header({ configured = true, activeProvider = 'gemini' })
       </div>
 
       <div className="omni-ai-header-right">
-        <button
-          type="button"
-          onClick={() => {
-            window.location.hash = '#/cicd';
-          }}
-          className="omni-header-deploy-btn"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            background: 'linear-gradient(135deg, #0284c7, #0369a1)',
-            border: '1px solid #38bdf8',
-            borderRadius: '20px',
-            color: '#ffffff',
-            padding: '5px 13px',
-            fontSize: '12px',
-            fontWeight: 600,
-            cursor: 'pointer',
-            transition: 'all 0.15s ease',
-          }}
-          title={isFa ? 'مدیریت صف، وضعیت و اجرای بیلد وبلاگ در گیت‌هاب اکشنز' : __('Deploy Blog (CI/CD)', 'omni-ai-suite')}
-        >
-          <span className="dashicons dashicons-cloud-upload" style={{ fontSize: '15px', width: '15px', height: '15px' }} />
-          <span>{isFa ? '🚀 بیلد وبلاگ' : __('Deploy Blog', 'omni-ai-suite')}</span>
-        </button>
+        {canManage && (
+          <button
+            type="button"
+            onClick={() => {
+              window.location.hash = '#/cicd';
+            }}
+            className="omni-header-deploy-btn"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              background: 'linear-gradient(135deg, #0284c7, #0369a1)',
+              border: '1px solid #38bdf8',
+              borderRadius: '20px',
+              color: '#ffffff',
+              padding: '5px 13px',
+              fontSize: '12px',
+              fontWeight: 600,
+              cursor: 'pointer',
+              transition: 'all 0.15s ease',
+            }}
+            title={isFa ? 'مدیریت صف، وضعیت و اجرای بیلد وبلاگ در گیت‌هاب اکشنز' : __('Deploy Blog (CI/CD)', 'omni-ai-suite')}
+          >
+            <span className="dashicons dashicons-cloud-upload" style={{ fontSize: '15px', width: '15px', height: '15px' }} />
+            <span>{isFa ? '🚀 بیلد وبلاگ' : __('Deploy Blog', 'omni-ai-suite')}</span>
+          </button>
+        )}
 
         <div className="omni-ai-header-status-pill">
           <span

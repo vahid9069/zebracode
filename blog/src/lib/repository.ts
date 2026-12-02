@@ -41,11 +41,27 @@ async function getPosts(): Promise<Post[]> {
         const fetchOptions: RequestInit = process.env.NODE_ENV === 'development'
             ? { cache: 'no-store' }
             : { cache: 'force-cache' };
-        const response = await fetch(endpoint.replace(/\/$/, '') + '/posts?per_page=100', fetchOptions);
+        const baseUrl = endpoint.replace(/\/$/, '');
+        const response = await fetch(`${baseUrl}/posts?per_page=100&page=1`, fetchOptions);
         if (!response.ok) return fallbackPosts;
-        const payload = await response.json() as { items?: unknown[] } | unknown[];
-        const rawItems = Array.isArray(payload) ? payload : (payload && typeof payload === 'object' && Array.isArray((payload as { items?: unknown[] }).items) ? (payload as { items: unknown[] }).items : []);
-        const remotePosts = rawItems.map(toPost).filter((post): post is Post => post !== undefined);
+
+        const payload = await response.json() as { items?: unknown[]; total_pages?: number } | unknown[];
+        const extractItems = (p: typeof payload): unknown[] =>
+            Array.isArray(p) ? p : (p && typeof p === 'object' && Array.isArray(p.items) ? p.items : []);
+
+        const allRawItems: unknown[] = [...extractItems(payload)];
+        const totalPages = !Array.isArray(payload) && typeof payload?.total_pages === 'number'
+            ? Math.min(Math.max(1, payload.total_pages), 50)
+            : 1;
+
+        for (let page = 2; page <= totalPages; page++) {
+            const pageRes = await fetch(`${baseUrl}/posts?per_page=100&page=${page}`, fetchOptions);
+            if (!pageRes.ok) break;
+            const pagePayload = await pageRes.json() as { items?: unknown[] } | unknown[];
+            allRawItems.push(...extractItems(pagePayload));
+        }
+
+        const remotePosts = allRawItems.map(toPost).filter((post): post is Post => post !== undefined);
         if (process.env.NODE_ENV === 'development') {
             console.log(`[Blog API] Connected to WordPress: ${remotePosts.length} post(s) found.`);
         }
@@ -282,7 +298,7 @@ function parseInlineTokens(html: string): InlineToken[] {
     return tokens;
 }
 
-export function htmlToBlocks(html: string, stripFaq = false): Post['blocks'] {
+export function htmlToBlocks(html: string, stripFaq = false, usedHeadingIds = new Set<string>()): Post['blocks'] {
     const blocks: Post['blocks'] = [];
     if (!html || typeof html !== 'string') {
         return [{ type: 'paragraph', text: 'این مقاله هنوز محتوایی ندارد.' }];
@@ -337,9 +353,11 @@ export function htmlToBlocks(html: string, stripFaq = false): Post['blocks'] {
                 if (text) {
                     blocks.push({ type: 'callout', title, text, tone: 'note' });
                 }
+            } else if (/<(?:p|h[2-6]|ul|ol|table|pre|figure|blockquote|div)\b/i.test(inner)) {
+                blocks.push(...htmlToBlocks(inner, false, usedHeadingIds));
             } else {
                 const text = stripHtml(inner);
-                if (text && !/<(?:p|h[2-6]|ul|ol|table|pre)/i.test(inner)) {
+                if (text) {
                     blocks.push({ type: 'paragraph', text });
                 }
             }
@@ -376,7 +394,16 @@ export function htmlToBlocks(html: string, stripFaq = false): Post['blocks'] {
         } else if (tag.startsWith('h')) {
             const title = stripHtml(inner);
             const level: 2 | 3 = tag === 'h3' ? 3 : 2;
-            if (title) blocks.push({ type: 'heading', id: slugify(title), title, level });
+            if (title) {
+                const baseId = slugify(title);
+                let id = baseId;
+                let suffix = 2;
+                while (usedHeadingIds.has(id)) {
+                    id = `${baseId}-${suffix++}`;
+                }
+                usedHeadingIds.add(id);
+                blocks.push({ type: 'heading', id, title, level });
+            }
         } else {
             const text = stripHtml(inner);
             if (text) {
@@ -389,7 +416,31 @@ export function htmlToBlocks(html: string, stripFaq = false): Post['blocks'] {
 }
 
 function stripHtml(value: string): string {
-    return value.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
+    return value
+        .replace(/<[^>]+>/g, '')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&zwnj;/gi, '\u200c')
+        .replace(/&quot;/gi, '"')
+        .replace(/&#0*39;|&apos;/gi, "'")
+        .replace(/&#8217;/g, '’')
+        .replace(/&#8216;/g, '‘')
+        .replace(/&#8220;/g, '“')
+        .replace(/&#8221;/g, '”')
+        .replace(/&#8211;/g, '–')
+        .replace(/&#8212;/g, '—')
+        .replace(/&#(\d+);/g, (_, dec) => {
+            const code = Number(dec);
+            return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '';
+        })
+        .replace(/&#x([0-9a-f]+);/gi, (_, hex) => {
+            const code = parseInt(hex, 16);
+            return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '';
+        })
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/&amp;/gi, '&')
+        .replace(/\s+/g, ' ')
+        .trim();
 }
 
 function slugify(value: string): string {

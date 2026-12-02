@@ -57,8 +57,8 @@ class Gemini_Provider implements AI_Provider_Interface {
         }
 
         $endpoints = [
-            'v1beta' => "https://generativelanguage.googleapis.com/v1beta/models?key=" . rawurlencode($this->api_key),
-            'v1'     => "https://generativelanguage.googleapis.com/v1/models?key=" . rawurlencode($this->api_key),
+            'v1beta' => "https://generativelanguage.googleapis.com/v1beta/models",
+            'v1'     => "https://generativelanguage.googleapis.com/v1/models",
         ];
 
         $models = [];
@@ -158,6 +158,7 @@ class Gemini_Provider implements AI_Provider_Interface {
             curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, apply_filters('https_ssl_verify', true));
             curl_setopt($ch, CURLOPT_HTTPHEADER, [
                 'Content-Type: application/json',
+                'X-goog-api-key: ' . $this->api_key,
                 'Accept: application/json',
             ]);
             $body_str = curl_exec($ch);
@@ -174,7 +175,8 @@ class Gemini_Provider implements AI_Provider_Interface {
                 'timeout'   => 15,
                 'sslverify' => apply_filters('https_ssl_verify', true),
                 'headers'   => [
-                    'Accept' => 'application/json',
+                    'X-goog-api-key' => $this->api_key,
+                    'Accept'         => 'application/json',
                 ],
             ]);
             if (!is_wp_error($response) && wp_remote_retrieve_response_code($response) === 200) {
@@ -277,7 +279,7 @@ class Gemini_Provider implements AI_Provider_Interface {
             $ver = $cand['version'];
             $mod = $cand['model'];
             $mod_clean = preg_replace('/^models\//', '', $mod);
-            $url = "https://generativelanguage.googleapis.com/{$ver}/models/{$mod_clean}:generateContent?key=" . urlencode($this->api_key);
+            $url = "https://generativelanguage.googleapis.com/{$ver}/models/{$mod_clean}:generateContent";
 
             $response = wp_remote_post($url, [
                 'headers' => [
@@ -382,7 +384,7 @@ class Gemini_Provider implements AI_Provider_Interface {
             $ver = $cand['version'];
             $mod = $cand['model'];
             $mod_clean = preg_replace('/^models\//', '', $mod);
-            $url = "https://generativelanguage.googleapis.com/{$ver}/models/{$mod_clean}:streamGenerateContent?alt=sse&key=" . urlencode($this->api_key);
+            $url = "https://generativelanguage.googleapis.com/{$ver}/models/{$mod_clean}:streamGenerateContent?alt=sse";
 
             $ch = curl_init();
             curl_setopt($ch, CURLOPT_URL, $url);

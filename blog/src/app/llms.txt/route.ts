@@ -5,6 +5,7 @@ export const dynamic = 'force-static';
 
 export async function GET() {
     const [posts, categories] = await Promise.all([getAllPosts(), getCategories()]);
+    const indexablePosts = posts.filter((post) => !post.seo?.isNoindex);
 
     const lines: string[] = [];
     lines.push('# وبلاگ زبراکد (ZebraCode Blog)');
@@ -16,7 +17,7 @@ export async function GET() {
     }
     lines.push('');
     lines.push('## مقاله‌های راهنما و فنی');
-    for (const post of posts) {
+    for (const post of indexablePosts) {
         lines.push(`- [${post.title}](${absoluteUrl(postPath(post.slug))}): ${post.excerpt}`);
     }
     lines.push('');

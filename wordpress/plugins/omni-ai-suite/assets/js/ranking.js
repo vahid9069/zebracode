@@ -113,7 +113,7 @@
                         }
                         $modalArea.html(res.data.html);
                     } else {
-                        $modalArea.html('<div class="notice notice-error inline"><p>' + (res.data && res.data.message ? res.data.message : 'خطا در بارگذاری اطلاعات') + '</p></div>');
+                        $modalArea.html('<div class="notice notice-error inline"><p>' + escapeHtml(res.data && res.data.message ? res.data.message : 'خطا در بارگذاری اطلاعات') + '</p></div>');
                     }
                 },
                 error: function() {
@@ -257,7 +257,7 @@
                         `;
                         $preview.html(html);
                     } else {
-                        $preview.html('<div class="notice notice-error inline"><p>' + (res.data && res.data.message ? res.data.message : 'خطا در ارتباط با مدل هوش مصنوعی') + '</p></div>');
+                        $preview.html('<div class="notice notice-error inline"><p>' + escapeHtml(res.data && res.data.message ? res.data.message : 'خطا در ارتباط با مدل هوش مصنوعی') + '</p></div>');
                     }
                 },
                 error: function() {

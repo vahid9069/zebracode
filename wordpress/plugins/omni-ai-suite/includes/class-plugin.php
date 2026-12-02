@@ -48,8 +48,12 @@ class Plugin {
         // Initialize Admin UI
         if (is_admin()) {
             $this->admin->init();
-            // Ensure table creation schema runs during admin initialization
-            add_action('admin_init', ['OmniAI\\Database\\Log_Repository', 'maybe_create_table']);
+            // Run schema creation/migration only when DB version is outdated
+            add_action('admin_init', function () {
+                if (get_option('omni_ai_db_version') !== OMNI_AI_VERSION) {
+                    Activator::create_custom_tables();
+                }
+            });
         }
 
         // Initialize active modules (inactive modules never load hooks or assets)

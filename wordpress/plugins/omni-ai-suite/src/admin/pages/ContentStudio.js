@@ -446,23 +446,25 @@ ${toolsGuideline}
           </button>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            window.location.hash = '#/cicd';
-          }}
-          className="omni-segmented-btn"
-          style={{
-            background: '#f0fdf4',
-            border: '1px solid #bbf7d0',
-            color: '#15803d',
-            fontWeight: 600,
-          }}
-          title={isFa ? 'مدیریت صف، وضعیت و اجرای بیلد وبلاگ در گیت‌هاب اکشنز' : 'Deploy Blog CI/CD'}
-        >
-          <span className="dashicons dashicons-cloud-upload" style={{ fontSize: '15px', width: '15px', height: '15px' }} />
-          <span>{isFa ? '🚀 بیلد و انتشار وبلاگ' : 'Deploy Blog'}</span>
-        </button>
+        {Boolean(window.omniAiData?.currentUser?.canManage) && (
+          <button
+            type="button"
+            onClick={() => {
+              window.location.hash = '#/cicd';
+            }}
+            className="omni-segmented-btn"
+            style={{
+              background: '#f0fdf4',
+              border: '1px solid #bbf7d0',
+              color: '#15803d',
+              fontWeight: 600,
+            }}
+            title={isFa ? 'مدیریت صف، وضعیت و اجرای بیلد وبلاگ در گیت‌هاب اکشنز' : 'Deploy Blog CI/CD'}
+          >
+            <span className="dashicons dashicons-cloud-upload" style={{ fontSize: '15px', width: '15px', height: '15px' }} />
+            <span>{isFa ? '🚀 بیلد و انتشار وبلاگ' : 'Deploy Blog'}</span>
+          </button>
+        )}
       </div>
 
       {/* Render Sub-Views based on activeMode */}
@@ -696,7 +698,13 @@ ${toolsGuideline}
                     value={postStatus}
                     options={[
                       { label: __('پیش‌نویس (Draft) - پیشنهادی', 'omni-ai-suite'), value: 'draft' },
-                      { label: __('انتشار عمومی (Publish)', 'omni-ai-suite'), value: 'publish' },
+                      {
+                        label: window.omniAiData?.currentUser?.canPublish
+                          ? __('انتشار عمومی (Publish)', 'omni-ai-suite')
+                          : __('انتشار عمومی (نیازمند تایید سردبیر)', 'omni-ai-suite'),
+                        value: 'publish',
+                        disabled: !window.omniAiData?.currentUser?.canPublish,
+                      },
                       { label: __('در انتظار بازبینی (Pending)', 'omni-ai-suite'), value: 'pending' },
                     ]}
                     onChange={(val) => setPostStatus(val || 'draft')}
@@ -785,17 +793,19 @@ ${toolsGuideline}
                           👁️ مشاهده پیش‌نمایش
                         </a>
                       ) : null}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          window.location.hash = '#/cicd';
-                        }}
-                        className="button button-secondary"
-                        style={{ color: '#0369a1', borderColor: '#38bdf8' }}
-                        title="مشاهده وضعیت صف یا اجرای بیلد سرور اصلی/تست"
-                      >
-                        🚀 بیلد و انتشار وبلاگ
-                      </button>
+                      {Boolean(window.omniAiData?.currentUser?.canManage) && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            window.location.hash = '#/cicd';
+                          }}
+                          className="button button-secondary"
+                          style={{ color: '#0369a1', borderColor: '#38bdf8' }}
+                          title="مشاهده وضعیت صف یا اجرای بیلد سرور اصلی/تست"
+                        >
+                          🚀 بیلد و انتشار وبلاگ
+                        </button>
+                      )}
                     </div>
                   </div>
                 </CardHeader>

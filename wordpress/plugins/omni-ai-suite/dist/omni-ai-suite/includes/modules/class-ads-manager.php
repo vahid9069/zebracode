@@ -74,10 +74,13 @@ class Ads_Manager {
             ? $settings['tool_rotation_placement']
             : ($current['tool_rotation_placement'] ?? 'after_content');
 
+        $raw_head_script = isset($settings['global_head_script']) ? trim((string) $settings['global_head_script']) : $current['global_head_script'];
+        $safe_head_script = current_user_can('unfiltered_html') ? $raw_head_script : wp_kses_post($raw_head_script);
+
         $clean_settings = [
             'master_enabled'          => isset($settings['master_enabled']) ? (bool) $settings['master_enabled'] : $current['master_enabled'],
             'head_script_enabled'     => isset($settings['head_script_enabled']) ? (bool) $settings['head_script_enabled'] : $current['head_script_enabled'],
-            'global_head_script'      => isset($settings['global_head_script']) ? trim((string) $settings['global_head_script']) : $current['global_head_script'],
+            'global_head_script'      => $safe_head_script,
             'tool_rotation_enabled'   => isset($settings['tool_rotation_enabled']) ? (bool) $settings['tool_rotation_enabled'] : (bool) ($current['tool_rotation_enabled'] ?? true),
             'tool_rotation_mode'      => isset($settings['tool_rotation_mode']) && in_array($settings['tool_rotation_mode'], ['global', 'per_post'], true) ? $settings['tool_rotation_mode'] : (string) ($current['tool_rotation_mode'] ?? 'per_post'),
             'tool_rotation_days'      => isset($settings['tool_rotation_days']) ? max(1, min(30, (int) $settings['tool_rotation_days'])) : (int) ($current['tool_rotation_days'] ?? 1),
@@ -192,7 +195,7 @@ class Ads_Manager {
             'alt_text'          => sanitize_text_field($data['alt_text'] ?? ''),
             'utm_campaign'      => sanitize_text_field($data['utm_campaign'] ?? ''),
             'open_new_tab'      => isset($data['open_new_tab']) ? (bool) $data['open_new_tab'] : true,
-            'script_code'       => (string) ($data['script_code'] ?? ''), // Preserved raw for Najva / Yektanet snippets
+            'script_code'       => current_user_can('unfiltered_html') ? (string) ($data['script_code'] ?? '') : wp_kses_post((string) ($data['script_code'] ?? '')),
             'badge_text'        => sanitize_text_field($data['badge_text'] ?? 'پیشنهاد ویژه'),
             'headline'          => sanitize_text_field($data['headline'] ?? ''),
             'description'       => sanitize_textarea_field($data['description'] ?? ''),

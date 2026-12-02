@@ -408,6 +408,8 @@ Requirements:
           notes: '',
         });
         setNotice({ type: 'success', text: __('موضوع جدید به تقویم اضافه شد.', 'omni-ai-suite') });
+      } else {
+        setNotice({ type: 'error', text: data?.message || __('خطا در افزودن موضوع.', 'omni-ai-suite') });
       }
     } catch (err) {
       setNotice({ type: 'error', text: err?.message || __('خطا در افزودن موضوع.', 'omni-ai-suite') });

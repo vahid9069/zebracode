@@ -92,10 +92,15 @@ class Audio_Generator {
     }
 
     /**
-     * Extract clean, speakable Persian text from a WordPress post (replacing code blocks).
+     * Extract clean text from a WordPress post.
+     * When $for_tts is true, applies phonetic mapping and Persian diacritics.
      */
-    public static function extract_speech_text(\WP_Post $post): string {
+    public static function extract_clean_text(\WP_Post $post, bool $for_tts = true): string {
         $html = (string) $post->post_content;
+
+        // Strip image captions and non-text figures (preserving figures that wrap tables/quotes/paragraphs)
+        $html = preg_replace('/<figcaption\b[^>]*>[\s\S]*?<\/figcaption>/i', '', $html);
+        $html = preg_replace('/<figure\b[^>]*>(?:(?!<(?:table|blockquote|p)\b)[\s\S])*?<\/figure>/i', '', $html);
 
         // Replace code blocks, backtick code blocks, and tables with short spoken cues
         $html = preg_replace('/<pre\b[^>]*>[\s\S]*?<\/pre>/i', "\nدر ادامه یک نمونه کد قرار دارد.\n", $html);
@@ -108,6 +113,16 @@ class Audio_Generator {
         $plain = preg_replace('/```[\s\S]*?```/u', ' ', $plain);
         $plain = preg_replace('/`[^`]+`/u', ' ', $plain);
         $plain = preg_replace('/https?:\/\/\S+/i', '', $plain);
+        $plain = preg_replace('/[ \t]+/', ' ', $plain);
+        $plain = preg_replace('/\n{2,}/', "\n", $plain);
+        $plain = trim($plain);
+
+        $title = trim(wp_strip_all_tags((string) $post->post_title));
+
+        if (!$for_tts) {
+            return $title . ".\n\n" . $plain;
+        }
+
         // Normalize Persian punctuation & replace common English tech terms with Persian phonetics for accurate TTS
         $phonetic_map = [
             '/\bHTTPS\b/i'      => 'اچ‌تی‌تی‌پی‌اس',
@@ -139,14 +154,17 @@ class Audio_Generator {
         $plain = self::apply_persian_diacritics($plain);
         $plain = str_replace([',', ';', '?'], ['،', '؛', '؟'], $plain);
         $plain = preg_replace('/\.{2,}/', '.', $plain);
-        $plain = preg_replace('/[ \t]+/', ' ', $plain);
-        $plain = preg_replace('/\n{2,}/', "\n", $plain);
-        $plain = trim($plain);
 
-        $title = trim(wp_strip_all_tags((string) $post->post_title));
         $title = preg_replace(array_keys($phonetic_map), array_values($phonetic_map), $title);
         $title = self::apply_persian_diacritics($title);
         return $title . ".\n\n" . $plain;
+    }
+
+    /**
+     * Extract clean, speakable Persian text from a WordPress post (replacing code blocks).
+     */
+    public static function extract_speech_text(\WP_Post $post): string {
+        return self::extract_clean_text($post, true);
     }
 
     /**
@@ -221,9 +239,9 @@ class Audio_Generator {
     }
 
     /**
-     * Generate MP3 audio for a post, upload to ArvanCloud S3 (or local uploads), and save post meta.
+     * Generate audio for a post (default: 3-minute summary), upload to ArvanCloud S3 (or local uploads), and save post meta.
      */
-    public static function generate_for_post(int $post_id): array {
+    public static function generate_for_post(int $post_id, string $mode = 'summary'): array {
         if (function_exists('set_time_limit')) {
             @set_time_limit(180);
         }
@@ -240,7 +258,15 @@ class Audio_Generator {
         $provider_settings = Provider_Factory::get_settings();
         $tts_provider = ($settings['tts_provider'] ?? 'gemini') === 'openai' ? 'openai' : 'gemini';
 
-        $speech_text = self::extract_speech_text($post);
+        if ($mode !== 'full') {
+            $prompt_res = self::build_audio_prompt($post_id);
+            $speech_text = !empty($prompt_res['success']) && !empty($prompt_res['prompt'])
+                ? (string) $prompt_res['prompt']
+                : self::extract_speech_text($post);
+        } else {
+            $speech_text = self::extract_speech_text($post);
+        }
+
         if (mb_strlen($speech_text, 'UTF-8') < 20) {
             return ['success' => false, 'message' => 'متن مقاله برای تبدیل به صوت بسیار کوتاه است.'];
         }
@@ -519,6 +545,31 @@ class Audio_Generator {
     }
 
     /**
+     * Build full clean source text and focus prompt tailored for Google NotebookLM Audio Overview.
+     */
+    public static function build_notebooklm_payload(int $post_id): array {
+        $post = get_post($post_id);
+        if (!($post instanceof \WP_Post) || $post->post_type !== 'post') {
+            return ['success' => false, 'message' => 'مقاله مورد نظر پیدا نشد.'];
+        }
+
+        $source_text = self::extract_clean_text($post, false);
+        $title       = trim(wp_strip_all_tags((string) $post->post_title));
+
+        $focus_prompt = "بر اساس مقاله «{$title}»، یک پادکست کوتاه و کاربردی (حداکثر ۵ دقیقه، فرمت Brief و طول Short) به زبان فارسی روان و حرفه‌ای بساز.\n"
+            . "موارد الزامی:\n"
+            . "- بدون مقدمه‌چینی طولانی و حاشیه‌روی، مستقیم سراغ اصل موضوع و نکات عملی برو.\n"
+            . "- روی راهکارهای کلیدی، اشتباهات رایج و چک‌لیست اجرایی مقاله تمرکز کن.\n"
+            . "- در پایان، شنوندگان را به مطالعه متن کامل و بررسی مثال‌ها و ابزارها در وبلاگ زبراکد دعوت کن.";
+
+        return [
+            'success'      => true,
+            'source_text'  => $source_text,
+            'focus_prompt' => $focus_prompt,
+        ];
+    }
+
+    /**
      * Build a ready-to-use ~3-minute summary TTS script with proper Persian punctuation & phonetics.
      */
     public static function build_audio_prompt(int $post_id): array {
@@ -648,6 +699,93 @@ class Audio_Generator {
             'audio_url'      => $clean_url,
             'audio_duration' => $clean_dur,
             'message'        => 'لینک صوتی مقاله با موفقیت ثبت شد.',
+        ];
+    }
+
+    /**
+     * Upload a manual audio file (e.g. NotebookLM MP3/WAV/M4A) directly to ArvanCloud S3 (or local uploads) and save meta.
+     */
+    public static function upload_manual_file(int $post_id, array $file, string $duration = ''): array {
+        $post = get_post($post_id);
+        if (!($post instanceof \WP_Post) || $post->post_type !== 'post') {
+            return ['success' => false, 'message' => 'مقاله مورد نظر پیدا نشد.'];
+        }
+
+        if (empty($file) || !isset($file['error']) || (int) $file['error'] !== UPLOAD_ERR_OK || empty($file['tmp_name'])) {
+            return ['success' => false, 'message' => 'آپلود فایل با خطا مواجه شد یا فایلی ارسال نشده است.'];
+        }
+
+        $max_bytes = 25 * 1024 * 1024; // 25 MB
+        $size_bytes = (int) ($file['size'] ?? filesize($file['tmp_name']));
+        if ($size_bytes <= 0 || $size_bytes > $max_bytes) {
+            return ['success' => false, 'message' => 'حجم فایل صوتی باید بین ۱ بایت تا ۲۵ مگابایت باشد.'];
+        }
+
+        $orig_name = (string) ($file['name'] ?? 'audio.mp3');
+        $ext = strtolower(pathinfo($orig_name, PATHINFO_EXTENSION));
+        $mime_map = [
+            'mp3' => 'audio/mpeg',
+            'wav' => 'audio/wav',
+            'm4a' => 'audio/mp4',
+            'ogg' => 'audio/ogg',
+        ];
+        if (!isset($mime_map[$ext])) {
+            return ['success' => false, 'message' => 'فرمت مجاز فقط MP3، WAV، M4A یا OGG است.'];
+        }
+
+        $binary = file_get_contents($file['tmp_name']);
+        if ($binary === false || $binary === '') {
+            return ['success' => false, 'message' => 'خطا در خواندن فایل آپلودشده.'];
+        }
+
+        $settings = self::get_settings();
+        $slug = sanitize_title($post->post_name) ?: ('post-' . $post_id);
+        $filename = $slug . '-' . $post_id . '-' . time() . '.' . $ext;
+        $content_type = $mime_map[$ext];
+
+        $use_s3 = !empty($settings['s3_enabled'])
+            && !empty($settings['s3_bucket'])
+            && !empty($settings['s3_access_key'])
+            && !empty($settings['s3_secret_key']);
+
+        if ($use_s3) {
+            $upload = self::upload_to_s3($settings, 'audio/' . $filename, $binary, $content_type);
+            if (empty($upload['success'])) {
+                return $upload;
+            }
+            $audio_url = $upload['url'];
+            $storage   = 'arvan_s3';
+        } else {
+            $upload_dir = wp_upload_dir();
+            $audio_dir  = trailingslashit($upload_dir['basedir']) . 'omni-audio';
+            if (!file_exists($audio_dir)) {
+                wp_mkdir_p($audio_dir);
+            }
+            $file_path = trailingslashit($audio_dir) . $filename;
+            if (file_put_contents($file_path, $binary) === false) {
+                return ['success' => false, 'message' => 'خطا در ذخیره فایل صوتی روی هاست وردپرس.'];
+            }
+            $audio_url = trailingslashit($upload_dir['baseurl']) . 'omni-audio/' . $filename;
+            $storage   = 'local';
+        }
+
+        $clean_dur = trim($duration);
+        if (!preg_match('/^\d{1,2}:\d{2}$/', $clean_dur)) {
+            $clean_dur = '03:00';
+        }
+
+        update_post_meta($post_id, self::META_AUDIO_URL, esc_url_raw($audio_url));
+        update_post_meta($post_id, self::META_DURATION, $clean_dur);
+        update_post_meta($post_id, self::META_GENERATED, current_time('mysql'));
+
+        return [
+            'success'        => true,
+            'post_id'        => $post_id,
+            'audio_url'      => $audio_url,
+            'audio_duration' => $clean_dur,
+            'storage'        => $storage,
+            'size_kb'        => (int) round(strlen($binary) / 1024),
+            'message'        => 'فایل صوتی با موفقیت آپلود و به مقاله متصل شد.',
         ];
     }
 }

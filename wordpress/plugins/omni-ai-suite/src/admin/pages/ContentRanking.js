@@ -348,9 +348,15 @@ export default function ContentRanking({ onNavigate }) {
         throw new Error('عدم دریافت پاسخ معتبر از سرور برای تحلیل نوشته. لطفاً مجدداً تلاش نمایید.');
       }
     } catch (err) {
+      const safeMsg = String(err?.message || 'خطا در بارگذاری مودال.')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
       setModalHtml(
         '<div class="notice notice-error inline" style="padding: 14px 18px; border-radius: 6px; margin: 20px 0;">' +
-        '<p style="margin: 0; font-weight: 600; color: #dc2626;">' + (err.message || 'خطا در بارگذاری مودال.') + '</p>' +
+        '<p style="margin: 0; font-weight: 600; color: #dc2626;">' + safeMsg + '</p>' +
         '</div>'
       );
     } finally {
@@ -415,41 +421,45 @@ export default function ContentRanking({ onNavigate }) {
             <span>رتبه‌بندی مقالات (SEO / AEO / GEO)</span>
           </button>
 
-          <button
-            type="button"
-            className={`omni-segmented-btn ${activeSubTab === 'llms' ? 'active' : ''}`}
-            onClick={() => setActiveSubTab('llms')}
-          >
-            <span className="dashicons dashicons-admin-site-alt3" style={{ fontSize: '15px', width: '15px', height: '15px' }} />
-            <span>استاندارد جهانی (llms.txt)</span>
-          </button>
+          {Boolean(window.omniAiData?.currentUser?.canManage) && (
+            <>
+              <button
+                type="button"
+                className={`omni-segmented-btn ${activeSubTab === 'llms' ? 'active' : ''}`}
+                onClick={() => setActiveSubTab('llms')}
+              >
+                <span className="dashicons dashicons-admin-site-alt3" style={{ fontSize: '15px', width: '15px', height: '15px' }} />
+                <span>استاندارد جهانی (llms.txt)</span>
+              </button>
 
-          <button
-            type="button"
-            className={`omni-segmented-btn ${activeSubTab === 'schemas' ? 'active' : ''}`}
-            onClick={() => setActiveSubTab('schemas')}
-          >
-            <span className="dashicons dashicons-rest-api" style={{ fontSize: '15px', width: '15px', height: '15px' }} />
-            <span>اسکیماهای هوشمند JSON-LD</span>
-          </button>
+              <button
+                type="button"
+                className={`omni-segmented-btn ${activeSubTab === 'schemas' ? 'active' : ''}`}
+                onClick={() => setActiveSubTab('schemas')}
+              >
+                <span className="dashicons dashicons-rest-api" style={{ fontSize: '15px', width: '15px', height: '15px' }} />
+                <span>اسکیماهای هوشمند JSON-LD</span>
+              </button>
 
-          <button
-            type="button"
-            className={`omni-segmented-btn ${activeSubTab === 'ai_bots' ? 'active' : ''}`}
-            onClick={() => setActiveSubTab('ai_bots')}
-          >
-            <span className="dashicons dashicons-shield" style={{ fontSize: '15px', width: '15px', height: '15px' }} />
-            <span>ربات‌های هوش مصنوعی (robots.txt)</span>
-          </button>
+              <button
+                type="button"
+                className={`omni-segmented-btn ${activeSubTab === 'ai_bots' ? 'active' : ''}`}
+                onClick={() => setActiveSubTab('ai_bots')}
+              >
+                <span className="dashicons dashicons-shield" style={{ fontSize: '15px', width: '15px', height: '15px' }} />
+                <span>ربات‌های هوش مصنوعی (robots.txt)</span>
+              </button>
 
-          <button
-            type="button"
-            className={`omni-segmented-btn ${activeSubTab === 'mcp' ? 'active' : ''}`}
-            onClick={() => setActiveSubTab('mcp')}
-          >
-            <span className="dashicons dashicons-plugins-checked" style={{ fontSize: '15px', width: '15px', height: '15px' }} />
-            <span>سرور پروتکل MCP</span>
-          </button>
+              <button
+                type="button"
+                className={`omni-segmented-btn ${activeSubTab === 'mcp' ? 'active' : ''}`}
+                onClick={() => setActiveSubTab('mcp')}
+              >
+                <span className="dashicons dashicons-plugins-checked" style={{ fontSize: '15px', width: '15px', height: '15px' }} />
+                <span>سرور پروتکل MCP</span>
+              </button>
+            </>
+          )}
         </div>
       </div>
 
@@ -2218,6 +2228,37 @@ export async function GET() {
                         {copiedKey === 'mcp_url' ? 'کپی شد! ✓' : 'کپی آدرس'}
                       </Button>
                     </div>
+
+                    <div style={{ marginTop: '14px' }}>
+                      <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '6px' }}>
+                        توکن احراز هویت MCP (Bearer Token):
+                      </label>
+                      <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                        <input
+                          type="password"
+                          readOnly
+                          value={rankingSettings.mcp_api_token || ''}
+                          placeholder="پس از ذخیره تنظیمات ساخته می‌شود"
+                          style={{
+                            flex: 1,
+                            direction: 'ltr',
+                            fontFamily: 'monospace',
+                            fontSize: '13px',
+                            padding: '8px 12px',
+                            borderRadius: '6px',
+                            border: '1px solid #cbd5e1',
+                            background: '#ffffff',
+                          }}
+                        />
+                        <Button
+                          variant="secondary"
+                          onClick={() => copyToClipboard(rankingSettings.mcp_api_token || '', 'mcp_token')}
+                          disabled={!rankingSettings.mcp_api_token}
+                        >
+                          {copiedKey === 'mcp_token' ? 'کپی شد! ✓' : 'کپی توکن'}
+                        </Button>
+                      </div>
+                    </div>
                   </div>
 
                   {/* ابزارهای آماده در سرور MCP */}
@@ -2372,6 +2413,9 @@ export async function GET() {
                               mcpServers: {
                                 "wordpress-omni-ai": {
                                   url: settingsUrls.mcp_endpoint || 'https://domain.ir/wp-json/omni-ai/v1/mcp',
+                                  headers: {
+                                    Authorization: `Bearer ${rankingSettings.mcp_api_token || 'YOUR_MCP_TOKEN'}`
+                                  }
                                 }
                               }
                             }, null, 2), 'cursor_config')}
@@ -2394,7 +2438,10 @@ export async function GET() {
 {`{
   "mcpServers": {
     "wordpress-omni-ai": {
-      "url": "${settingsUrls.mcp_endpoint || 'https://domain.ir/wp-json/omni-ai/v1/mcp'}"
+      "url": "${settingsUrls.mcp_endpoint || 'https://domain.ir/wp-json/omni-ai/v1/mcp'}",
+      "headers": {
+        "Authorization": "Bearer ${rankingSettings.mcp_api_token || 'YOUR_MCP_TOKEN'}"
+      }
     }
   }
 }`}
@@ -2415,6 +2462,9 @@ export async function GET() {
                               mcpServers: {
                                 "wordpress-omni-ai": {
                                   url: settingsUrls.mcp_endpoint || 'https://domain.ir/wp-json/omni-ai/v1/mcp',
+                                  headers: {
+                                    Authorization: `Bearer ${rankingSettings.mcp_api_token || 'YOUR_MCP_TOKEN'}`
+                                  }
                                 }
                               }
                             }, null, 2), 'antigravity_config')}
@@ -2440,7 +2490,10 @@ export async function GET() {
 {`{
   "mcpServers": {
     "wordpress-omni-ai": {
-      "url": "${settingsUrls.mcp_endpoint || 'https://domain.ir/wp-json/omni-ai/v1/mcp'}"
+      "url": "${settingsUrls.mcp_endpoint || 'https://domain.ir/wp-json/omni-ai/v1/mcp'}",
+      "headers": {
+        "Authorization": "Bearer ${rankingSettings.mcp_api_token || 'YOUR_MCP_TOKEN'}"
+      }
     }
   }
 }`}
@@ -2460,13 +2513,14 @@ export async function GET() {
                             onClick={() => copyToClipboard(`import requests
 
 ENDPOINT = "${settingsUrls.mcp_endpoint || 'https://domain.ir/wp-json/omni-ai/v1/mcp'}"
+HEADERS = {"Authorization": "Bearer ${rankingSettings.mcp_api_token || 'YOUR_MCP_TOKEN'}"}
 
 # 1. فراخوانی لیست ابزارهای وردپرس
-tools_res = requests.post(ENDPOINT, json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"}).json()
+tools_res = requests.post(ENDPOINT, headers=HEADERS, json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"}).json()
 print("Tools:", [t["name"] for t in tools_res["result"]["tools"]])
 
 # 2. جستجوی مقالات در وردپرس
-search_res = requests.post(ENDPOINT, json={
+search_res = requests.post(ENDPOINT, headers=HEADERS, json={
     "jsonrpc": "2.0",
     "id": 2,
     "method": "tools/call",
@@ -2492,12 +2546,13 @@ print("Articles:", search_res["result"]["content"][0]["text"])`, 'python_snippet
 {`import requests
 
 ENDPOINT = "${settingsUrls.mcp_endpoint || 'https://domain.ir/wp-json/omni-ai/v1/mcp'}"
+HEADERS = {"Authorization": "Bearer ${rankingSettings.mcp_api_token || 'YOUR_MCP_TOKEN'}"}
 
 # 1. لیست ابزارها (tools/list)
-tools = requests.post(ENDPOINT, json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"}).json()
+tools = requests.post(ENDPOINT, headers=HEADERS, json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"}).json()
 
 # 2. اجرای ابزار جستجو یا استخراج مقاله در وردپرس
-res = requests.post(ENDPOINT, json={
+res = requests.post(ENDPOINT, headers=HEADERS, json={
     "jsonrpc": "2.0",
     "id": 2,
     "method": "tools/call",

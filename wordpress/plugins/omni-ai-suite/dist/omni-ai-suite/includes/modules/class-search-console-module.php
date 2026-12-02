@@ -78,7 +78,7 @@ class Search_Console_Module implements Module_Interface {
             'private_key'  => $json_data['private_key'],
             'project_id'   => sanitize_text_field($json_data['project_id'] ?? ''),
             'connected_at' => current_time('mysql'),
-        ]);
+        ], false);
 
         delete_transient(self::TRANSIENT_TOKEN);
 

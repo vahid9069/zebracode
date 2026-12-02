@@ -23,25 +23,32 @@ export function AdBanner({
     const [headScript, setHeadScript] = useState<string | null>(null);
     const scriptContainerRef = useRef<HTMLDivElement>(null);
 
-    // Level 5: Post-level disable check
-    if (post?.disableAds) {
-        return null;
-    }
-
     const effectiveCategory = categorySlug || post?.category;
 
     // If post already has pre-resolved ads from WordPress headless controller, use them;
     // otherwise fetch from public /wp-json/omni-ai/v1/ads
     useEffect(() => {
-        if (post?.ads && post.ads.length > 0) {
+        if (post?.disableAds || (post?.ads && post.ads.length > 0)) {
+            return;
+        }
+
+        const apiRoot = process.env.NEXT_PUBLIC_WORDPRESS_BLOG_API_URL?.trim();
+        const wpRoot = process.env.NEXT_PUBLIC_WORDPRESS_URL?.trim();
+        let baseEndpoint = '';
+        if (apiRoot) {
+            baseEndpoint = `${apiRoot.replace(/\/+$/, '')}/ads`;
+        } else if (wpRoot) {
+            baseEndpoint = `${wpRoot.replace(/\/+$/, '')}/wp-json/omni-ai/v1/ads`;
+        } else if (process.env.NODE_ENV === 'development') {
+            baseEndpoint = 'http://localhost/wordpress/wp-json/omni-ai/v1/ads';
+        } else {
             return;
         }
 
         let isMounted = true;
-        const wpBase = process.env.NEXT_PUBLIC_WORDPRESS_URL || 'http://localhost/wordpress';
-        const url = `${wpBase.replace(/\/+$/, '')}/wp-json/omni-ai/v1/ads${effectiveCategory ? `?category=${encodeURIComponent(effectiveCategory)}` : ''}`;
+        const url = `${baseEndpoint}${effectiveCategory ? `?category=${encodeURIComponent(effectiveCategory)}` : ''}`;
 
-        fetch(url, { next: { revalidate: 60 } } as RequestInit)
+        fetch(url)
             .then((res) => {
                 if (!res.ok) throw new Error('Failed to fetch ads');
                 return res.json();
@@ -67,11 +74,11 @@ export function AdBanner({
         return () => {
             isMounted = false;
         };
-    }, [post?.ads, effectiveCategory]);
+    }, [post?.disableAds, post?.ads, effectiveCategory]);
 
     // Inject global head script once if provided
     useEffect(() => {
-        if (!headScript) return;
+        if (post?.disableAds || !headScript) return;
         const scriptId = 'omni-ai-global-head-script';
         if (document.getElementById(scriptId)) return;
 
@@ -90,7 +97,12 @@ export function AdBanner({
             newScript.textContent = oldScript.textContent;
             document.head.appendChild(newScript);
         });
-    }, [headScript]);
+    }, [post?.disableAds, headScript]);
+
+    // Level 5: Post-level disable check
+    if (post?.disableAds) {
+        return null;
+    }
 
     if (!masterEnabled) {
         return null;

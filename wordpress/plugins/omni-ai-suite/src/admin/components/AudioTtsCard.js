@@ -1,4 +1,4 @@
-import { createElement, useState, useEffect } from '@wordpress/element';
+import { createElement, useState, useEffect, useRef } from '@wordpress/element';
 import { Card, CardBody, CardHeader, Button, Spinner, Notice } from '@wordpress/components';
 import { apiFetch } from '../utils/api';
 import Pagination from './Pagination';
@@ -32,10 +32,14 @@ export default function AudioTtsCard() {
   const [secretInput, setSecretInput] = useState('');
   const [ttsKeyInput, setTtsKeyInput] = useState('');
   const [promptModal, setPromptModal] = useState(null);
+  const [promptTab, setPromptTab] = useState('notebooklm');
   const [promptCopied, setPromptCopied] = useState(false);
+  const [focusCopied, setFocusCopied] = useState(false);
   const [buildingSummary, setBuildingSummary] = useState(false);
+  const [uploadingFile, setUploadingFile] = useState(false);
   const [manualUrl, setManualUrl] = useState('');
   const [manualDuration, setManualDuration] = useState('');
+  const fileInputRef = useRef(null);
 
   const safeJson = async (res) => {
     const text = await res.text();
@@ -129,6 +133,8 @@ export default function AudioTtsCard() {
   const handleOpenPrompt = async (postId) => {
     setNotice(null);
     setPromptCopied(false);
+    setFocusCopied(false);
+    setPromptTab('notebooklm');
     try {
       const res = await apiFetch('audio', {
         method: 'POST',
@@ -161,7 +167,10 @@ export default function AudioTtsCard() {
       });
       const data = await safeJson(res);
       if (data?.success) {
-        setPromptModal(data);
+        setPromptModal((prev) => ({
+          ...(prev || {}),
+          ...data,
+        }));
         setManualDuration(data.estimated_duration || '');
       } else {
         setNotice({ type: 'error', message: data?.message || 'خطا در ساخت خلاصه صوتی ۳ دقیقه‌ای' });
@@ -199,6 +208,73 @@ export default function AudioTtsCard() {
     }
   };
 
+  const detectAudioDuration = (file) =>
+    new Promise((resolve) => {
+      const objectUrl = URL.createObjectURL(file);
+      const audio = new Audio();
+      let settled = false;
+      const finish = (durStr) => {
+        if (settled) return;
+        settled = true;
+        URL.revokeObjectURL(objectUrl);
+        resolve(durStr);
+      };
+      audio.preload = 'metadata';
+      audio.onloadedmetadata = () => {
+        const secs = Math.round(audio.duration || 0);
+        if (Number.isFinite(secs) && secs > 0) {
+          const mm = String(Math.floor(secs / 60)).padStart(2, '0');
+          const ss = String(secs % 60).padStart(2, '0');
+          finish(`${mm}:${ss}`);
+        } else {
+          finish('');
+        }
+      };
+      audio.onerror = () => finish('');
+      setTimeout(() => finish(''), 2500);
+      audio.src = objectUrl;
+    });
+
+  const handleUploadAudioFile = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file || !promptModal) return;
+    setUploadingFile(true);
+    setNotice(null);
+    try {
+      const detectedDur = await detectAudioDuration(file);
+      const finalDuration = detectedDur || manualDuration.trim();
+      if (detectedDur) {
+        setManualDuration(detectedDur);
+      }
+
+      const formData = new FormData();
+      formData.append('post_id', String(promptModal.post_id));
+      formData.append('duration', finalDuration);
+      formData.append('audio_file', file);
+
+      const res = await apiFetch('audio/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      const data = await safeJson(res);
+      if (data?.success) {
+        setNotice({
+          type: 'success',
+          message: `✅ ${data.message} (حجم: ${data.size_kb} KB • محل ذخیره: ${data.storage === 'arvan_s3' ? 'ابر آروان' : 'هاست'})`,
+        });
+        setPromptModal(null);
+        await fetchAudioData();
+      } else {
+        setNotice({ type: 'error', message: data?.message || 'خطا در آپلود فایل صوتی' });
+      }
+    } catch (err) {
+      setNotice({ type: 'error', message: err?.message || 'خطا در ارتباط با سرور' });
+    } finally {
+      setUploadingFile(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
   const handleDeleteAudio = async (postId) => {
     try {
       const res = await apiFetch('audio', {
@@ -207,11 +283,15 @@ export default function AudioTtsCard() {
         body: JSON.stringify({ action: 'delete_audio', post_id: postId }),
       });
       const data = await res.json();
-      if (data?.success) {
+      if (res.ok && data?.success) {
         setNotice({ type: 'success', message: data.message });
         await fetchAudioData();
+      } else {
+        setNotice({ type: 'error', message: data?.message || 'خطا در حذف فایل صوتی.' });
       }
-    } catch (_) {}
+    } catch (err) {
+      setNotice({ type: 'error', message: err?.message || 'خطا در ارتباط با سرور.' });
+    }
   };
 
   return (
@@ -234,6 +314,7 @@ export default function AudioTtsCard() {
           </div>
         ) : (
           <>
+            {Boolean(window.omniAiData?.currentUser?.canManage) && (
             <form onSubmit={handleSave} style={{ marginBottom: '20px' }}>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '12px', marginBottom: '12px' }}>
                 <div>
@@ -381,6 +462,7 @@ export default function AudioTtsCard() {
                 {saving ? <Spinner /> : 'ذخیره تنظیمات صوتی و آروان'}
               </Button>
             </form>
+            )}
 
             {posts.length > 0 && (
               <div style={{ overflowX: 'auto', border: '1px solid #e2e8f0', borderRadius: '8px' }}>
@@ -441,43 +523,118 @@ export default function AudioTtsCard() {
               <div style={{ marginTop: '18px', padding: '16px', background: '#f8fafc', border: '1px solid #93c5fd', borderRadius: '10px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' }}>
                   <strong style={{ fontSize: '13.5px', color: '#0f172a' }}>
-                    📋 پرامپت آماده تولید صوت برای: {promptModal.title} ({promptModal.word_count} کلمه • حدود {promptModal.estimated_duration})
+                    🎧 خروجی صوتی برای: {promptModal.title}
                   </strong>
-                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                    <Button
-                      variant="secondary"
-                      size="small"
-                      disabled={buildingSummary}
-                      onClick={handleBuildSummaryScript}
-                    >
-                      {buildingSummary ? 'در حال خلاصه‌سازی...' : '✨ خلاصه صوتی ۳ دقیقه‌ای (پیشنهادی)'}
-                    </Button>
-                    <Button
-                      variant="primary"
-                      size="small"
-                      onClick={() => {
-                        navigator.clipboard.writeText(promptModal.prompt || '');
-                        setPromptCopied(true);
-                        setTimeout(() => setPromptCopied(false), 2500);
-                      }}
-                    >
-                      {promptCopied ? '✅ کپی شد!' : '📋 کپی متن برای AI Studio'}
-                    </Button>
-                    <Button variant="secondary" size="small" onClick={() => setPromptModal(null)}>
-                      بستن
-                    </Button>
-                  </div>
+                  <Button variant="secondary" size="small" onClick={() => setPromptModal(null)}>
+                    بستن
+                  </Button>
                 </div>
-                <textarea
-                  readOnly
-                  rows={7}
-                  value={promptModal.prompt || ''}
-                  style={{ width: '100%', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '10px', fontSize: '12px', marginBottom: '12px', background: '#ffffff' }}
-                />
+
+                {/* Mode Tabs */}
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '12px' }}>
+                  <Button
+                    variant={promptTab === 'notebooklm' ? 'primary' : 'secondary'}
+                    size="small"
+                    onClick={() => {
+                      setPromptTab('notebooklm');
+                      setPromptCopied(false);
+                    }}
+                  >
+                    🎙️ متن کامل برای NotebookLM (پادکست)
+                  </Button>
+                  <Button
+                    variant={promptTab === 'summary' ? 'primary' : 'secondary'}
+                    size="small"
+                    onClick={() => {
+                      setPromptTab('summary');
+                      setPromptCopied(false);
+                    }}
+                  >
+                    ✨ خلاصه صوتی ۳ دقیقه‌ای (TTS / AI Studio)
+                  </Button>
+                </div>
+
+                {promptTab === 'notebooklm' ? (
+                  <>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '10px', alignItems: 'center' }}>
+                      <Button
+                        variant="primary"
+                        size="small"
+                        onClick={() => {
+                          navigator.clipboard.writeText(promptModal.notebook_source || '');
+                          setPromptCopied(true);
+                          setTimeout(() => setPromptCopied(false), 2500);
+                        }}
+                      >
+                        {promptCopied ? '✅ متن کپی شد!' : '📋 کپی متن کامل برای NotebookLM'}
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="small"
+                        onClick={() => {
+                          navigator.clipboard.writeText(promptModal.notebook_focus_prompt || '');
+                          setFocusCopied(true);
+                          setTimeout(() => setFocusCopied(false), 2500);
+                        }}
+                      >
+                        {focusCopied ? '✅ پرامپت Focus کپی شد!' : '🎯 کپی پرامپت Focus'}
+                      </Button>
+                      <a
+                        href="https://notebooklm.google.com/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="button button-secondary button-small"
+                        style={{ textDecoration: 'none' }}
+                      >
+                        🌐 باز کردن NotebookLM ↗
+                      </a>
+                    </div>
+                    <textarea
+                      readOnly
+                      rows={7}
+                      value={promptModal.notebook_source || ''}
+                      style={{ width: '100%', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '10px', fontSize: '12px', marginBottom: '12px', background: '#ffffff' }}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '10px', alignItems: 'center' }}>
+                      <Button
+                        variant="secondary"
+                        size="small"
+                        disabled={buildingSummary}
+                        onClick={handleBuildSummaryScript}
+                      >
+                        {buildingSummary ? 'در حال خلاصه‌سازی...' : '🔄 بازتولید خلاصه ۳ دقیقه‌ای'}
+                      </Button>
+                      <Button
+                        variant="primary"
+                        size="small"
+                        onClick={() => {
+                          navigator.clipboard.writeText(promptModal.prompt || '');
+                          setPromptCopied(true);
+                          setTimeout(() => setPromptCopied(false), 2500);
+                        }}
+                      >
+                        {promptCopied ? '✅ کپی شد!' : '📋 کپی خلاصه'}
+                      </Button>
+                      <span style={{ fontSize: '11.5px', color: '#64748b' }}>
+                        ({promptModal.word_count} کلمه • حدود {promptModal.estimated_duration})
+                      </span>
+                    </div>
+                    <textarea
+                      readOnly
+                      rows={7}
+                      value={promptModal.prompt || ''}
+                      style={{ width: '100%', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '10px', fontSize: '12px', marginBottom: '12px', background: '#ffffff' }}
+                    />
+                  </>
+                )}
+
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'flex-end' }}>
                   <div style={{ flex: '1 1 280px' }}>
                     <label style={{ display: 'block', fontSize: '11.5px', fontWeight: 600, marginBottom: '4px' }}>
-                      اگر صوت را بیرون ساختید (مثلاً Google AI Studio) و در آروان آپلود کردید، لینک فایل را اینجا ثبت کنید:
+                      اگر صوت را بیرون ساختید (مثلاً NotebookLM یا AI Studio) و در آروان آپلود کردید، لینک فایل را اینجا ثبت کنید:
                     </label>
                     <input
                       type="url"
@@ -499,6 +656,20 @@ export default function AudioTtsCard() {
                   </div>
                   <Button variant="secondary" onClick={handleSaveManualAudio}>
                     💾 ثبت لینک صوتی
+                  </Button>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".mp3,.wav,.m4a,.ogg,audio/mpeg,audio/wav,audio/mp4,audio/x-m4a,audio/ogg"
+                    style={{ display: 'none' }}
+                    onChange={handleUploadAudioFile}
+                  />
+                  <Button
+                    variant="primary"
+                    disabled={uploadingFile}
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    {uploadingFile ? 'در حال آپلود...' : '📤 آپلود فایل صوتی (MP3/WAV/M4A)'}
                   </Button>
                 </div>
               </div>

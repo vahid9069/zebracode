@@ -12,6 +12,7 @@ import {
 import { createBlock } from '@wordpress/blocks';
 import { select, dispatch, useSelect } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
+import apiFetch from '@wordpress/api-fetch';
 
 // کلمات ربط و اتصال استاندارد فارسی جهت بررسی سریع در فرانت‌اند
 const PERSIAN_TRANSITIONS = [
@@ -446,22 +447,15 @@ function OmniAiGutenbergSidebar() {
   const handleQuickFixTransition = async (sentence) => {
     setFixingSentence(sentence);
     try {
-      const restUrl = window.omniAiGutenberg?.restUrl || '/wp-json/omni-ai/v1/';
-      const nonce = window.omniAiGutenberg?.restNonce || window.omniAiGutenberg?.nonce || '';
-
       const promptText = `جمله زیر را طوری بازنویسی کن که به طور طبیعی با یکی از کلمات ربط مناسب زبان فارسی (مانند: همچنین، علاوه بر این، بنابراین، به عنوان مثال، در نتیجه، در واقع) آغاز یا پیوند داده شود. لحن متن حفظ شود و فقط و فقط جمله بازنویسی‌شده را بدون هیچ توضیح اضافی یا نقل‌قول بنویس:\n"${sentence}"`;
 
-      const res = await fetch(`${restUrl}ask`, {
+      const data = await apiFetch({
+        path: '/omni-ai/v1/ask',
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-WP-Nonce': nonce,
-        },
-        body: JSON.stringify({ prompt: promptText }),
+        data: { prompt: promptText },
       });
 
-      const data = await res.json();
-      if (res.ok && data.success && data.data?.text) {
+      if (data?.success && data.data?.text) {
         const cleaned = data.data.text.trim().replace(/^["'«]+|["'»]+$/g, '');
         setSentenceFixes((prev) => ({
           ...prev,
@@ -536,24 +530,17 @@ function OmniAiGutenbergSidebar() {
       const targets = needy.length > 0 ? needy.slice(0, 3) : paragraphBlocks.slice(0, 2);
       let updatedCount = 0;
 
-      const restUrl = window.omniAiGutenberg?.restUrl || '/wp-json/omni-ai/v1/';
-      const nonce = window.omniAiGutenberg?.restNonce || window.omniAiGutenberg?.nonce || '';
-
       for (const b of targets) {
         const originalText = b.attributes.content.replace(/<[^>]+>/g, '').trim();
         const promptText = `پاراگراف زیر را به گونه‌ای بازنویسی و اصلاح کن که به شکل طبیعی، سلیس و روان از کلمات ربط و اتصال فارسی (مانند «همچنین»، «علاوه بر این»، «در نتیجه»، «بنابراین»، «برای نمونه» یا «در واقع») در متن یا ابتدای جملات آن استفاده شود. تمام نکات، آمار و اطلاعات حفظ شوند. فقط و فقط متن نهایی پاراگراف بازنویسی‌شده را بدون هیچ توضیح اضافه یا علامت نقل‌قول برگردان:\n"${originalText}"`;
 
-        const res = await fetch(`${restUrl}ask`, {
+        const data = await apiFetch({
+          path: '/omni-ai/v1/ask',
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-WP-Nonce': nonce,
-          },
-          body: JSON.stringify({ prompt: promptText }),
+          data: { prompt: promptText },
         });
 
-        const data = await res.json();
-        if (res.ok && data.success && data.data?.text) {
+        if (data?.success && data.data?.text) {
           const fixedText = data.data.text.trim().replace(/^["'«]+|["'»]+$/g, '');
           if (
             fixedText &&
@@ -629,20 +616,13 @@ function OmniAiGutenbergSidebar() {
     setNotice(null);
 
     try {
-      const restUrl = window.omniAiGutenberg?.restUrl || '/wp-json/omni-ai/v1/';
-      const nonce = window.omniAiGutenberg?.restNonce || window.omniAiGutenberg?.nonce || '';
-
-      const res = await fetch(`${restUrl}ask`, {
+      const data = await apiFetch({
+        path: '/omni-ai/v1/ask',
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-WP-Nonce': nonce,
-        },
-        body: JSON.stringify({ prompt: finalPrompt }),
+        data: { prompt: finalPrompt },
       });
 
-      const data = await res.json();
-      if (res.ok && data.success && data.data?.text) {
+      if (data?.success && data.data?.text) {
         const transformedText = data.data.text.trim().replace(/^["'«]+|["'»]+$/g, '');
 
         // جلوگیری از درج پاسخ‌های اشتباه و نامعتبر هوش مصنوعی
@@ -1572,6 +1552,9 @@ function initGutenbergMediaReplacement() {
         if (iframe.contentDocument) {
           attachToDocument(iframe.contentDocument);
           cleanCorruptedDom(iframe.contentDocument);
+        }
+        if (!iframe.__omniLoadListenerAttached) {
+          iframe.__omniLoadListenerAttached = true;
           iframe.addEventListener('load', () => {
             try {
               if (iframe.contentDocument) {

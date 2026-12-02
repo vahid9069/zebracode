@@ -29,9 +29,6 @@ class Redirect_Module implements Module_Interface {
     }
 
     public function register(): void {
-        // Ensure database tables exist
-        Redirect_Repository::maybe_create_tables();
-
         // 1. Intercept incoming requests for redirects and 404 monitoring
         add_action('template_redirect', [$this, 'handle_template_redirect'], 1);
 
@@ -59,6 +56,17 @@ class Redirect_Module implements Module_Interface {
         $redirect = Redirect_Repository::match_redirect($request_uri);
         if ($redirect) {
             $status = (int) $redirect['status_code'];
+            if ($status === 410) {
+                status_header(410);
+                nocache_headers();
+                wp_die(
+                    esc_html__('410 Gone — This content has been permanently removed.', 'omni-ai-suite'),
+                    esc_html__('410 Gone', 'omni-ai-suite'),
+                    ['response' => 410]
+                );
+                exit;
+            }
+
             $target = trim($redirect['target_url']);
 
             // Support relative targets

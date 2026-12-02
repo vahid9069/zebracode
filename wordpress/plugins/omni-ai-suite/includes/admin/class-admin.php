@@ -12,7 +12,6 @@ class Admin {
     public const MENU_SLUG = 'omni-ai-suite';
 
     public function init(): void {
-        add_action('admin_init', ['\\OmniAI\\Activator', 'create_custom_tables']);
         add_action('admin_menu', [$this, 'register_menu_pages']);
         add_action('admin_enqueue_scripts', [$this, 'enqueue_admin_assets']);
     }

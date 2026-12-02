@@ -14,5 +14,7 @@ class Deactivator {
         if (function_exists('as_unschedule_all_actions')) {
             as_unschedule_all_actions('omni_ai_process_bulk_item');
         }
+
+        wp_clear_scheduled_hook('omni_ai_daily_article_reminder_hook');
     }
 }

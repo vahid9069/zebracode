@@ -55,8 +55,8 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
     const twitterDescription = post.seo?.twitterDescription || ogDescription;
     const twitterImage = post.seo?.twitterImage || ogImage;
 
-    const isNoindex = post.seo?.isNoindex;
-    const isNofollow = post.seo?.isNofollow;
+    const isNoindex = Boolean(post.seo?.isNoindex);
+    const isNofollow = Boolean(post.seo?.isNofollow);
 
     return {
         title,
@@ -64,9 +64,9 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
         alternates: { canonical: url },
         authors: [{ name: post.author.name }],
         keywords: post.seo?.focusKeyword ? [post.seo.focusKeyword, ...post.tags] : post.tags,
-        ...(isNoindex || isNofollow ? {
+        ...(isNoindex || isNofollow || !site.indexable ? {
             robots: {
-                index: !isNoindex,
+                index: site.indexable && !isNoindex,
                 follow: !isNofollow,
             },
         } : {}),

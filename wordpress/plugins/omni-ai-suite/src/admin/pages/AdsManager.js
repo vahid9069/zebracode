@@ -150,10 +150,12 @@ export default function AdsManager() {
         }),
       });
       const data = await res.json();
-      if (data && data.success) {
+      if (res.ok && data && data.success) {
         if (data.settings) setSettings((prev) => ({ ...prev, ...data.settings }));
         if ('rotated_tool' in data) setRotatedTool(data.rotated_tool || null);
         setNotice({ type: 'success', message: 'تنظیمات عمومی تبلیغات ذخیره شد.' });
+      } else {
+        setNotice({ type: 'error', message: data?.message || 'خطا در ذخیره‌سازی تنظیمات عمومی.' });
       }
     } catch (err) {
       console.error('Error saving global ad settings:', err);
@@ -181,8 +183,13 @@ export default function AdsManager() {
         }),
       });
       const data = await res.json();
-      if (data && data.success) {
+      if (res.ok && data && data.success) {
         setNotice({ type: 'success', message: data.message });
+      } else {
+        setCampaigns((prev) =>
+          prev.map((c) => (c.id === id ? { ...c, active: currentVal } : c))
+        );
+        setNotice({ type: 'error', message: data?.message || 'خطا در تغییر وضعیت کمپین.' });
       }
     } catch (err) {
       console.error('Error toggling campaign:', err);
@@ -205,9 +212,11 @@ export default function AdsManager() {
         body: JSON.stringify({ action: 'delete_campaign', id }),
       });
       const data = await res.json();
-      if (data && data.success) {
+      if (res.ok && data && data.success) {
         setCampaigns((prev) => prev.filter((c) => c.id !== id));
         setNotice({ type: 'success', message: 'کمپین با موفقیت حذف شد.' });
+      } else {
+        setNotice({ type: 'error', message: data?.message || 'خطا در حذف کمپین.' });
       }
     } catch (err) {
       console.error('Error deleting campaign:', err);

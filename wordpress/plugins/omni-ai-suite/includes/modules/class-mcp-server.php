@@ -26,7 +26,9 @@ class Mcp_Server {
         register_rest_route('omni-ai/v1', '/mcp-logs', [
             'methods'             => ['GET'],
             'callback'            => [$this, 'handle_rest_mcp_logs'],
-            'permission_callback' => '__return_true',
+            'permission_callback' => function () {
+                return current_user_can('manage_options');
+            },
         ]);
     }
 
@@ -49,9 +51,36 @@ class Mcp_Server {
      * هندلر اصلی درخواست‌های سرور MCP
      */
     public function handle_rest_mcp(\WP_REST_Request $request): \WP_REST_Response {
-        // ۱. ثبت ترافیک ورودی سرور جهت عیب‌یابی اتصال کلاینت‌ها (مانند Grok Connectors)
+        $default_cors = [
+            'Access-Control-Allow-Origin'  => '*',
+            'Access-Control-Allow-Methods' => 'GET, POST, OPTIONS, HEAD, DELETE',
+            'Access-Control-Allow-Headers' => 'Content-Type, Authorization, X-Requested-With, Mcp-Session-Id, MCP-Protocol-Version, mcp-session-id, mcp-protocol-version, Accept, Origin',
+            'Access-Control-Expose-Headers'=> 'Mcp-Session-Id, MCP-Protocol-Version, mcp-session-id, mcp-protocol-version, Link',
+            'mcp-session-id'               => 'omni-ai-mcp-session',
+            'mcp-protocol-version'         => '2026-07-28',
+        ];
+
+        $http_method = strtoupper($request->get_method());
+        if ($http_method === 'OPTIONS') {
+            return new \WP_REST_Response(null, 200, array_merge($default_cors, [
+                'Allow' => 'GET, POST, OPTIONS, HEAD, DELETE',
+            ]));
+        }
+
+        // ۱. ثبت ترافیک ورودی سرور جهت عیب‌یابی اتصال کلاینت‌ها (با حذف هدرهای حساس)
         $raw_body = $request->get_body();
-        $headers  = function_exists('getallheaders') ? getallheaders() : [];
+        $raw_headers = function_exists('getallheaders') ? getallheaders() : [];
+        $headers = [];
+        $sensitive_headers = ['authorization', 'cookie', 'x-wp-nonce', 'x-api-key'];
+        if (is_array($raw_headers)) {
+            foreach ($raw_headers as $h_name => $h_val) {
+                if (in_array(strtolower((string) $h_name), $sensitive_headers, true)) {
+                    $headers[$h_name] = '[REDACTED]';
+                } else {
+                    $headers[$h_name] = $h_val;
+                }
+            }
+        }
         $log_entry = [
             'time'       => current_time('mysql'),
             'ip'         => $_SERVER['REMOTE_ADDR'] ?? '',
@@ -71,16 +100,35 @@ class Mcp_Server {
         }
         update_option('omni_mcp_traffic_logs', $logs, false);
 
-        $default_cors = [
-            'Access-Control-Allow-Origin'  => '*',
-            'Access-Control-Allow-Methods' => 'GET, POST, OPTIONS, HEAD, DELETE',
-            'Access-Control-Allow-Headers' => 'Content-Type, Authorization, X-Requested-With, Mcp-Session-Id, MCP-Protocol-Version, mcp-session-id, mcp-protocol-version, Accept, Origin',
-            'Access-Control-Expose-Headers'=> 'Mcp-Session-Id, MCP-Protocol-Version, mcp-session-id, mcp-protocol-version, Link',
-            'mcp-session-id'               => 'omni-ai-mcp-session',
-            'mcp-protocol-version'         => '2026-07-28',
-        ];
-
         $settings = get_option('omni_ai_ranking_settings', []);
+        if (!is_array($settings)) {
+            $settings = [];
+        }
+        if (empty($settings['mcp_api_token'])) {
+            $settings['mcp_api_token'] = wp_generate_password(32, false, false);
+            update_option('omni_ai_ranking_settings', $settings);
+        }
+
+        // احراز هویت: کاربر مجاز وردپرس یا Bearer Token معتبر
+        $is_authorized = current_user_can('edit_posts');
+        if (!$is_authorized) {
+            $auth_header = (string) ($request->get_header('authorization') ?: ($_SERVER['HTTP_AUTHORIZATION'] ?? ''));
+            if (preg_match('/^\s*Bearer\s+(.+)\s*$/i', $auth_header, $m)) {
+                $provided_token = trim($m[1]);
+                $stored_token   = (string) ($settings['mcp_api_token'] ?? '');
+                if ($stored_token !== '' && hash_equals($stored_token, $provided_token)) {
+                    $is_authorized = true;
+                }
+            }
+        }
+
+        if (!$is_authorized) {
+            return new \WP_REST_Response([
+                'jsonrpc' => '2.0',
+                'error'   => ['code' => -32001, 'message' => 'Unauthorized: Valid WordPress authentication or Bearer token is required.'],
+            ], 401, $default_cors);
+        }
+
         $enabled  = $settings['enable_mcp_server'] ?? true;
         if (!$enabled) {
             return new \WP_REST_Response([
@@ -89,8 +137,7 @@ class Mcp_Server {
             ], 403, $default_cors);
         }
 
-        $http_method = strtoupper($request->get_method());
-        if ($http_method === 'OPTIONS' || $http_method === 'HEAD') {
+        if ($http_method === 'HEAD') {
             return new \WP_REST_Response(null, 200, array_merge($default_cors, [
                 'Allow' => 'GET, POST, OPTIONS, HEAD, DELETE',
             ]));
@@ -112,8 +159,8 @@ class Mcp_Server {
                 }
                 @ini_set('zlib.output_compression', '0');
                 @ini_set('implicit_flush', '1');
-                @set_time_limit(180);
-                @ignore_user_abort(true);
+                @set_time_limit(45);
+                @ignore_user_abort(false);
 
                 header('Content-Type: text/event-stream; charset=utf-8');
                 header('Cache-Control: no-cache, no-transform, no-store');
@@ -128,9 +175,9 @@ class Mcp_Server {
                 if (function_exists('ob_flush')) { @ob_flush(); }
                 flush();
 
-                // نگه‌داشتن ارتباط زنده با ارسال ضربان‌های متناوب تا زمان قطع شدن اتصال توسط کلاینت
+                // نگه‌داشتن ارتباط زنده با ارسال ضربان‌های متناوب حداکثر به مدت ۳۰ ثانیه
                 $start = time();
-                while (time() - $start < 120) {
+                while (time() - $start < 30) {
                     if (connection_aborted() || connection_status() !== CONNECTION_NORMAL) {
                         break;
                     }
@@ -1019,10 +1066,10 @@ class Mcp_Server {
                 $out .= "📌 برترین موارد بر اساس بُعد [{$dimension}] (" . count($rows) . " مورد):\n";
                 foreach ($rows as $i => $row) {
                     $num = $i + 1;
-                    $key = $row['keys'][0] ?? 'نامشخص';
+                    $key = $row['name'] ?? ($row['keys'][0] ?? 'نامشخص');
                     $clicks = $row['clicks'] ?? 0;
                     $impressions = $row['impressions'] ?? 0;
-                    $ctr = round(($row['ctr'] ?? 0) * 100, 2);
+                    $ctr = round((float) ($row['ctr'] ?? 0), 2);
                     $pos = round($row['position'] ?? 0, 1);
                     $out .= "{$num}. «{$key}» -> کلیک: {$clicks} | نمایش: {$impressions} | نرخ کلیک: {$ctr}% | جایگاه: {$pos}\n";
                 }
@@ -1045,12 +1092,10 @@ class Mcp_Server {
                     return "خطا در دریافت داده‌ها برای عیب‌یابی: " . ($analytics['message'] ?? $analytics['error']);
                 }
 
-                $diagnosis = Search_Console_Module::generate_ai_diagnosis($analytics, $site_url);
-                if (empty($diagnosis['success'])) {
-                    return "خطا در اجرای عیب‌یابی هوش مصنوعی: " . ($diagnosis['message'] ?? 'نامشخص');
+                $report = Search_Console_Module::generate_ai_diagnosis($analytics, $site_url);
+                if (!is_array($report) || (empty($report['health_score']) && empty($report['critical_issues']))) {
+                    return "خطا در اجرای عیب‌یابی هوش مصنوعی: " . (is_array($report) ? ($report['message'] ?? 'نامشخص') : 'نامشخص');
                 }
-
-                $report = $diagnosis['report'] ?? [];
                 $out = "🔍 گزارش عیب‌یابی و راهکارهای هوشمند سرچ کنسول برای «{$site_url}»:\n\n";
                 $out .= "• نمره سلامت سئو: " . ($report['health_score'] ?? '-') . " از 100 (" . ($report['health_status'] ?? '') . ")\n\n";
                 $out .= "📝 خلاصه مدیریتی:\n" . ($report['executive_summary'] ?? '') . "\n\n";
@@ -1104,35 +1149,53 @@ class Mcp_Server {
      * الحاق تصویر Base64 به عنوان تصویر شاخص نوشته
      */
     public function attach_image_to_post(int $post_id, string $image_base64, string $filename = 'featured-image.jpg', array $meta = []): array {
-        if (preg_match('/^data:image\/(\w+);base64,/', $image_base64, $matches)) {
+        if (preg_match('/^data:image\/(\w+);base64,/', $image_base64)) {
             $image_base64 = substr($image_base64, strpos($image_base64, ',') + 1);
-            if (empty($filename) || $filename === 'featured-image.jpg') {
-                $ext = $matches[1] === 'jpeg' ? 'jpg' : $matches[1];
-                $filename = 'post-' . $post_id . '-featured.' . $ext;
-            }
         }
 
-        $image_data = base64_decode($image_base64);
-        if (!$image_data) {
+        $image_data = base64_decode($image_base64, true);
+        if ($image_data === false || $image_data === '') {
             return ['success' => false, 'message' => 'کد Base64 تصویر نامعتبر است.'];
         }
 
-        $filename = sanitize_file_name($filename ?: ('post-' . $post_id . '.jpg'));
+        $max_bytes = 10 * 1024 * 1024; // 10 MB
+        if (strlen($image_data) > $max_bytes) {
+            return ['success' => false, 'message' => 'حجم تصویر از حداکثر مجاز (۱۰ مگابایت) بیشتر است.'];
+        }
+
+        $img_info = @getimagesizefromstring($image_data);
+        $allowed_types = [
+            IMAGETYPE_JPEG => ['ext' => 'jpg', 'mime' => 'image/jpeg'],
+            IMAGETYPE_PNG  => ['ext' => 'png', 'mime' => 'image/png'],
+            IMAGETYPE_WEBP => ['ext' => 'webp', 'mime' => 'image/webp'],
+        ];
+        if (!is_array($img_info) || !isset($img_info[2]) || !isset($allowed_types[$img_info[2]])) {
+            return ['success' => false, 'message' => 'فرمت تصویر مجاز نیست. فقط JPG، PNG و WebP پشتیبانی می‌شوند.'];
+        }
+
+        $safe_ext  = $allowed_types[$img_info[2]]['ext'];
+        $safe_mime = $allowed_types[$img_info[2]]['mime'];
+
+        $base_name = sanitize_file_name(pathinfo($filename ?: ('post-' . $post_id . '-featured'), PATHINFO_FILENAME));
+        if ($base_name === '') {
+            $base_name = 'post-' . $post_id . '-featured';
+        }
+        $filename = $base_name . '.' . $safe_ext;
+
         $upload = wp_upload_bits($filename, null, $image_data);
         if (!empty($upload['error'])) {
             return ['success' => false, 'message' => 'خطا در ذخیره فایل در هاست: ' . $upload['error']];
         }
 
         $file_path = $upload['file'];
-        $file_type = wp_check_filetype($filename, null);
 
-        $img_title   = !empty($meta['title']) ? sanitize_text_field($meta['title']) : preg_replace('/\.[^.]+$/', '', $filename);
+        $img_title   = !empty($meta['title']) ? sanitize_text_field($meta['title']) : $base_name;
         $img_caption = !empty($meta['caption']) ? sanitize_textarea_field($meta['caption']) : '';
         $img_desc    = !empty($meta['description']) ? sanitize_textarea_field($meta['description']) : '';
         $img_alt     = !empty($meta['alt']) ? sanitize_text_field($meta['alt']) : $img_title;
 
         $attachment = [
-            'post_mime_type' => $file_type['type'] ?: 'image/jpeg',
+            'post_mime_type' => $safe_mime,
             'post_title'     => $img_title,
             'post_excerpt'   => $img_caption,
             'post_content'   => $img_desc,

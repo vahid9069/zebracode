@@ -129,31 +129,46 @@ export default function RedirectsManager() {
     if (!confirm('آیا از حذف این ریدایرکت مطمئن هستید؟')) return;
     try {
       const res = await apiFetch(`redirects/${id}`, { method: 'DELETE' });
-      if (res.ok) {
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data?.success !== false) {
         setNotice({ type: 'success', message: 'تغییر مسیر با موفقیت حذف گردید.' });
         fetchRedirects(redirectPage);
+      } else {
+        setNotice({ type: 'error', message: data?.message || 'خطا در حذف ریدایرکت.' });
       }
-    } catch (_) {}
+    } catch (err) {
+      setNotice({ type: 'error', message: err?.message || 'خطا در ارتباط با سرور.' });
+    }
   };
 
   const handleDelete404 = async (id) => {
     try {
       const res = await apiFetch(`404s/${id}`, { method: 'DELETE' });
-      if (res.ok) {
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data?.success !== false) {
         fetch404s(page404);
+      } else {
+        setNotice({ type: 'error', message: data?.message || 'خطا در حذف لاگ ۴۰۴.' });
       }
-    } catch (_) {}
+    } catch (err) {
+      setNotice({ type: 'error', message: err?.message || 'خطا در ارتباط با سرور.' });
+    }
   };
 
   const handleClearAll404s = async () => {
     if (!confirm('آیا از پاک‌سازی تمام رکوردهای خطای ۴۰۴ مطمئن هستید؟')) return;
     try {
       const res = await apiFetch('404s/clear', { method: 'POST' });
-      if (res.ok) {
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data?.success !== false) {
         setNotice({ type: 'success', message: 'تمام لاگ‌های ۴۰۴ پاک شدند.' });
         fetch404s(1);
+      } else {
+        setNotice({ type: 'error', message: data?.message || 'خطا در پاک‌سازی لاگ‌های ۴۰۴.' });
       }
-    } catch (_) {}
+    } catch (err) {
+      setNotice({ type: 'error', message: err?.message || 'خطا در ارتباط با سرور.' });
+    }
   };
 
   const handleExecuteConvert404 = async () => {

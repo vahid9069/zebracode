@@ -364,7 +364,7 @@ class Headless_Controller {
         }
 
         // IP-based cooldown (30s) & rate limiting (max 3 comments per 10 minutes)
-        $ip = isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : 'unknown';
+        $ip = class_exists('\\OmniAI\\Modules\\Security_Module') ? \OmniAI\Modules\Security_Module::get_client_ip() : sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
         $cd_key = 'omni_ai_crl_cd_' . md5($ip);
         if (get_transient($cd_key)) {
             return $this->cors_blog_response([
@@ -488,7 +488,7 @@ class Headless_Controller {
     public function handle_post_engagement(\WP_REST_Request $request): \WP_REST_Response {
         $params = $request->get_json_params() ?: $request->get_params();
         $action = sanitize_text_field((string) ($params['action'] ?? 'view'));
-        $ip     = isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : 'unknown';
+        $ip     = class_exists('\\OmniAI\\Modules\\Security_Module') ? \OmniAI\Modules\Security_Module::get_client_ip() : sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
 
         if ($action === 'like_comment') {
             $comment_id = absint($params['comment_id'] ?? 0);
@@ -1074,6 +1074,9 @@ class Headless_Controller {
         if (!$post) {
             return new \WP_REST_Response(['success' => false, 'message' => 'Post not found'], 404);
         }
+        if ($post->post_status !== 'publish' && !current_user_can('edit_post', $post_id)) {
+            return new \WP_REST_Response(['success' => false, 'message' => 'Forbidden'], 403);
+        }
 
         $focus_kw = (string) get_post_meta($post_id, '_omni_ai_focus_keyword', true);
         if (empty($focus_kw)) $focus_kw = (string) get_post_meta($post_id, 'rank_math_focus_keyword', true);
@@ -1155,6 +1158,9 @@ class Headless_Controller {
         $post = get_post($post_id);
         if (!$post) {
             return new \WP_REST_Response(['success' => false, 'message' => 'Post not found'], 404);
+        }
+        if (!current_user_can('edit_post', $post_id)) {
+            return new \WP_REST_Response(['success' => false, 'message' => 'Forbidden'], 403);
         }
 
         $params = $request->get_json_params() ?: $request->get_params();
@@ -1247,7 +1253,7 @@ class Headless_Controller {
             update_post_meta($post_id, '_omni_ai_review_rating', floatval($params['review_rating']));
         }
         if (isset($params['howto_data']) && is_array($params['howto_data'])) {
-            update_post_meta($post_id, '_omni_ai_howto_data', $params['howto_data']);
+            update_post_meta($post_id, '_omni_ai_howto_data', $this->sanitize_howto_data($params['howto_data']));
         }
 
         // Re-analyze ranking scores if Ranking_Module exists
@@ -1326,5 +1332,35 @@ class Headless_Controller {
         } catch (\Throwable $e) {
             return new \WP_REST_Response(['success' => false, 'message' => 'AI generation error: ' . $e->getMessage()], 500);
         }
+    }
+
+    /**
+     * Recursively sanitize HowTo schema data keys and values.
+     *
+     * @param array $data
+     * @return array
+     */
+    private function sanitize_howto_data(array $data): array {
+        $clean = [];
+        foreach ($data as $key => $value) {
+            $safe_key = is_int($key) ? $key : sanitize_text_field((string) $key);
+            if (is_array($value)) {
+                $clean[$safe_key] = $this->sanitize_howto_data($value);
+            } elseif (is_bool($value) || is_int($value) || is_float($value)) {
+                $clean[$safe_key] = $value;
+            } elseif (is_string($value)) {
+                $key_lower = strtolower((string) $safe_key);
+                if (preg_match('/(url|image|link|href|src)/', $key_lower)) {
+                    $clean[$safe_key] = esc_url_raw($value);
+                } elseif (str_contains($value, "\n") || preg_match('/(desc|description|text|content|summary|note|body)/', $key_lower)) {
+                    $clean[$safe_key] = sanitize_textarea_field($value);
+                } else {
+                    $clean[$safe_key] = sanitize_text_field($value);
+                }
+            } else {
+                $clean[$safe_key] = sanitize_text_field((string) $value);
+            }
+        }
+        return $clean;
     }
 }

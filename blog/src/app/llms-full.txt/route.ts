@@ -4,7 +4,7 @@ import { absoluteUrl, getToolUrl, postPath } from '@/lib/site';
 export const dynamic = 'force-static';
 
 export async function GET() {
-    const posts = await getAllPosts();
+    const posts = (await getAllPosts()).filter((post) => !post.seo?.isNoindex);
 
     const sections: string[] = [];
     sections.push('# وبلاگ زبراکد (ZebraCode Blog) - متن کامل مقالات');

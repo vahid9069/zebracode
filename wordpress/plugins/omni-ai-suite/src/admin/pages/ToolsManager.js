@@ -139,9 +139,11 @@ export default function ToolsManager() {
         body: JSON.stringify({ action: 'delete', slug }),
       });
       const data = await res.json();
-      if (data && data.success) {
+      if (res.ok && data && data.success) {
         setTools((prev) => prev.filter((t) => t.slug !== slug));
         setNotice({ type: 'success', message: `ابزار «${slug}» با موفقیت حذف شد.` });
+      } else {
+        setNotice({ type: 'error', message: data?.message || 'خطا در حذف ابزار.' });
       }
     } catch (err) {
       console.error('Error deleting tool:', err);

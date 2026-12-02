@@ -31,6 +31,8 @@ jobs:
       NEXT_PUBLIC_TOOLS_URL: ${{ vars.NEXT_PUBLIC_BASE_URL || 'https://zebracode.ir' }}
       NEXT_PUBLIC_BLOG_INDEXABLE: 'true'
       WORDPRESS_BLOG_API_URL: ${{ vars.WORDPRESS_BLOG_API_URL || 'https://zebracode.ir/blog-admin/wp-json/omni-ai/v1' }}
+      NEXT_PUBLIC_WORDPRESS_BLOG_API_URL: ${{ vars.WORDPRESS_BLOG_API_URL || 'https://zebracode.ir/blog-admin/wp-json/omni-ai/v1' }}
+      NEXT_PUBLIC_WORDPRESS_URL: ${{ vars.NEXT_PUBLIC_WORDPRESS_URL || 'https://zebracode.ir/blog-admin' }}
 
     steps:
       - name: 📥 Checkout repository

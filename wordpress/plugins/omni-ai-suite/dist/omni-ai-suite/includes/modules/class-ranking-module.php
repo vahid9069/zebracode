@@ -161,22 +161,37 @@ class Ranking_Module implements Module_Interface {
      * تطبیق دقیق یا هوشمند یک عنوان به یکی از ۶ دسته ثابت
      */
     public static function resolve_canonical_category(string $name_or_slug): int {
-        $canonical = self::sync_canonical_categories();
-        $canonical_ids = $canonical['canonical_ids'] ?? [];
-
         $input = mb_strtolower(trim($name_or_slug), 'UTF-8');
+        $matched_slug = 'tech-trends';
+
         foreach (self::CANONICAL_CATEGORIES as $slug => $data) {
             if ($slug === $input || mb_strtolower($data['name'], 'UTF-8') === $input) {
-                return $canonical_ids[$slug] ?? reset($canonical_ids);
+                $matched_slug = $slug;
+                break;
             }
             foreach ($data['aliases'] as $alias) {
                 if (mb_stripos($input, $alias) !== false) {
-                    return $canonical_ids[$slug] ?? reset($canonical_ids);
+                    $matched_slug = $slug;
+                    break 2;
                 }
             }
         }
 
-        return $canonical_ids['tech-trends'] ?? (int) reset($canonical_ids);
+        $term = get_term_by('slug', $matched_slug, 'category');
+        if ($term && !is_wp_error($term)) {
+            return (int) $term->term_id;
+        }
+
+        $cat_data = self::CANONICAL_CATEGORIES[$matched_slug];
+        $inserted = wp_insert_term($cat_data['name'], 'category', [
+            'slug'        => $matched_slug,
+            'description' => $cat_data['description'] ?? '',
+        ]);
+        if (!is_wp_error($inserted) && isset($inserted['term_id'])) {
+            return (int) $inserted['term_id'];
+        }
+
+        return (int) get_option('default_category', 1);
     }
 
     private static ?Ranking_Module $instance = null;
@@ -2223,6 +2238,9 @@ class Ranking_Module implements Module_Interface {
         if (!$post_id) {
             wp_send_json_error(['message' => 'شناسه نوشته معتبر نیست.']);
         }
+        if (!current_user_can('edit_post', $post_id)) {
+            wp_send_json_error(['message' => 'دسترسی غیرمجاز.']);
+        }
 
         $ratings = $this->analyze_and_save_post($post_id);
         $cell_html = $this->render_ranking_cell_html($post_id, $ratings);
@@ -2256,6 +2274,9 @@ class Ranking_Module implements Module_Interface {
         }
 
         $post_id = isset($_POST['post_id']) ? (int) $_POST['post_id'] : 0;
+        if (!$post_id || !current_user_can('edit_post', $post_id)) {
+            wp_send_json_error(['message' => 'دسترسی غیرمجاز.']);
+        }
         $post = get_post($post_id);
         if (!$post) {
             wp_send_json_error(['message' => 'نوشته یافت نشد.']);
@@ -2283,6 +2304,9 @@ class Ranking_Module implements Module_Interface {
         }
 
         $post_id = isset($_POST['post_id']) ? (int) $_POST['post_id'] : 0;
+        if (!$post_id || !current_user_can('edit_post', $post_id)) {
+            wp_send_json_error(['message' => 'دسترسی غیرمجاز.']);
+        }
         $post = get_post($post_id);
         if (!$post) {
             wp_send_json_error(['message' => 'نوشته مورد نظر یافت نشد.']);
@@ -2433,6 +2457,9 @@ class Ranking_Module implements Module_Interface {
         }
 
         $post_id = isset($_POST['post_id']) ? (int) $_POST['post_id'] : 0;
+        if (!$post_id || !current_user_can('edit_post', $post_id)) {
+            wp_send_json_error(['message' => 'دسترسی غیرمجاز.']);
+        }
         $post = get_post($post_id);
         if (!$post) {
             wp_send_json_error(['message' => 'نوشته یافت نشد.']);
@@ -2684,6 +2711,9 @@ class Ranking_Module implements Module_Interface {
         if (!$post_id) {
             wp_send_json_error(['message' => 'شناسه نوشته معتبر نیست.']);
         }
+        if (!current_user_can('edit_post', $post_id)) {
+            wp_send_json_error(['message' => 'دسترسی غیرمجاز.']);
+        }
 
         if (isset($_POST['focus_keyword'])) {
             $kw = sanitize_text_field($_POST['focus_keyword']);
@@ -2764,7 +2794,7 @@ class Ranking_Module implements Module_Interface {
         // ذخیره تنظیمات ساختار داده و اسکیما (Schema)
         if (isset($_POST['schema_type'])) {
             $st = sanitize_text_field($_POST['schema_type']);
-            update_post_meta($post_id, '_omni_ai_schema_type', in_array($st, ['article', 'howto', 'review', 'faq', 'none'], true) ? $st : 'article');
+            update_post_meta($post_id, '_omni_ai_schema_type', in_array($st, ['article', 'product', 'howto', 'review', 'faq', 'none'], true) ? $st : 'article');
         }
         if (isset($_POST['review_item'])) {
             update_post_meta($post_id, '_omni_ai_review_item', sanitize_text_field($_POST['review_item']));
@@ -2813,6 +2843,9 @@ class Ranking_Module implements Module_Interface {
         }
 
         $post_id = isset($_POST['post_id']) ? (int) $_POST['post_id'] : 0;
+        if (!$post_id || !current_user_can('edit_post', $post_id)) {
+            wp_send_json_error(['message' => 'دسترسی غیرمجاز.']);
+        }
         $post = get_post($post_id);
         if (!$post) {
             wp_send_json_error(['message' => 'نوشته یافت نشد.']);
@@ -2872,6 +2905,9 @@ class Ranking_Module implements Module_Interface {
         }
 
         $post_id = isset($_POST['post_id']) ? (int) $_POST['post_id'] : 0;
+        if (!$post_id || !current_user_can('edit_post', $post_id)) {
+            wp_send_json_error(['message' => 'دسترسی غیرمجاز.']);
+        }
         $post = get_post($post_id);
         if (!$post) {
             wp_send_json_error(['message' => 'نوشته یافت نشد.']);
@@ -3029,7 +3065,7 @@ class Ranking_Module implements Module_Interface {
             'methods'             => \WP_REST_Server::CREATABLE,
             'callback'            => [$this, 'handle_rest_save_settings'],
             'permission_callback' => function () {
-                return current_user_can('manage_options') || current_user_can('edit_posts');
+                return current_user_can('manage_options');
             },
         ]);
 
@@ -3086,24 +3122,11 @@ class Ranking_Module implements Module_Interface {
         ]);
 
         // سرور MCP (Model Context Protocol) برای اتصال مستقیم دستیارهای هوش مصنوعی (Grok, Claude Desktop, Cursor, Antigravity)
-        $mcp_route_args = [
-            'methods'             => ['GET', 'POST', 'OPTIONS', 'HEAD', 'DELETE'],
-            'callback'            => [$this, 'handle_rest_mcp'],
-            'permission_callback' => '__return_true',
-        ];
-        register_rest_route('omni-ai/v1', '/mcp', $mcp_route_args);
-        register_rest_route('omni-ai/v1', '/mcp/(?P<subpath>.*)', $mcp_route_args);
-
-        // گزارش لاگ درخواست‌های ارسالی به سرور MCP (جهت عیب‌یابی اتصال کلاینت‌ها مانند Grok)
-        register_rest_route('omni-ai/v1', '/mcp-logs', [
-            'methods'             => ['GET'],
-            'callback'            => [$this, 'handle_rest_mcp_logs'],
-            'permission_callback' => '__return_true',
-        ]);
+        (new Mcp_Server())->register_routes();
 
         // همگام‌سازی، تثبیت ۶ دسته استاندارد و حذف دسته‌های اضافی
         register_rest_route('omni-ai/v1', '/sync-categories', [
-            'methods'             => ['GET', 'POST'],
+            'methods'             => \WP_REST_Server::CREATABLE,
             'callback'            => function(): \WP_REST_Response {
                 $result = self::sync_canonical_categories();
                 $all = get_categories(['hide_empty' => false]);
@@ -3111,18 +3134,20 @@ class Ranking_Module implements Module_Interface {
                     'success'    => true,
                     'result'     => $result,
                     'categories' => $all,
-                ], 200, [
-                    'Access-Control-Allow-Origin' => '*',
-                    'Content-Type'                => 'application/json; charset=utf-8',
-                ]);
+                ], 200);
             },
-            'permission_callback' => '__return_true',
+            'permission_callback' => function () {
+                return current_user_can('manage_options');
+            },
         ]);
     }
 
     public function handle_rest_get_modal(\WP_REST_Request $request): \WP_REST_Response {
         try {
             $post_id = (int) $request->get_param('id');
+            if (!$post_id || !current_user_can('edit_post', $post_id)) {
+                return new \WP_REST_Response(['success' => false, 'message' => 'دسترسی غیرمجاز.'], 403);
+            }
             $post = get_post($post_id);
             if (!$post) {
                 return new \WP_REST_Response(['success' => false, 'message' => 'نوشته یافت نشد.'], 404);
@@ -3149,6 +3174,9 @@ class Ranking_Module implements Module_Interface {
     public function handle_rest_reanalyze(\WP_REST_Request $request): \WP_REST_Response {
         try {
             $post_id = (int) $request->get_param('id');
+            if (!$post_id || !current_user_can('edit_post', $post_id)) {
+                return new \WP_REST_Response(['success' => false, 'message' => 'دسترسی غیرمجاز.'], 403);
+            }
             $post = get_post($post_id);
             if (!$post) {
                 return new \WP_REST_Response(['success' => false, 'message' => 'نوشته یافت نشد.'], 404);
@@ -3254,28 +3282,81 @@ class Ranking_Module implements Module_Interface {
         $min_score    = $request->get_param('min_score') !== null ? (int) $request->get_param('min_score') : 0;
         $max_score    = $request->get_param('max_score') !== null ? (int) $request->get_param('max_score') : 100;
         $metric       = sanitize_text_field($request->get_param('metric') ?? 'avg');
-        $order        = strtolower(sanitize_text_field($request->get_param('order') ?? 'asc'));
+        $order        = strtoupper(sanitize_text_field($request->get_param('order') ?? 'asc')) === 'DESC' ? 'DESC' : 'ASC';
         $order_by     = sanitize_text_field($request->get_param('order_by') ?? 'score');
         $status       = sanitize_text_field($request->get_param('status') ?? 'publish');
         $page         = max(1, (int) ($request->get_param('page') ?? 1));
         $per_page     = max(1, min(100, (int) ($request->get_param('per_page') ?? 15)));
 
+        $metric_meta_map = [
+            'avg'         => '_omni_ranking_avg_score',
+            'seo'         => '_omni_ranking_seo_score',
+            'aeo'         => '_omni_ranking_aeo_score',
+            'geo'         => '_omni_ranking_geo_score',
+            'readability' => '_omni_ranking_readability_score',
+        ];
+        $metric_key = $metric_meta_map[$metric] ?? '_omni_ranking_avg_score';
+
         $query_args = [
             'post_type'      => 'post',
             'post_status'    => ($status === 'all') ? ['publish', 'draft', 'pending'] : $status,
-            'posts_per_page' => -1,
+            'posts_per_page' => $per_page,
+            'paged'          => $page,
             's'              => $search,
         ];
 
-        $all_posts = get_posts($query_args);
+        $meta_query = [];
+        if ($score_filter === 'under_50') {
+            $meta_query[] = [
+                'key'     => $metric_key,
+                'value'   => 50,
+                'compare' => '<',
+                'type'    => 'NUMERIC',
+            ];
+        } elseif ($score_filter === '50_to_79') {
+            $meta_query[] = [
+                'key'     => $metric_key,
+                'value'   => [50, 79],
+                'compare' => 'BETWEEN',
+                'type'    => 'NUMERIC',
+            ];
+        } elseif ($score_filter === 'over_80') {
+            $meta_query[] = [
+                'key'     => $metric_key,
+                'value'   => 80,
+                'compare' => '>=',
+                'type'    => 'NUMERIC',
+            ];
+        } elseif ($score_filter === 'custom') {
+            $meta_query[] = [
+                'key'     => $metric_key,
+                'value'   => [$min_score, $max_score],
+                'compare' => 'BETWEEN',
+                'type'    => 'NUMERIC',
+            ];
+        }
+
+        if (!empty($meta_query)) {
+            $query_args['meta_query'] = $meta_query;
+        }
+
+        if ($order_by === 'score') {
+            $query_args['meta_key'] = $metric_key;
+            $query_args['orderby']  = 'meta_value_num';
+            $query_args['order']    = $order;
+        } elseif ($order_by === 'title') {
+            $query_args['orderby'] = 'title';
+            $query_args['order']   = $order;
+        } else {
+            $query_args['orderby'] = 'ID';
+            $query_args['order']   = $order;
+        }
+
+        $query = new \WP_Query($query_args);
+        $paged_posts = $query->posts;
 
         $items = [];
-        $total_score_sum = 0;
-        $critical_count  = 0;
-        $warning_count   = 0;
-        $good_count      = 0;
-
-        foreach ($all_posts as $p) {
+        foreach ($paged_posts as $p) {
             $ratings = $this->get_post_ranking($p->ID);
             $avg = (int) ($ratings['avg_score'] ?? 0);
             $seo = (int) ($ratings['seo']['score'] ?? 0);
@@ -3283,88 +3364,49 @@ class Ranking_Module implements Module_Interface {
             $geo = (int) ($ratings['geo']['score'] ?? 0);
             $readability = (int) ($ratings['readability']['score'] ?? 0);
 
-            $total_score_sum += $avg;
-            if ($avg < 50) {
-                $critical_count++;
-            } elseif ($avg < 80) {
-                $warning_count++;
-            } else {
-                $good_count++;
-            }
-
-            // فیلتر درصد
             $target_score = $avg;
             if ($metric === 'seo') $target_score = $seo;
             elseif ($metric === 'aeo') $target_score = $aeo;
             elseif ($metric === 'geo') $target_score = $geo;
             elseif ($metric === 'readability') $target_score = $readability;
 
-            $include = true;
-            if ($score_filter === 'under_50' && $target_score >= 50) {
-                $include = false;
-            } elseif ($score_filter === '50_to_79' && ($target_score < 50 || $target_score >= 80)) {
-                $include = false;
-            } elseif ($score_filter === 'over_80' && $target_score < 80) {
-                $include = false;
-            } elseif ($score_filter === 'custom' && ($target_score < $min_score || $target_score > $max_score)) {
-                $include = false;
-            }
+            $categories = get_the_category($p->ID);
+            $cat_names = !empty($categories) ? wp_list_pluck($categories, 'name') : [];
 
-            if ($include) {
-                $categories = get_the_category($p->ID);
-                $cat_names = !empty($categories) ? wp_list_pluck($categories, 'name') : [];
-
-                $items[] = [
-                    'id'          => $p->ID,
-                    'title'       => $p->post_title ?: '(بدون عنوان)',
-                    'date'        => get_the_date('Y/m/d', $p->ID),
-                    'status'      => $p->post_status,
-                    'author'      => get_the_author_meta('display_name', $p->post_author),
-                    'categories'  => $cat_names,
-                    'view_url'    => get_permalink($p->ID),
-                    'edit_url'    => get_edit_post_link($p->ID, ''),
-                    'scores'      => [
-                        'avg'         => $avg,
-                        'seo'         => $seo,
-                        'aeo'         => $aeo,
-                        'geo'         => $geo,
-                        'readability' => $readability,
-                    ],
-                    'word_count'  => (int) ($ratings['word_count'] ?? 0),
-                    'target_score'=> $target_score,
-                ];
-            }
+            $items[] = [
+                'id'           => $p->ID,
+                'title'        => $p->post_title ?: '(بدون عنوان)',
+                'date'         => get_the_date('Y/m/d', $p->ID),
+                'status'       => $p->post_status,
+                'author'       => get_the_author_meta('display_name', $p->post_author),
+                'categories'   => $cat_names,
+                'view_url'     => get_permalink($p->ID),
+                'edit_url'     => get_edit_post_link($p->ID, ''),
+                'scores'       => [
+                    'avg'         => $avg,
+                    'seo'         => $seo,
+                    'aeo'         => $aeo,
+                    'geo'         => $geo,
+                    'readability' => $readability,
+                ],
+                'word_count'   => (int) ($ratings['word_count'] ?? 0),
+                'target_score' => $target_score,
+            ];
         }
 
-        // مرتب‌سازی
-        usort($items, function($a, $b) use ($order_by, $order, $metric) {
-            if ($order_by === 'score') {
-                $valA = $a['scores'][$metric] ?? $a['scores']['avg'];
-                $valB = $b['scores'][$metric] ?? $b['scores']['avg'];
-                return $order === 'asc' ? ($valA <=> $valB) : ($valB <=> $valA);
-            } elseif ($order_by === 'title') {
-                return $order === 'asc' ? strcmp($a['title'], $b['title']) : strcmp($b['title'], $a['title']);
-            }
-            return $order === 'asc' ? ($a['id'] <=> $b['id']) : ($b['id'] <=> $a['id']);
-        });
-
-        $total_filtered = count($items);
-        $total_pages    = max(1, (int) ceil($total_filtered / $per_page));
-        $offset         = ($page - 1) * $per_page;
-        $paged_items    = array_slice($items, $offset, $per_page);
-
-        $total_all = count($all_posts);
-        $cached_stats = $this->get_cached_site_summary_stats();
+        $total_filtered = (int) $query->found_posts;
+        $total_pages    = max(1, (int) $query->max_num_pages);
+        $cached_stats   = $this->get_cached_site_summary_stats();
 
         return new \WP_REST_Response([
             'success'      => true,
-            'posts'        => $paged_items,
+            'posts'        => $items,
             'total'        => $total_filtered,
             'total_pages'  => $total_pages,
             'page'         => $page,
             'per_page'     => $per_page,
             'summary'      => [
-                'total_all'       => $cached_stats['total_all'] ?? $total_all,
+                'total_all'       => $cached_stats['total_all'] ?? $total_filtered,
                 'site_avg'        => $cached_stats['site_avg'],
                 'critical_count'  => $cached_stats['critical_count'],
                 'warning_count'   => $cached_stats['warning_count'],
@@ -3439,16 +3481,31 @@ class Ranking_Module implements Module_Interface {
             'enable_mcp_server'      => true,
         ];
         $saved = get_option('omni_ai_ranking_settings', []);
-        $settings = wp_parse_args(is_array($saved) ? $saved : [], $defaults);
+        $saved_arr = is_array($saved) ? $saved : [];
+        $settings = wp_parse_args($saved_arr, $defaults);
 
         $mcp_url = rest_url('omni-ai/v1/mcp');
+        $mcp_server_entry = [
+            'url'  => $mcp_url,
+            'type' => 'http',
+        ];
+
+        if (current_user_can('manage_options')) {
+            if (empty($settings['mcp_api_token'])) {
+                $settings['mcp_api_token'] = wp_generate_password(32, false, false);
+                $saved_arr['mcp_api_token'] = $settings['mcp_api_token'];
+                update_option('omni_ai_ranking_settings', $saved_arr, false);
+            }
+            $mcp_server_entry['headers'] = [
+                'Authorization' => 'Bearer ' . $settings['mcp_api_token'],
+            ];
+        } else {
+            unset($settings['mcp_api_token']);
+        }
 
         $claude_config = [
             'mcpServers' => [
-                'wordpress-omni-ai' => [
-                    'url'  => $mcp_url,
-                    'type' => 'http',
-                ],
+                'wordpress-omni-ai' => $mcp_server_entry,
             ],
         ];
 
@@ -3489,6 +3546,14 @@ class Ranking_Module implements Module_Interface {
         }
 
         $saved = get_option('omni_ai_ranking_settings', []);
+        if (!is_array($saved)) {
+            $saved = [];
+        }
+
+        $mcp_token = !empty($saved['mcp_api_token']) ? (string) $saved['mcp_api_token'] : '';
+        if ($mcp_token === '' || !empty($params['regenerate_mcp_token'])) {
+            $mcp_token = wp_generate_password(32, false, false);
+        }
 
         $bots = $params['ai_bots'] ?? ($saved['ai_bots'] ?? []);
         if (!is_array($bots)) {
@@ -3534,6 +3599,7 @@ class Ranking_Module implements Module_Interface {
             'enable_ai_bots_manager' => !empty($params['enable_ai_bots_manager']),
             'ai_bots'                => $clean_bots,
             'enable_mcp_server'      => !empty($params['enable_mcp_server']),
+            'mcp_api_token'          => $mcp_token,
             'custom_site_url'        => $custom_site_url,
         ];
 
