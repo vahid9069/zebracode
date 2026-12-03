@@ -23,9 +23,9 @@ export default function SiteHeader({ logoUrl, savedPostsIndex = [] }: SiteHeader
                 )}
             </Link>
             <nav className="zc-main-nav" aria-label="ناوبری اصلی">
-                <Link href="/" className="zc-nav-active" aria-current="page">بلاگ</Link>
-                <a href={site.toolsUrl} target="_blank" rel="noopener noreferrer">ابزارهای زبراکد <ArrowUpLeft size={14} aria-hidden="true" /></a>
-                <a href={site.kitUrl} target="_blank" rel="noopener noreferrer">ابزارها <ArrowUpLeft size={14} aria-hidden="true" /></a>
+                <Link href="/" className="zc-nav-active" aria-current="page">خانه</Link>
+                <a href={site.toolsUrl} target="_blank" rel="noopener noreferrer">ابزارهای توسعه دهنده <ArrowUpLeft size={14} aria-hidden="true" /></a>
+                <a href={site.kitUrl} target="_blank" rel="noopener noreferrer">ابزارهای عمومی <ArrowUpLeft size={14} aria-hidden="true" /></a>
                 <a href="#site-footer">تماس</a>
             </nav>
             <div className="zc-header-actions">
