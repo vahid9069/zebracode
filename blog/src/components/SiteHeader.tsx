@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ArrowUpLeft, Search } from 'lucide-react';
-import { site } from '@/lib/site';
+import { BLOG_BASE_PATH, site } from '@/lib/site';
 import ThemeToggle from '@/components/ThemeToggle';
 import SavedPostsButton from '@/components/SavedPostsButton';
 
@@ -17,8 +17,20 @@ export default function SiteHeader({ logoUrl, savedPostsIndex = [] }: SiteHeader
                     <img src={logoUrl} alt={site.name} className="zc-brand-logo-img" />
                 ) : (
                     <>
-                        <span className="zc-brand-mark" aria-hidden="true" dir="ltr">&gt;_</span>
-                        <span className="zc-brand-copy" dir="ltr">Zebra<span className="zc-brand-accent">Code</span><small dir="rtl">برای ذهن‌های سازنده</small></span>
+                        <img
+                            src={`${BLOG_BASE_PATH}/logo-light.png`}
+                            alt="ZebraCode"
+                            width={160}
+                            height={25}
+                            className="zc-brand-logo-img zc-brand-logo-light"
+                        />
+                        <img
+                            src={`${BLOG_BASE_PATH}/logo-dark.png`}
+                            alt="ZebraCode"
+                            width={160}
+                            height={25}
+                            className="zc-brand-logo-img zc-brand-logo-dark"
+                        />
                     </>
                 )}
             </Link>

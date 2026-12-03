@@ -3,7 +3,7 @@ import localFont from 'next/font/local';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import { getPostSummaries, getSiteBranding } from '@/lib/repository';
-import { absoluteUrl, site } from '@/lib/site';
+import { absoluteUrl, BLOG_BASE_PATH, site } from '@/lib/site';
 import './globals.css';
 
 // Reuse the project's existing local Persian font; Next bundles it into this app's own assets.
@@ -19,13 +19,20 @@ export async function generateMetadata(): Promise<Metadata> {
         robots: { index: site.indexable, follow: true },
         openGraph: { type: 'website', siteName: site.name, locale: 'fa_IR', url: absoluteUrl('/'), title: site.name, description: site.description },
         twitter: { card: 'summary', title: site.name, description: site.description },
-        ...(branding.faviconUrl ? {
-            icons: {
+        icons: branding.faviconUrl
+            ? {
                 icon: branding.faviconUrl,
                 shortcut: branding.faviconUrl,
                 apple: branding.faviconUrl,
+            }
+            : {
+                icon: [
+                    { url: `${BLOG_BASE_PATH}/favicon.ico` },
+                    { url: `${BLOG_BASE_PATH}/icon.png`, type: 'image/png' },
+                ],
+                shortcut: `${BLOG_BASE_PATH}/favicon.ico`,
+                apple: `${BLOG_BASE_PATH}/apple-touch-icon.png`,
             },
-        } : {}),
     };
 }
 
