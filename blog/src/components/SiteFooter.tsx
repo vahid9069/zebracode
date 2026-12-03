@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowUpLeft, ArrowUpRight, Github, MessageCircle, Radio, Send } from 'lucide-react';
 import { categories } from '@/content/categories';
-import { site } from '@/lib/site';
+import { BLOG_BASE_PATH, site } from '@/lib/site';
 import type { SiteSocialLinks } from '@/lib/types';
 
 export default function SiteFooter({ logoUrl, socialLinks }: { logoUrl?: string; socialLinks?: SiteSocialLinks }) {
@@ -20,7 +20,20 @@ export default function SiteFooter({ logoUrl, socialLinks }: { logoUrl?: string;
                         <img src={logoUrl} alt={site.name} className="zc-brand-logo-img" />
                     ) : (
                         <>
-                            <span className="zc-footer-mark" aria-hidden="true">&gt;_</span> ZebraCode
+                            <img
+                                src={`${BLOG_BASE_PATH}/logo-light.png`}
+                                alt="ZebraCode"
+                                width={150}
+                                height={23}
+                                className="zc-brand-logo-img zc-brand-logo-light"
+                            />
+                            <img
+                                src={`${BLOG_BASE_PATH}/logo-dark.png`}
+                                alt="ZebraCode"
+                                width={150}
+                                height={23}
+                                className="zc-brand-logo-img zc-brand-logo-dark"
+                            />
                         </>
                     )}
                 </Link>
