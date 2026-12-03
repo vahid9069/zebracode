@@ -3506,17 +3506,21 @@ class Rest_Controller {
                 $count = 0;
                 foreach ($xml->channel->item as $entry) {
                     if ($count >= 6) break;
-                    $title = wp_strip_all_tags((string) $entry->title);
+                    $title = $this->clean_rss_text((string) $entry->title);
                     $link  = esc_url_raw((string) $entry->link);
-                    $desc  = wp_trim_words(wp_strip_all_tags((string) $entry->description), 40);
+                    $desc  = $this->clean_rss_text((string) $entry->description, 40);
                     $date  = sanitize_text_field((string) $entry->pubDate);
                     if ($title && $link) {
                         $items[] = [
-                            'title'   => $title,
-                            'link'    => $link,
-                            'summary' => $desc,
-                            'date'    => $date,
-                            'source'  => $source_host,
+                            'title'            => $title,
+                            'summary'          => $desc,
+                            'original_title'   => $title,
+                            'original_summary' => $desc,
+                            'title_fa'         => '',
+                            'summary_fa'       => '',
+                            'link'             => $link,
+                            'date'             => $date,
+                            'source'           => $source_host,
                         ];
                         $count++;
                     }
@@ -3526,20 +3530,24 @@ class Rest_Controller {
                 $count = 0;
                 foreach ($xml->entry as $entry) {
                     if ($count >= 6) break;
-                    $title = wp_strip_all_tags((string) $entry->title);
+                    $title = $this->clean_rss_text((string) $entry->title);
                     $link = '';
                     if (isset($entry->link['href'])) {
                         $link = esc_url_raw((string) $entry->link['href']);
                     }
-                    $desc = wp_trim_words(wp_strip_all_tags((string) ($entry->summary ?: $entry->content)), 40);
+                    $desc = $this->clean_rss_text((string) ($entry->summary ?: $entry->content), 40);
                     $date = sanitize_text_field((string) ($entry->updated ?: $entry->published));
                     if ($title && $link) {
                         $items[] = [
-                            'title'   => $title,
-                            'link'    => $link,
-                            'summary' => $desc,
-                            'date'    => $date,
-                            'source'  => $source_host,
+                            'title'            => $title,
+                            'summary'          => $desc,
+                            'original_title'   => $title,
+                            'original_summary' => $desc,
+                            'title_fa'         => '',
+                            'summary_fa'       => '',
+                            'link'             => $link,
+                            'date'             => $date,
+                            'source'           => $source_host,
                         ];
                         $count++;
                     }
@@ -3547,12 +3555,124 @@ class Rest_Controller {
             }
         }
 
+        $items = array_slice($items, 0, 18);
+        $items = $this->batch_translate_trends_to_persian($items);
+
         return new \WP_REST_Response([
             'success'  => true,
             'category' => $category,
             'feeds'    => $feeds_map,
-            'items'    => array_slice($items, 0, 12),
+            'items'    => $items,
         ], 200);
+    }
+
+    /**
+     * Decode HTML entities and strip WordPress RSS boilerplate from feed text.
+     */
+    private function clean_rss_text(string $raw, int $max_words = 0): string {
+        $text = wp_strip_all_tags($raw);
+        $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = preg_replace('/&hellip;?/i', '…', $text);
+        // Strip common WordPress RSS footer boilerplate
+        $text = preg_replace('/\s*The post\s+.+?\s+appeared first on\s+.+$/iu', '', $text);
+        $text = preg_replace('/\s*Continue reading\s+.*$/iu', '', $text);
+        $text = preg_replace('/\s*\[\s*(?:\.\.\.|…)\s*\]\s*$/u', '…', $text);
+        $text = trim((string) preg_replace('/\s+/u', ' ', (string) $text));
+
+        if ($max_words > 0 && $text !== '') {
+            $text = wp_trim_words($text, $max_words, '…');
+        }
+        return $text;
+    }
+
+    /**
+     * Translate English RSS trend items into natural Persian in a single compact AI batch call.
+     */
+    private function batch_translate_trends_to_persian(array $items): array {
+        if (empty($items)) {
+            return $items;
+        }
+
+        $to_translate = [];
+        foreach ($items as $idx => $item) {
+            $t = (string) ($item['original_title'] ?? $item['title'] ?? '');
+            $s = (string) ($item['original_summary'] ?? $item['summary'] ?? '');
+            $has_latin = (bool) preg_match('/[A-Za-z]{3,}/', $t);
+            $has_persian = (bool) preg_match('/[\x{0600}-\x{06FF}]/u', $t);
+            if ($has_latin && !$has_persian) {
+                $to_translate[] = [
+                    'index'   => $idx,
+                    'title'   => $t,
+                    'summary' => $s,
+                ];
+            }
+        }
+
+        if (empty($to_translate)) {
+            return $items;
+        }
+
+        try {
+            $provider = Provider_Factory::get_default();
+            if (!$provider) {
+                return $items;
+            }
+
+            $payload_json = wp_json_encode($to_translate, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            $prompt = "Translate the following tech news items into concise, natural Persian for software developers (ZebraCode blog).\n"
+                . "Keep standard technical terms in English (e.g. API, JSON, Docker, XSS, CSRF, SQL, React, Next.js, TypeScript, LLM, GitHub Actions).\n"
+                . "Return ONLY a valid JSON array with no markdown or extra text, matching this exact schema:\n"
+                . "[{\"index\": 0, \"title_fa\": \"...\", \"summary_fa\": \"...\"}]\n\n"
+                . "Items:\n{$payload_json}";
+
+            $response = $provider->generate($prompt, [
+                'max_tokens'  => 2500,
+                'temperature' => 0.3,
+            ]);
+
+            if (is_wp_error($response) || empty($response['text'])) {
+                return $items;
+            }
+
+            $raw = trim((string) $response['text']);
+            $raw = preg_replace('/^```(?:json)?\s*/i', '', $raw);
+            $raw = preg_replace('/\s*```$/i', '', $raw);
+            $first = strpos($raw, '[');
+            $last = strrpos($raw, ']');
+            if ($first !== false && $last !== false && $last > $first) {
+                $raw = substr($raw, $first, $last - $first + 1);
+            }
+
+            $decoded = json_decode($raw, true);
+            if (!is_array($decoded)) {
+                return $items;
+            }
+
+            foreach ($decoded as $row) {
+                if (!is_array($row) || !isset($row['index'])) {
+                    continue;
+                }
+                $idx = (int) $row['index'];
+                if (!isset($items[$idx])) {
+                    continue;
+                }
+                $title_fa = sanitize_text_field((string) ($row['title_fa'] ?? ''));
+                $summary_fa = sanitize_textarea_field((string) ($row['summary_fa'] ?? ''));
+
+                if ($title_fa !== '') {
+                    $items[$idx]['title_fa'] = $title_fa;
+                    $items[$idx]['title'] = $title_fa;
+                }
+                if ($summary_fa !== '') {
+                    $items[$idx]['summary_fa'] = $summary_fa;
+                    $items[$idx]['summary'] = $summary_fa;
+                }
+            }
+        } catch (\Throwable $e) {
+            self::debug_log('Web trends batch translation skipped: ' . $e->getMessage());
+        }
+
+        return $items;
     }
 
     /**
