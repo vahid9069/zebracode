@@ -1,16 +1,16 @@
 import Link from 'next/link';
-import { ArrowUpLeft } from 'lucide-react';
+import { ArrowUpLeft, ArrowUpRight, Github, MessageCircle, Radio, Send } from 'lucide-react';
 import { categories } from '@/content/categories';
 import { site } from '@/lib/site';
 import type { SiteSocialLinks } from '@/lib/types';
 
 export default function SiteFooter({ logoUrl, socialLinks }: { logoUrl?: string; socialLinks?: SiteSocialLinks }) {
     const socials = [
-        { key: 'telegram', label: 'تلگرام', url: socialLinks?.telegram },
-        { key: 'bale', label: 'بله', url: socialLinks?.bale },
-        { key: 'rubika', label: 'روبیکا', url: socialLinks?.rubika },
-        { key: 'github', label: 'گیت‌هاب', url: socialLinks?.github },
-    ].filter((s): s is { key: string; label: string; url: string } => Boolean(s.url));
+        { key: 'telegram', label: 'تلگرام', url: socialLinks?.telegram, icon: Send },
+        { key: 'bale', label: 'بله', url: socialLinks?.bale, icon: MessageCircle },
+        { key: 'rubika', label: 'روبیکا', url: socialLinks?.rubika, icon: Radio },
+        { key: 'github', label: 'گیت‌هاب', url: socialLinks?.github, icon: Github },
+    ].filter((s): s is { key: string; label: string; url: string; icon: typeof Send } => Boolean(s.url));
 
     return <footer className="zc-site-footer" id="site-footer">
         <div className="zc-container zc-footer-main">
@@ -26,19 +26,23 @@ export default function SiteFooter({ logoUrl, socialLinks }: { logoUrl?: string;
                 </Link>
                 <p>یادداشت‌های روشن و کاربردی برای ساختن نرم‌افزار بهتر؛ از یک مسئله واقعی تا راه‌حلی که بتوانی همان امروز امتحانش کنی.</p>
                 {socials.length > 0 && (
-                    <div className="mt-3 flex flex-wrap gap-2" aria-label="شبکه‌های اجتماعی">
-                        {socials.map((s) => (
-                            <a
-                                key={s.key}
-                                href={s.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white/80 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-blue-400 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:border-sky-400 dark:hover:text-sky-300"
-                            >
-                                {s.label}
-                                <ArrowUpLeft size={12} aria-hidden="true" />
-                            </a>
-                        ))}
+                    <div className="zc-social-links" aria-label="شبکه‌های اجتماعی">
+                        {socials.map((s) => {
+                            const Icon = s.icon;
+                            return (
+                                <a
+                                    key={s.key}
+                                    href={s.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className={`zc-social-pill zc-social-${s.key}`}
+                                >
+                                    <Icon size={15} className="zc-social-icon shrink-0" aria-hidden="true" />
+                                    <span>{s.label}</span>
+                                    <ArrowUpRight size={13} className="zc-social-ext shrink-0" aria-hidden="true" />
+                                </a>
+                            );
+                        })}
                     </div>
                 )}
             </div>

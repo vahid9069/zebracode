@@ -1236,3 +1236,72 @@
     border-color: var(--brand);
 }
 @keyframes backToTopFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Footer Social Channel Pills */
+.zc-social-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+.zc-social-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 9999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color .16s ease, background-color .16s ease, color .16s ease, transform .16s ease;
+}
+.zc-social-pill:hover {
+    transform: translateY(-1px);
+}
+.zc-social-ext {
+    color: var(--muted);
+    opacity: .7;
+    transition: opacity .16s ease, color .16s ease;
+}
+.zc-social-pill:hover .zc-social-ext {
+    opacity: 1;
+    color: currentColor;
+}
+.zc-social-telegram:hover {
+    border-color: color-mix(in srgb, #0284c7 45%, transparent);
+    background: color-mix(in srgb, #0284c7 10%, var(--surface));
+    color: #0284c7;
+}
+.zc-social-bale:hover {
+    border-color: color-mix(in srgb, #059669 45%, transparent);
+    background: color-mix(in srgb, #059669 10%, var(--surface));
+    color: #059669;
+}
+.zc-social-rubika:hover {
+    border-color: color-mix(in srgb, #9333ea 45%, transparent);
+    background: color-mix(in srgb, #9333ea 10%, var(--surface));
+    color: #9333ea;
+}
+.zc-social-github:hover {
+    border-color: color-mix(in srgb, var(--ink) 35%, transparent);
+    background: var(--soft);
+    color: var(--ink);
+}
+[data-theme="dark"] .zc-social-telegram:hover {
+    border-color: color-mix(in srgb, #38bdf8 50%, transparent);
+    background: color-mix(in srgb, #38bdf8 14%, var(--surface));
+    color: #38bdf8;
+}
+[data-theme="dark"] .zc-social-bale:hover {
+    border-color: color-mix(in srgb, #34d399 50%, transparent);
+    background: color-mix(in srgb, #34d399 14%, var(--surface));
+    color: #34d399;
+}
+[data-theme="dark"] .zc-social-rubika:hover {
+    border-color: color-mix(in srgb, #c084fc 50%, transparent);
+    background: color-mix(in srgb, #c084fc 14%, var(--surface));
+    color: #c084fc;
+}
