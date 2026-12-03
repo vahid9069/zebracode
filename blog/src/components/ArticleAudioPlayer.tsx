@@ -60,37 +60,49 @@ export default function ArticleAudioPlayer({ audioUrl, audioDuration, title }: A
         }
     };
 
+    const syncDuration = (el: HTMLAudioElement) => {
+        if (Number.isFinite(el.duration) && el.duration > 0) {
+            setDuration(el.duration);
+        }
+    };
+
     const seekBy = (delta: number) => {
         const audio = audioRef.current;
         if (!audio) return;
-        const max = duration || audio.duration || 0;
-        const next = Math.min(Math.max(0, audio.currentTime + delta), max);
+        const rawDuration = duration || audio.duration;
+        const seekableEnd = audio.seekable && audio.seekable.length > 0
+            ? audio.seekable.end(audio.seekable.length - 1)
+            : 0;
+        const max = Number.isFinite(rawDuration) && rawDuration > 0
+            ? rawDuration
+            : (Number.isFinite(seekableEnd) && seekableEnd > 0 ? seekableEnd : 0);
+        const target = Math.max(0, audio.currentTime + delta);
+        const next = Number.isFinite(max) && max > 0 ? Math.min(target, max) : target;
         audio.currentTime = next;
         setCurrentTime(next);
     };
 
-    const handleSeekBar = (e: React.MouseEvent<HTMLDivElement>) => {
+    const handleRangeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const audio = audioRef.current;
-        if (!audio) return;
-        const max = duration || audio.duration || 0;
-        if (max <= 0) return;
-        const rect = e.currentTarget.getBoundingClientRect();
-        const ratio = Math.min(Math.max(0, (e.clientX - rect.left) / rect.width), 1);
-        const next = ratio * max;
-        audio.currentTime = next;
+        const next = Number(e.target.value);
+        if (!Number.isFinite(next)) return;
+        if (audio) {
+            audio.currentTime = next;
+        }
         setCurrentTime(next);
     };
 
-    const progress = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
-    const displayDuration = duration > 0 ? formatSeconds(duration) : toPersianTimeText(audioDuration);
+    const effectiveDuration = Number.isFinite(duration) && duration > 0 ? duration : 0;
+    const displayDuration = effectiveDuration > 0 ? formatSeconds(effectiveDuration) : toPersianTimeText(audioDuration);
 
     return (
         <div className="mt-4">
             <audio
                 ref={audioRef}
                 src={audioUrl}
-                preload="metadata"
-                onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
+                preload={expanded ? 'auto' : 'metadata'}
+                onLoadedMetadata={(e) => syncDuration(e.currentTarget)}
+                onDurationChange={(e) => syncDuration(e.currentTarget)}
                 onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
                 onEnded={() => setPlaying(false)}
                 aria-label={`نسخه صوتی: ${title}`}
@@ -128,7 +140,7 @@ export default function ArticleAudioPlayer({ audioUrl, audioDuration, title }: A
                             title="۱۵ ثانیه عقب"
                             className="grid h-8 w-8 place-items-center rounded-lg border border-[var(--line)] text-[var(--muted)] transition hover:text-[var(--ink)]"
                         >
-                            <RotateCw size={14} />
+                            <RotateCcw size={14} />
                         </button>
                         <button
                             type="button"
@@ -137,7 +149,7 @@ export default function ArticleAudioPlayer({ audioUrl, audioDuration, title }: A
                             title="۱۵ ثانیه جلو"
                             className="grid h-8 w-8 place-items-center rounded-lg border border-[var(--line)] text-[var(--muted)] transition hover:text-[var(--ink)]"
                         >
-                            <RotateCcw size={14} />
+                            <RotateCw size={14} />
                         </button>
                     </div>
 
@@ -145,21 +157,17 @@ export default function ArticleAudioPlayer({ audioUrl, audioDuration, title }: A
                         <span className="min-w-[40px] text-center text-[11px] font-medium text-[var(--muted)]">
                             {formatSeconds(currentTime)}
                         </span>
-                        <div
-                            role="slider"
-                            tabIndex={0}
+                        <input
+                            type="range"
+                            min={0}
+                            max={effectiveDuration || 0}
+                            step={0.5}
+                            value={effectiveDuration > 0 ? Math.min(currentTime, effectiveDuration) : 0}
+                            onChange={handleRangeChange}
+                            dir="ltr"
                             aria-label="نوار پیشرفت صوت"
-                            aria-valuemin={0}
-                            aria-valuemax={Math.round(duration)}
-                            aria-valuenow={Math.round(currentTime)}
-                            onClick={handleSeekBar}
-                            className="relative h-2 flex-1 cursor-pointer overflow-hidden rounded-full bg-[var(--line)]"
-                        >
-                            <div
-                                className="h-full rounded-full bg-rose-600 transition-all"
-                                style={{ width: `${progress}%` }}
-                            />
-                        </div>
+                            className="h-2 flex-1 cursor-pointer accent-rose-600"
+                        />
                         <span className="min-w-[40px] text-center text-[11px] font-medium text-[var(--muted)]">
                             {displayDuration || '۰۰:۰۰'}
                         </span>
