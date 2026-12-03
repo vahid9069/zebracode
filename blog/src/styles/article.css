@@ -384,7 +384,7 @@
 .article-prose ul {
     list-style: disc;
 }
-.article-prose code {
+.article-prose :not(pre) > code {
     background: var(--soft);
     border: 1px solid var(--line);
     border-radius: 5px;
@@ -397,7 +397,7 @@
     unicode-bidi: embed;
 }
 @media (max-width: 520px) {
-    .article-prose code {
+    .article-prose :not(pre) > code {
         white-space: normal;
     }
 }
@@ -601,12 +601,24 @@
     max-height: 580px;
     overflow: auto;
     text-align: left;
-    white-space: pre;
+    white-space: pre-wrap;
     tab-size: 2;
     font: .86rem/1.95 ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
 }
-.article-code code {
+.article-code pre code {
+    display: block;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    margin: 0;
+    color: #e2e8f0;
     font: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    direction: ltr;
+    unicode-bidi: isolate;
 }
 .article-code :is(button, pre):focus-visible {
     outline-color: var(--brand);

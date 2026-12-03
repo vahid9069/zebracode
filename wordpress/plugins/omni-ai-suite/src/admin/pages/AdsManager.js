@@ -49,7 +49,7 @@ export default function AdsManager() {
   const [loading, setLoading] = useState(true);
   const [savingSettings, setSavingSettings] = useState(false);
   const [notice, setNotice] = useState(null);
-  const [showHeadScriptDrawer, setShowHeadScriptDrawer] = useState(false);
+  const [subTab, setSubTab] = useState('campaigns');
   const [filterType, setFilterType] = useState('all');
   const [filterPlacement, setFilterPlacement] = useState('all');
   const [search, setSearch] = useState('');
@@ -383,95 +383,45 @@ export default function AdsManager() {
             />
           </div>
         </div>
-
-        {/* Global Head Script Trigger */}
-        <div style={{ marginTop: '18px', borderTop: '1px solid #334155', paddingTop: '14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12.5px' }}>
-            <span>🌐 اسکریپت عمومی هدر (Najva / Yektanet Script):</span>
-            <span
-              style={{
-                fontSize: '11px',
-                padding: '2px 8px',
-                borderRadius: '999px',
-                background: settings.head_script_enabled ? '#065f46' : '#475569',
-                color: settings.head_script_enabled ? '#a7f3d0' : '#cbd5e1',
-                fontWeight: 600,
-              }}
-            >
-              {settings.head_script_enabled ? 'فعال در Head' : 'غیرفعال'}
-            </span>
-          </div>
-
-          <Button
-            isSecondary
-            onClick={() => setShowHeadScriptDrawer(!showHeadScriptDrawer)}
-            style={{ fontSize: '12px', borderRadius: '6px', background: '#1e293b', color: '#38bdf8', borderColor: '#334155' }}
-          >
-            {showHeadScriptDrawer ? 'بستن تنظیمات اسکریپت' : '⚙️ تنظیم اسکریپت سراسری شبکه'}
-          </Button>
-        </div>
-
-        {/* Head Script Drawer */}
-        {showHeadScriptDrawer && (
-          <div
-            style={{
-              marginTop: '16px',
-              padding: '16px',
-              background: '#090d16',
-              borderRadius: '8px',
-              border: '1px solid #1e293b',
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-              <span style={{ fontSize: '13px', fontWeight: 600, color: '#38bdf8' }}>
-                کد اصلی لودر شبکه تبلیغاتی (در تگ &lt;head&gt; وبلاگ تزریق می‌شود):
-              </span>
-              <ToggleControl
-                label="فعالسازی لود این اسکریپت"
-                checked={settings.head_script_enabled}
-                onChange={(val) => setSettings({ ...settings, head_script_enabled: val })}
-              />
-            </div>
-            <textarea
-              rows={4}
-              value={settings.global_head_script || ''}
-              onChange={(e) => setSettings({ ...settings, global_head_script: e.target.value })}
-              placeholder="<!-- اسکریپت اصلی یکتانت یا نجوا -->&#10;<script type='text/javascript'>...</script>"
-              style={{
-                width: '100%',
-                padding: '10px',
-                borderRadius: '6px',
-                border: '1px solid #334155',
-                background: '#111827',
-                color: '#f3f4f6',
-                fontFamily: 'Consolas, monospace',
-                fontSize: '12px',
-                direction: 'ltr',
-                lineHeight: '1.5',
-                boxSizing: 'border-box',
-                marginBottom: '10px',
-              }}
-            />
-            <Button
-              isPrimary
-              onClick={() => saveGlobalSettings()}
-              disabled={savingSettings}
-              style={{ borderRadius: '6px' }}
-            >
-              {savingSettings ? 'در حال ذخیره...' : 'ذخیره تنظیمات اسکریپت'}
-            </Button>
-          </div>
-        )}
       </div>
 
-      {/* Level 3: Placements Quick Toggles Bar */}
-      <Card style={{ marginBottom: '20px', border: '1px solid #e2e8f0', borderRadius: '10px' }}>
-        <CardBody style={{ padding: '16px 20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', marginBottom: '10px' }}>
-            <span style={{ fontSize: '13px', fontWeight: 700, color: '#0f172a' }}>
-              📍 وضعیت جایگاه‌های نمایش تبلیغات در سایت (کلیک جهت فعال/غیرفعال کردن سریع جایگاه):
-            </span>
-          </div>
+      {/* Segmented Sub-Tab Switcher */}
+      <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '20px' }}>
+        <div className="omni-segmented-control" style={{ flexWrap: 'wrap', justifyContent: 'center' }}>
+          <button
+            type="button"
+            className={`omni-segmented-btn ${subTab === 'campaigns' ? 'active' : ''}`}
+            onClick={() => setSubTab('campaigns')}
+          >
+            <span>📋 کمپین‌های تبلیغاتی</span>
+          </button>
+          <button
+            type="button"
+            className={`omni-segmented-btn ${subTab === 'rotation' ? 'active' : ''}`}
+            onClick={() => setSubTab('rotation')}
+          >
+            <span>🔄 چرخش خودکار ابزارها</span>
+          </button>
+          <button
+            type="button"
+            className={`omni-segmented-btn ${subTab === 'placements' ? 'active' : ''}`}
+            onClick={() => setSubTab('placements')}
+          >
+            <span>⚙️ جایگاه‌ها و اسکریپت هدر</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Tab 3: Placements Quick Toggles + Global Head Script */}
+      {subTab === 'placements' && (
+        <>
+          <Card style={{ marginBottom: '20px', border: '1px solid #e2e8f0', borderRadius: '10px' }}>
+            <CardBody style={{ padding: '16px 20px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', marginBottom: '10px' }}>
+                <span style={{ fontSize: '13px', fontWeight: 700, color: '#0f172a' }}>
+                  📍 وضعیت جایگاه‌های نمایش تبلیغات در سایت (کلیک جهت فعال/غیرفعال کردن سریع جایگاه):
+                </span>
+              </div>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
             {Object.entries(PLACEMENT_LABELS).map(([pkey, label]) => {
@@ -513,7 +463,58 @@ export default function AdsManager() {
         </CardBody>
       </Card>
 
+      <Card style={{ marginBottom: '20px', border: '1px solid #e2e8f0', borderRadius: '10px' }}>
+        <CardBody style={{ padding: '18px 20px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '12px' }}>
+            <div>
+              <span style={{ fontSize: '13.5px', fontWeight: 700, color: '#0f172a' }}>
+                🌐 اسکریپت عمومی هدر (Najva / Yektanet Script)
+              </span>
+              <p style={{ margin: '4px 0 0 0', fontSize: '12px', color: '#64748b' }}>
+                کد اصلی لودر شبکه تبلیغاتی (در تگ &lt;head&gt; وبلاگ تزریق می‌شود).
+              </p>
+            </div>
+            <ToggleControl
+              label={settings.head_script_enabled ? 'فعال در Head' : 'غیرفعال'}
+              checked={settings.head_script_enabled}
+              onChange={(val) => setSettings({ ...settings, head_script_enabled: val })}
+            />
+          </div>
+          <textarea
+            rows={5}
+            value={settings.global_head_script || ''}
+            onChange={(e) => setSettings({ ...settings, global_head_script: e.target.value })}
+            placeholder="<!-- اسکریپت اصلی یکتانت یا نجوا -->&#10;<script type='text/javascript'>...</script>"
+            style={{
+              width: '100%',
+              padding: '10px',
+              borderRadius: '6px',
+              border: '1px solid #cbd5e1',
+              background: '#f8fafc',
+              color: '#0f172a',
+              fontFamily: 'Consolas, monospace',
+              fontSize: '12px',
+              direction: 'ltr',
+              lineHeight: '1.5',
+              boxSizing: 'border-box',
+              marginBottom: '12px',
+            }}
+          />
+          <Button
+            isPrimary
+            onClick={() => saveGlobalSettings()}
+            disabled={savingSettings}
+            style={{ borderRadius: '6px' }}
+          >
+            {savingSettings ? 'در حال ذخیره...' : 'ذخیره تنظیمات اسکریپت'}
+          </Button>
+        </CardBody>
+      </Card>
+        </>
+      )}
+
       {/* Auto Tool Rotation Card */}
+      {subTab === 'rotation' && (
       <Card style={{ marginBottom: '20px', border: '1px solid #bae6fd', borderRadius: '10px', background: '#f8fafc' }}>
         <CardBody style={{ padding: '16px 20px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', marginBottom: '12px' }}>
@@ -643,8 +644,11 @@ export default function AdsManager() {
           )}
         </CardBody>
       </Card>
+      )}
 
       {/* Level 4: Campaigns List & Actions */}
+      {subTab === 'campaigns' && (
+        <>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: '16px' }}>
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
           <input
@@ -1272,6 +1276,8 @@ export default function AdsManager() {
             </form>
           </div>
         </div>
+      )}
+        </>
       )}
     </div>
   );

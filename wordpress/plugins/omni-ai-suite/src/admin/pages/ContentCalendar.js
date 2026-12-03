@@ -1,4 +1,4 @@
-import { createElement, useState, useEffect } from '@wordpress/element';
+import { createElement, useState, useEffect, useMemo } from '@wordpress/element';
 import {
   Card,
   CardBody,
@@ -63,6 +63,176 @@ const PILLAR_LABELS = {
   'Trend': { label: 'ترند و آینده', color: '#7c3aed' },
 };
 
+const WEB_TRENDS_CACHE_KEY = 'omni_ai_web_trends_cache_v1';
+
+const HIGH_INTENT_DEV_TERMS = [
+  'security',
+  'api',
+  'json',
+  'sql',
+  'ai',
+  'llm',
+  'agent',
+  'docker',
+  'next',
+  'react',
+  'typescript',
+  'css',
+  'benchmark',
+  'guide',
+  'open source',
+  'release',
+  'vulnerability',
+];
+
+const STOP_WORDS = new Set([
+  'the', 'and', 'for', 'with', 'that', 'this', 'from', 'into', 'your', 'how', 'why', 'what',
+  'are', 'was', 'were', 'has', 'have', 'new', 'using', 'use', 'best', 'top',
+  'برای', 'این', 'است', 'های', 'هایی', 'یک', 'در', 'به', 'از', 'با', 'که', 'را', 'تا', 'بر', 'یا',
+]);
+
+function tokenizeWords(text = '') {
+  return String(text)
+    .toLowerCase()
+    .split(/[^a-z0-9\u0600-\u06FF]+/i)
+    .filter((w) => w.length >= 3 && !STOP_WORDS.has(w));
+}
+
+function readTrendsCache() {
+  try {
+    const raw = localStorage.getItem(WEB_TRENDS_CACHE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeTrendsCache(categorySlug, items, fetchedAt) {
+  try {
+    const cache = readTrendsCache();
+    cache[categorySlug] = { items, fetchedAt };
+    localStorage.setItem(WEB_TRENDS_CACHE_KEY, JSON.stringify(cache));
+  } catch (_) {}
+}
+
+function formatTrendTimestamp(isoString) {
+  if (!isoString) return '';
+  try {
+    return new Intl.DateTimeFormat('fa-IR', {
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date(isoString));
+  } catch {
+    return isoString;
+  }
+}
+
+function scoreTrendItem(item, syncedTools = [], existingTopics = []) {
+  let score = 0;
+  const reasons = [];
+
+  // 1. Freshness (up to 30 pts)
+  const parsedDate = item?.date ? Date.parse(item.date) : NaN;
+  if (Number.isFinite(parsedDate)) {
+    const hoursAgo = Math.max(0, (Date.now() - parsedDate) / (1000 * 60 * 60));
+    if (hoursAgo <= 24) {
+      score += 30;
+      reasons.push('تازه');
+    } else if (hoursAgo <= 48) {
+      score += 22;
+      reasons.push('تازه');
+    } else if (hoursAgo <= 72) {
+      score += 15;
+      reasons.push('نسبتاً تازه');
+    } else if (hoursAgo <= 168) {
+      score += 8;
+    } else {
+      score += 2;
+    }
+  } else {
+    score += 2;
+  }
+
+  // 2. Relevance to Site Tools & High-Intent Tech Keywords (up to 35 pts)
+  const haystack = `${item?.title || ''} ${item?.summary || ''}`.toLowerCase();
+  const toolTokens = new Set();
+  (syncedTools || []).forEach((t) => {
+    tokenizeWords(`${t?.slug || ''} ${t?.title || ''}`).forEach((w) => toolTokens.add(w));
+  });
+
+  let toolMatches = 0;
+  for (const token of toolTokens) {
+    if (haystack.includes(token)) {
+      toolMatches += 1;
+      if (toolMatches >= 2) break;
+    }
+  }
+
+  let devMatches = 0;
+  for (const term of HIGH_INTENT_DEV_TERMS) {
+    if (haystack.includes(term)) {
+      devMatches += 1;
+      if (devMatches >= 4) break;
+    }
+  }
+
+  const relevancePts = Math.min(35, toolMatches * 10 + devMatches * 5);
+  score += relevancePts;
+  if (toolMatches > 0) {
+    reasons.push('مرتبط با ابزارها');
+  } else if (devMatches >= 2) {
+    reasons.push('فنی و پرتقاضا');
+  }
+
+  // 3. Novelty / Anti-Cannibalization (up to 25 pts)
+  const itemWords = tokenizeWords(item?.title || '');
+  let maxOverlapRatio = 0;
+  let maxShared = 0;
+
+  if (itemWords.length > 0 && Array.isArray(existingTopics)) {
+    for (const topic of existingTopics) {
+      const topicWords = new Set(tokenizeWords(`${topic?.title || ''} ${topic?.keyword || ''}`));
+      if (topicWords.size === 0) continue;
+      let shared = 0;
+      for (const w of itemWords) {
+        if (topicWords.has(w)) shared += 1;
+      }
+      const ratio = shared / Math.max(1, Math.min(itemWords.length, topicWords.size));
+      if (shared > maxShared) maxShared = shared;
+      if (ratio > maxOverlapRatio) maxOverlapRatio = ratio;
+    }
+  }
+
+  let isDuplicate = false;
+  if (maxShared >= 3 || maxOverlapRatio >= 0.55) {
+    isDuplicate = true;
+  } else if (maxShared >= 2 || maxOverlapRatio >= 0.3) {
+    score += 10;
+    reasons.push('زاویه مکمل');
+  } else {
+    score += 25;
+    reasons.push('غیرتکراری');
+  }
+
+  // 4. Summary Depth (up to 10 pts)
+  const summaryLen = String(item?.summary || '').trim().length;
+  if (summaryLen >= 80) {
+    score += 10;
+  } else if (summaryLen >= 30) {
+    score += 5;
+  }
+
+  return {
+    ...item,
+    priorityScore: Math.min(100, Math.max(0, score)),
+    reasons,
+    isDuplicate,
+  };
+}
+
 export default function ContentCalendar({ categories = [], onSelectTopic }) {
   const [items, setItems] = useState([]);
   const [existingTopics, setExistingTopics] = useState([]);
@@ -79,12 +249,24 @@ export default function ContentCalendar({ categories = [], onSelectTopic }) {
   const [calendarPage, setCalendarPage] = useState(1);
   const [calendarPageSize, setCalendarPageSize] = useState(15);
 
+  // Sub-tab state: 'planner' | 'trends'
+  const [activeSubTab, setActiveSubTab] = useState('planner');
+
   // Web Trends / RSS-to-Article state
-  const [trendCat, setTrendCat] = useState('ai');
+  const [trendCat, setTrendCat] = useState(() => {
+    if (Array.isArray(categories) && categories.length > 0 && categories[0]?.slug) {
+      return categories[0].slug;
+    }
+    if (Array.isArray(window.omniAiData?.categories) && window.omniAiData.categories[0]?.slug) {
+      return window.omniAiData.categories[0].slug;
+    }
+    return 'tools';
+  });
   const [trendFeeds, setTrendFeeds] = useState({});
   const [trendItems, setTrendItems] = useState([]);
+  const [trendFetchedAt, setTrendFetchedAt] = useState(null);
   const [loadingTrends, setLoadingTrends] = useState(false);
-  const [generatingTrendLink, setGeneratingTrendLink] = useState(null);
+  const [copiedTrendLink, setCopiedTrendLink] = useState(null);
   const [showFeedEditor, setShowFeedEditor] = useState(false);
 
   // Live Categories State initialized from prop or window.omniAiData
@@ -185,6 +367,55 @@ export default function ContentCalendar({ categories = [], onSelectTopic }) {
       setLiveCategories(categories);
     }
   }, [categories]);
+
+  // Keep trendCat synced with available enrichedCategories
+  useEffect(() => {
+    if (enrichedCategories.length > 0 && !enrichedCategories.some((c) => c.slug === trendCat)) {
+      setTrendCat(enrichedCategories[0].slug);
+    }
+  }, [enrichedCategories, trendCat]);
+
+  // Restore cached RSS trend items for selected category
+  useEffect(() => {
+    const cache = readTrendsCache();
+    const entry = cache[trendCat];
+    if (entry && Array.isArray(entry.items)) {
+      setTrendItems(entry.items);
+      setTrendFetchedAt(entry.fetchedAt || null);
+    } else {
+      setTrendItems([]);
+      setTrendFetchedAt(null);
+    }
+  }, [trendCat]);
+
+  const scoredTrendItems = useMemo(() => {
+    return [...trendItems]
+      .map((item) => scoreTrendItem(item, syncedTools, existingTopics))
+      .sort((a, b) => b.priorityScore - a.priorityScore);
+  }, [trendItems, syncedTools, existingTopics]);
+
+  const handleCopyTrendPrompt = (item) => {
+    const catObj = enrichedCategories.find((c) => c.slug === trendCat);
+    const catLabel = catObj ? `${catObj.name} (${catObj.slug})` : trendCat;
+    const prompt = `به عنوان سردبیر ارشد فنی و متخصص SEO / AEO / GEO، یک مقاله جامع، دقیق و کاربردی به زبان فارسی بر اساس خبر و ترند زیر بنویس:
+
+- عنوان مرجع: ${item.title}
+- دسته‌بندی هدف: ${catLabel}
+- منبع خبر: ${item.source || 'وب'}
+- لینک مرجع: ${item.link}
+${item.summary ? `- خلاصه خبر:\n${item.summary}\n` : ''}
+الزامات مقاله:
+1. شروع با یک پاسخ مستقیم و خلاصه (AEO Direct Answer) در پاراگراف اول.
+2. ساختار استاندارد با تیترهای H2 و H3، مثال‌های عملی/کد (در صورت نیاز در بلوک کد استاندارد)، و جدول مقایسه‌ای در صورت کاربرد.
+3. لحن حرفه‌ای، روان و مناسب توسعه‌دهندگان ایرانی بدون ترجمه ماشینی.
+4. در پایان ۳ تا ۵ پرسش متداول (FAQ) مرتبط و بخش منابع اضافه کن.`;
+
+    if (navigator?.clipboard?.writeText) {
+      navigator.clipboard.writeText(prompt);
+    }
+    setCopiedTrendLink(item.link);
+    setTimeout(() => setCopiedTrendLink((prev) => (prev === item.link ? null : prev)), 2200);
+  };
 
   const totalCalculatedPosts = durationDays * postsPerDay;
 
@@ -455,7 +686,29 @@ Requirements:
         </div>
       )}
 
-      {/* 1. Category Balance Bar */}
+      {/* Segmented Sub-Tab Switcher */}
+      <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '18px' }}>
+        <div className="omni-segmented-control" style={{ flexWrap: 'wrap', justifyContent: 'center' }}>
+          <button
+            type="button"
+            className={`omni-segmented-btn ${activeSubTab === 'planner' ? 'active' : ''}`}
+            onClick={() => setActiveSubTab('planner')}
+          >
+            <span>📅 تقویم محتوایی (Planner)</span>
+          </button>
+          <button
+            type="button"
+            className={`omni-segmented-btn ${activeSubTab === 'trends' ? 'active' : ''}`}
+            onClick={() => setActiveSubTab('trends')}
+          >
+            <span>🌐 شکار اخبار و ترندهای وب (RSS)</span>
+          </button>
+        </div>
+      </div>
+
+      {activeSubTab === 'planner' && (
+        <>
+          {/* 1. Category Balance Bar */}
       <Card style={{ marginBottom: '18px' }}>
         <CardHeader style={{ padding: '12px 18px', background: '#f8fafc' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', flexWrap: 'wrap', gap: '8px' }}>
@@ -523,150 +776,6 @@ Requirements:
               );
             })}
           </div>
-        </CardBody>
-      </Card>
-
-      {/* Web Trends / Generate Article from Latest Internet News by Category */}
-      <Card style={{ marginBottom: '20px', border: '1px solid #c7d2fe', borderRadius: '10px', background: '#f8fafc' }}>
-        <CardHeader style={{ background: '#eef2ff', borderBottom: '1px solid #c7d2fe' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', width: '100%' }}>
-            <span style={{ fontWeight: 700, fontSize: '14px', color: '#312e81' }}>
-              🌐 شکار مطالب جدید اینترنت و تبدیل به مقاله (بر اساس دسته‌بندی)
-            </span>
-            <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-              <select
-                value={trendCat}
-                onChange={(e) => setTrendCat(e.target.value)}
-                style={{ height: '32px', borderRadius: '6px', border: '1px solid #a5b4fc', padding: '0 10px', fontSize: '12px' }}
-              >
-                {enrichedCategories.map((c) => (
-                  <option key={c.slug} value={c.slug}>{c.name}</option>
-                ))}
-              </select>
-              <Button
-                variant="primary"
-                size="small"
-                disabled={loadingTrends}
-                onClick={async () => {
-                  setLoadingTrends(true);
-                  setNotice(null);
-                  try {
-                    const res = await apiFetch(`web-trends?category=${encodeURIComponent(trendCat)}`);
-                    const data = await res.json();
-                    if (data && data.success) {
-                      setTrendFeeds(data.feeds || {});
-                      setTrendItems(Array.isArray(data.items) ? data.items : []);
-                      if (!data.items || data.items.length === 0) {
-                        setNotice({ type: 'warning', text: 'مطلبی از فیدهای این دسته دریافت نشد. می‌توانید آدرس RSS دلخواه اضافه کنید.' });
-                      }
-                    }
-                  } catch (err) {
-                    setNotice({ type: 'error', text: err?.message || 'خطا در دریافت اخبار جدید' });
-                  } finally {
-                    setLoadingTrends(false);
-                  }
-                }}
-              >
-                {loadingTrends ? 'در حال دریافت...' : '🔍 دریافت مطالب جدید اینترنت'}
-              </Button>
-              <Button variant="secondary" size="small" onClick={() => setShowFeedEditor(!showFeedEditor)}>
-                {showFeedEditor ? 'بستن منابع RSS' : '⚙️ ویرایش منابع RSS'}
-              </Button>
-            </div>
-          </div>
-        </CardHeader>
-        <CardBody style={{ padding: '14px 18px' }}>
-          {showFeedEditor && (
-            <div style={{ marginBottom: '14px', padding: '12px', background: '#ffffff', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-              <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '6px' }}>
-                آدرس فیدهای RSS/Atom برای دسته «{trendCat}» (هر آدرس در یک خط):
-              </label>
-              <textarea
-                rows={3}
-                value={trendFeeds[trendCat] || ''}
-                onChange={(e) => setTrendFeeds({ ...trendFeeds, [trendCat]: e.target.value })}
-                style={{ width: '100%', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '8px', fontSize: '12px', direction: 'ltr', marginBottom: '8px' }}
-              />
-              <Button
-                variant="secondary"
-                size="small"
-                onClick={async () => {
-                  try {
-                    const res = await apiFetch('web-trends', {
-                      method: 'POST',
-                      headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({ action: 'save_feeds', category: trendCat, urls: trendFeeds[trendCat] || '' }),
-                    });
-                    const data = await res.json();
-                    if (data?.success) setNotice({ type: 'success', text: data.message });
-                  } catch (_) {}
-                }}
-              >
-                ذخیره منابع RSS این دسته
-              </Button>
-            </div>
-          )}
-
-          {trendItems.length > 0 ? (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px' }}>
-              {trendItems.map((item, idx) => (
-                <div key={`${item.link}-${idx}`} style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '12px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '8px' }}>
-                  <div>
-                    <div style={{ fontSize: '11px', color: '#64748b', marginBottom: '4px' }}>
-                      {item.source} {item.date ? `• ${item.date}` : ''}
-                    </div>
-                    <a href={item.link} target="_blank" rel="noreferrer" style={{ fontWeight: 700, fontSize: '13px', color: '#0f172a', textDecoration: 'none', display: 'block', marginBottom: '6px' }}>
-                      {item.title}
-                    </a>
-                    {item.summary && (
-                      <p style={{ margin: 0, fontSize: '11.5px', color: '#475569', lineHeight: 1.5 }}>{item.summary}</p>
-                    )}
-                  </div>
-                  <Button
-                    variant="secondary"
-                    size="small"
-                    disabled={generatingTrendLink === item.link}
-                    onClick={async () => {
-                      setGeneratingTrendLink(item.link);
-                      setNotice(null);
-                      try {
-                        const res = await apiFetch('web-trends', {
-                          method: 'POST',
-                          headers: { 'Content-Type': 'application/json' },
-                          body: JSON.stringify({
-                            action: 'generate_from_trend',
-                            category: trendCat,
-                            title: item.title,
-                            link: item.link,
-                            summary: item.summary,
-                          }),
-                        });
-                        const data = await res.json();
-                        if (data && data.success) {
-                          setNotice({
-                            type: 'success',
-                            text: `✅ پیش‌نویس «${data.title}» ساخته شد (شناسه: ${data.post_id}).`,
-                          });
-                        } else {
-                          setNotice({ type: 'error', text: data?.message || 'خطا در تولید مقاله' });
-                        }
-                      } catch (err) {
-                        setNotice({ type: 'error', text: err?.message || 'خطا در ارتباط با سرور' });
-                      } finally {
-                        setGeneratingTrendLink(null);
-                      }
-                    }}
-                  >
-                    {generatingTrendLink === item.link ? 'در حال نگارش با AI...' : '✨ تولید پیش‌نویس مقاله فارسی'}
-                  </Button>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p style={{ margin: 0, fontSize: '12px', color: '#64748b' }}>
-              دسته مورد نظر را انتخاب کرده و روی «دریافت مطالب جدید اینترنت» بزنید تا تازه‌ترین مقالات منتشرشده در وب را ببینید و با یک کلیک به مقاله فارسی تبدیل کنید.
-            </p>
-          )}
         </CardBody>
       </Card>
 
@@ -1138,6 +1247,197 @@ Requirements:
           )}
         </CardBody>
       </Card>
+        </>
+      )}
+
+      {activeSubTab === 'trends' && (
+        <Card style={{ marginBottom: '20px', border: '1px solid #c7d2fe', borderRadius: '10px', background: '#f8fafc' }}>
+          <CardHeader style={{ background: '#eef2ff', borderBottom: '1px solid #c7d2fe' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', width: '100%' }}>
+              <div>
+                <span style={{ fontWeight: 700, fontSize: '14px', color: '#312e81', display: 'block' }}>
+                  🌐 شکار اخبار و ترندهای وب (RSS) با امتیازدهی هوشمند
+                </span>
+                {trendFetchedAt && (
+                  <span style={{ fontSize: '11px', color: '#4338ca' }}>
+                    آخرین بروزرسانی: {formatTrendTimestamp(trendFetchedAt)}
+                  </span>
+                )}
+              </div>
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                <select
+                  value={trendCat}
+                  onChange={(e) => setTrendCat(e.target.value)}
+                  style={{ height: '32px', borderRadius: '6px', border: '1px solid #a5b4fc', padding: '0 10px', fontSize: '12px' }}
+                >
+                  {enrichedCategories.map((c) => (
+                    <option key={c.slug} value={c.slug}>{c.name}</option>
+                  ))}
+                </select>
+                <Button
+                  variant="primary"
+                  size="small"
+                  disabled={loadingTrends}
+                  onClick={async () => {
+                    setLoadingTrends(true);
+                    setNotice(null);
+                    try {
+                      const res = await apiFetch(`web-trends?category=${encodeURIComponent(trendCat)}`);
+                      const data = await res.json();
+                      if (data && data.success) {
+                        const fetched = Array.isArray(data.items) ? data.items : [];
+                        const nowIso = new Date().toISOString();
+                        setTrendFeeds(data.feeds || {});
+                        setTrendItems(fetched);
+                        setTrendFetchedAt(nowIso);
+                        writeTrendsCache(trendCat, fetched, nowIso);
+                        if (fetched.length === 0) {
+                          setNotice({ type: 'warning', text: 'مطلبی از فیدهای این دسته دریافت نشد. می‌توانید آدرس RSS دلخواه اضافه کنید.' });
+                        }
+                      }
+                    } catch (err) {
+                      setNotice({ type: 'error', text: err?.message || 'خطا در دریافت اخبار جدید' });
+                    } finally {
+                      setLoadingTrends(false);
+                    }
+                  }}
+                >
+                  {loadingTrends ? 'در حال دریافت...' : '🔄 بروزرسانی مطالب جدید'}
+                </Button>
+                <Button variant="secondary" size="small" onClick={() => setShowFeedEditor(!showFeedEditor)}>
+                  {showFeedEditor ? 'بستن منابع RSS' : '⚙️ ویرایش منابع RSS'}
+                </Button>
+              </div>
+            </div>
+          </CardHeader>
+          <CardBody style={{ padding: '14px 18px' }}>
+            {showFeedEditor && (
+              <div style={{ marginBottom: '14px', padding: '12px', background: '#ffffff', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '6px' }}>
+                  آدرس فیدهای RSS/Atom برای دسته «{trendCat}» (هر آدرس در یک خط):
+                </label>
+                <textarea
+                  rows={3}
+                  value={trendFeeds[trendCat] || ''}
+                  onChange={(e) => setTrendFeeds({ ...trendFeeds, [trendCat]: e.target.value })}
+                  style={{ width: '100%', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '8px', fontSize: '12px', direction: 'ltr', marginBottom: '8px' }}
+                />
+                <Button
+                  variant="secondary"
+                  size="small"
+                  onClick={async () => {
+                    try {
+                      const res = await apiFetch('web-trends', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: 'save_feeds', category: trendCat, urls: trendFeeds[trendCat] || '' }),
+                      });
+                      const data = await res.json();
+                      if (data?.success) setNotice({ type: 'success', text: data.message });
+                    } catch (_) {}
+                  }}
+                >
+                  ذخیره منابع RSS این دسته
+                </Button>
+              </div>
+            )}
+
+            {scoredTrendItems.length > 0 ? (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '12px' }}>
+                {scoredTrendItems.map((item, idx) => {
+                  const score = item.priorityScore;
+                  const badgeStyle = score >= 75
+                    ? { label: `🔥 اولویت بالا (${score}/100)`, bg: '#dcfce7', color: '#166534', border: '#86efac' }
+                    : score >= 50
+                    ? { label: `⚡ اولویت متوسط (${score}/100)`, bg: '#fef3c7', color: '#92400e', border: '#fde68a' }
+                    : { label: `⚪ اولویت عادی (${score}/100)`, bg: '#f1f5f9', color: '#475569', border: '#cbd5e1' };
+
+                  return (
+                    <div key={`${item.link}-${idx}`} style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '14px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '10px' }}>
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', flexWrap: 'wrap', marginBottom: '6px' }}>
+                          <span style={{ fontSize: '11px', color: '#64748b' }}>
+                            {item.source} {item.date ? `• ${item.date}` : ''}
+                          </span>
+                          <span
+                            style={{
+                              fontSize: '11px',
+                              fontWeight: 700,
+                              padding: '2px 8px',
+                              borderRadius: '12px',
+                              background: badgeStyle.bg,
+                              color: badgeStyle.color,
+                              border: `1px solid ${badgeStyle.border}`,
+                            }}
+                          >
+                            {badgeStyle.label}
+                          </span>
+                        </div>
+
+                        <a href={item.link} target="_blank" rel="noreferrer" style={{ fontWeight: 700, fontSize: '13.5px', color: '#0f172a', textDecoration: 'none', display: 'block', marginBottom: '6px', lineHeight: 1.5 }}>
+                          {item.title}
+                        </a>
+
+                        {(item.reasons.length > 0 || item.isDuplicate) && (
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px', marginBottom: '8px' }}>
+                            {item.isDuplicate && (
+                              <span style={{ fontSize: '10.5px', fontWeight: 600, padding: '1px 7px', borderRadius: '10px', background: '#fee2e2', color: '#b91c1c', border: '1px solid #fecaca' }}>
+                                ⚠️ موضوع مشابه موجود است
+                              </span>
+                            )}
+                            {item.reasons.map((reason, rIdx) => (
+                              <span key={rIdx} style={{ fontSize: '10.5px', fontWeight: 500, padding: '1px 7px', borderRadius: '10px', background: '#f8fafc', color: '#475569', border: '1px solid #e2e8f0' }}>
+                                {reason}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+
+                        {item.summary && (
+                          <p style={{ margin: 0, fontSize: '11.5px', color: '#475569', lineHeight: 1.55 }}>{item.summary}</p>
+                        )}
+                      </div>
+
+                      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', paddingTop: '6px', borderTop: '1px solid #f1f5f9' }}>
+                        <Button
+                          variant="primary"
+                          size="small"
+                          onClick={() => {
+                            if (onSelectTopic) {
+                              onSelectTopic({
+                                id: null,
+                                title: item.title,
+                                focus_keyword: '',
+                                category_slug: trendCat,
+                                pillar: 'Trend',
+                                notes: `منبع خبر: ${item.source}\nلینک مرجع: ${item.link}\nخلاصه خبر:\n${item.summary || ''}`,
+                              });
+                            }
+                          }}
+                          style={{ background: '#0284c7', borderColor: '#0284c7', flex: '1 1 auto', justifyContent: 'center' }}
+                        >
+                          ✍️ ارسال به استودیو محتوا
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          size="small"
+                          onClick={() => handleCopyTrendPrompt(item)}
+                        >
+                          {copiedTrendLink === item.link ? '✅ کپی شد' : '📋 کپی پرامپت'}
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p style={{ margin: 0, fontSize: '12px', color: '#64748b' }}>
+                دسته مورد نظر را انتخاب کرده و روی «🔄 بروزرسانی مطالب جدید» بزنید تا تازه‌ترین مقالات منتشرشده در وب را ببینید، امتیاز اولویت آن‌ها را بررسی کنید و به استودیو محتوا بفرستید.
+              </p>
+            )}
+          </CardBody>
+        </Card>
+      )}
     </div>
   );
 }

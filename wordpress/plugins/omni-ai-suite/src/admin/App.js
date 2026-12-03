@@ -9,6 +9,7 @@ import ContentRanking from './pages/ContentRanking';
 import RedirectsManager from './pages/RedirectsManager';
 import SecuritySettings from './pages/SecuritySettings';
 import SettingsHub from './pages/SettingsHub';
+import DeployManager from './pages/DeployManager';
 import AdsManager from './pages/AdsManager';
 import SearchConsole from './pages/SearchConsole';
 
@@ -25,7 +26,7 @@ export default function App() {
       return { tab: 'settings', sub: 'api' };
     }
     if (raw === 'cicd' || raw === 'deploy') {
-      return { tab: 'settings', sub: 'cicd' };
+      return { tab: 'cicd', sub: null };
     }
     if (raw === 'tools') {
       return { tab: 'settings', sub: 'tools' };
@@ -88,8 +89,7 @@ export default function App() {
       return;
     }
     if (target === 'cicd' || target === 'deploy') {
-      setActiveTab('settings');
-      setSettingsSubTab('cicd');
+      setActiveTab('cicd');
       window.location.hash = '#/cicd';
       return;
     }
@@ -197,6 +197,9 @@ export default function App() {
         return <RedirectsManager />;
       case 'ads':
         return canManage ? <AdsManager /> : <Dashboard onNavigate={handleSelectTab} />;
+      case 'cicd':
+      case 'deploy':
+        return canManage ? <DeployManager /> : <Dashboard onNavigate={handleSelectTab} />;
       case 'security':
         return canManage ? <SecuritySettings /> : <Dashboard onNavigate={handleSelectTab} />;
       case 'settings':
@@ -228,9 +231,7 @@ export default function App() {
             const isActive =
               (tab.id === 'calendar' && activeTab === 'studio' && studioSubView === 'calendar') ||
               (tab.id === 'studio' && activeTab === 'studio' && studioSubView !== 'calendar') ||
-              (tab.id === 'cicd' && activeTab === 'settings' && settingsSubTab === 'cicd') ||
-              (tab.id === 'settings' && activeTab === 'settings' && settingsSubTab !== 'cicd') ||
-              (tab.id !== 'calendar' && tab.id !== 'studio' && tab.id !== 'cicd' && tab.id !== 'settings' && activeTab === tab.id);
+              (tab.id !== 'calendar' && tab.id !== 'studio' && activeTab === tab.id);
             return (
               <button
                 key={tab.id}

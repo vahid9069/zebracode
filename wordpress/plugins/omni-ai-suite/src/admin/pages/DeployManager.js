@@ -6,6 +6,7 @@ import SocialBroadcastCard from '../components/SocialBroadcastCard';
 import AudioTtsCard from '../components/AudioTtsCard';
 
 export default function DeployManager() {
+  const [subTab, setSubTab] = useState('cicd');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [triggering, setTriggering] = useState(null); // 'staging' | 'production' | null
@@ -303,7 +304,43 @@ export default function DeployManager() {
         </div>
       )}
 
-      {/* Top 1-Click Action Bar */}
+      {/* Segmented Sub-Tab Switcher */}
+      <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '20px' }}>
+        <div className="omni-segmented-control" style={{ flexWrap: 'wrap', justifyContent: 'center' }}>
+          <button
+            type="button"
+            className={`omni-segmented-btn ${subTab === 'cicd' ? 'active' : ''}`}
+            onClick={() => setSubTab('cicd')}
+          >
+            <span>🚀 بیلد و CI/CD</span>
+          </button>
+          <button
+            type="button"
+            className={`omni-segmented-btn ${subTab === 'appearance' ? 'active' : ''}`}
+            onClick={() => setSubTab('appearance')}
+          >
+            <span>🎨 ظاهر و لینک‌های وبلاگ</span>
+          </button>
+          <button
+            type="button"
+            className={`omni-segmented-btn ${subTab === 'social' ? 'active' : ''}`}
+            onClick={() => setSubTab('social')}
+          >
+            <span>📢 شبکه‌های اجتماعی</span>
+          </button>
+          <button
+            type="button"
+            className={`omni-segmented-btn ${subTab === 'audio' ? 'active' : ''}`}
+            onClick={() => setSubTab('audio')}
+          >
+            <span>🎧 نسخه صوتی مقالات</span>
+          </button>
+        </div>
+      </div>
+
+      {subTab === 'cicd' && (
+        <>
+          {/* Top 1-Click Action Bar */}
       <Card style={{ marginBottom: '24px', border: '1px solid #e2e8f0', background: 'linear-gradient(to bottom, #ffffff, #f8fafc)' }}>
         <CardBody style={{ padding: '24px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
@@ -609,8 +646,11 @@ export default function DeployManager() {
           </form>
         </CardBody>
       </Card>
+        </>
+      )}
 
-      <Card style={{ marginTop: '22px', border: '1px solid #e2e8f0', borderRadius: '10px' }}>
+      {subTab === 'appearance' && (
+      <Card style={{ border: '1px solid #e2e8f0', borderRadius: '10px' }}>
         <CardHeader style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
           <span style={{ fontWeight: 700, fontSize: '14px', color: '#0f172a' }}>
             🎨 تنظیمات نمایش وبلاگ (مقاله برگزیده، لوگو و فاوآیکن)
@@ -736,9 +776,10 @@ export default function DeployManager() {
           </form>
         </CardBody>
       </Card>
+      )}
 
-      <SocialBroadcastCard />
-      <AudioTtsCard />
+      {subTab === 'social' && <SocialBroadcastCard />}
+      {subTab === 'audio' && <AudioTtsCard />}
     </div>
   );
 }

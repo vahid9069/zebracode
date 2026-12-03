@@ -4,7 +4,6 @@ import ApiSettings from './ApiSettings';
 import ModulesManager from './ModulesManager';
 import LogsHistory from './LogsHistory';
 import ToolsManager from './ToolsManager';
-import DeployManager from './DeployManager';
 
 export default function SettingsHub({ initialSubTab = 'api', onSettingsUpdated, onNavigate }) {
   const [subTab, setSubTab] = useState(initialSubTab);
@@ -34,15 +33,6 @@ export default function SettingsHub({ initialSubTab = 'api', onSettingsUpdated, 
           >
             <span className="dashicons dashicons-admin-settings" style={{ fontSize: '16px', width: '16px', height: '16px' }} />
             <span>{isFa ? 'تنظیمات API و کلیدها (BYOK)' : __('API & Keys', 'omni-ai-suite')}</span>
-          </button>
-
-          <button
-            type="button"
-            className={`omni-segmented-btn ${subTab === 'cicd' || subTab === 'deploy' ? 'active' : ''}`}
-            onClick={() => handleSubTabChange('cicd')}
-          >
-            <span className="dashicons dashicons-cloud-upload" style={{ fontSize: '16px', width: '16px', height: '16px' }} />
-            <span>{isFa ? '🚀 بیلد و انتشار وبلاگ (CI/CD)' : __('Blog CI/CD', 'omni-ai-suite')}</span>
           </button>
 
           <button
@@ -78,7 +68,6 @@ export default function SettingsHub({ initialSubTab = 'api', onSettingsUpdated, 
       {(subTab === 'api' || subTab === 'settings') && (
         <ApiSettings onSettingsUpdated={onSettingsUpdated} />
       )}
-      {(subTab === 'cicd' || subTab === 'deploy') && <DeployManager />}
       {subTab === 'tools' && <ToolsManager />}
       {subTab === 'modules' && <ModulesManager />}
       {subTab === 'logs' && <LogsHistory onNavigate={onNavigate} />}

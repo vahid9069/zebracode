@@ -436,6 +436,66 @@ export function htmlToBlocks(html: string, stripFaq = false, usedHeadingIds = ne
 
 const CODE_LANG_HINT_RE = /^(?:php|js|javascript|ts|typescript|tsx|jsx|sql|mysql|postgres|postgresql|python|py|bash|sh|shell|zsh|json|html|css|scss|yaml|yml|xml|go|rust|java|c|cpp|csharp|cs|ruby|rb|swift|kotlin|dart|diff|ini|toml|nginx|apache|dockerfile|graphql)$/i;
 const CODE_STATEMENT_RE = /(?:\n|;|=>|->|<\?php|[{}]|(?:^|\s)(?:SELECT|INSERT|UPDATE|DELETE|CREATE|ALTER|function|const|let|var|return|import|export)\s)/i;
+const SERVER_CONFIG_RE = /(?:add_header\s+|server\s*\{|location\s+\/|proxy_pass\s+|Header\s+set\s+)/i;
+
+function splitCollapsedStatements(code: string): string {
+    if (code.includes('\n')) return code;
+    let out = '';
+    let inSingle = false;
+    let inDouble = false;
+    let escaped = false;
+
+    for (let i = 0; i < code.length; i++) {
+        const ch = code[i];
+        if (escaped) {
+            out += ch;
+            escaped = false;
+            continue;
+        }
+        if (ch === '\\' && (inSingle || inDouble)) {
+            out += ch;
+            escaped = true;
+            continue;
+        }
+        if (ch === "'" && !inDouble) {
+            inSingle = !inSingle;
+            out += ch;
+            continue;
+        }
+        if (ch === '"' && !inSingle) {
+            inDouble = !inDouble;
+            out += ch;
+            continue;
+        }
+        out += ch;
+        if (ch === ';' && !inSingle && !inDouble) {
+            let j = i + 1;
+            while (j < code.length && (code[j] === ' ' || code[j] === '\t')) {
+                j++;
+            }
+            if (j > i + 1 && j < code.length) {
+                out += '\n';
+                i = j - 1;
+            }
+        }
+    }
+    return out;
+}
+
+function isMostlyLatin(text: string): boolean {
+    const latin = (text.match(/[A-Za-z]/g) || []).length;
+    const totalLetters = (text.match(/[A-Za-z\u0600-\u06FF]/g) || []).length;
+    return totalLetters > 0 && latin / totalLetters > 0.7;
+}
+
+function formatRecoveredCode(raw: string): string {
+    const cleaned = raw
+        .replace(/^`+|`+$/g, '')
+        .replace(/[‘’]/g, "'")
+        .replace(/[“”]/g, '"')
+        .trim();
+    return splitCollapsedStatements(cleaned).trim();
+}
 
 function decodeHtmlEntities(value: string): string {
     return value
@@ -479,8 +539,8 @@ function tryExtractCodeBlockFromParagraph(inner: string): { type: 'code'; langua
     );
     if (singleCodeMatch) {
         const lang = singleCodeMatch[1]?.trim() || '';
-        const code = normalizeExtractedCode(singleCodeMatch[2]);
-        if (code && (lang || CODE_STATEMENT_RE.test(code))) {
+        const code = formatRecoveredCode(normalizeExtractedCode(singleCodeMatch[2]));
+        if (code && (lang || CODE_STATEMENT_RE.test(code) || SERVER_CONFIG_RE.test(code))) {
             return { type: 'code', language: lang || 'text', code };
         }
     }
@@ -488,18 +548,44 @@ function tryExtractCodeBlockFromParagraph(inner: string): { type: 'code'; langua
     const decoded = normalizeExtractedCode(inner);
     if (!decoded) return null;
 
-    const tripleFenceMatch = decoded.match(/^```([a-zA-Z0-9_+#.-]*)[ \t]*(?:\r?\n|\s+)([\s\S]*?)```$/);
+    const tripleFenceMatch = decoded.match(/^```([a-zA-Z0-9_+#.-]*)[ \t]*(?:\r?\n|\s+)([\s\S]*?)(?:```)?$/);
     if (tripleFenceMatch) {
         const lang = tripleFenceMatch[1].trim() || 'text';
-        const code = tripleFenceMatch[2].trim();
-        if (code) return { type: 'code', language: lang, code };
+        const code = formatRecoveredCode(tripleFenceMatch[2]);
+        if (code && (decoded.endsWith('```') || CODE_LANG_HINT_RE.test(lang) || CODE_STATEMENT_RE.test(code))) {
+            return { type: 'code', language: lang, code };
+        }
     }
 
-    const strayFenceMatch = decoded.match(/^`([a-zA-Z0-9_+#.-]+)(?:[ \t]*\r?\n|[ \t]+)([\s\S]+?)`$/);
-    if (strayFenceMatch) {
-        const lang = strayFenceMatch[1].trim();
-        const code = strayFenceMatch[2].trim();
-        if (code && (CODE_LANG_HINT_RE.test(lang) || CODE_STATEMENT_RE.test(code))) {
+    const strayStartMatch = decoded.match(/^`([a-zA-Z0-9_+#.-]+)(?:[ \t]*\r?\n|[ \t]+)([\s\S]+)$/);
+    if (strayStartMatch) {
+        const lang = strayStartMatch[1].trim();
+        const body = strayStartMatch[2];
+        const hasClosingTick = body.endsWith('`');
+        const code = formatRecoveredCode(body);
+        if (
+            code &&
+            (CODE_LANG_HINT_RE.test(lang) || (hasClosingTick && (CODE_STATEMENT_RE.test(code) || SERVER_CONFIG_RE.test(code))))
+        ) {
+            return { type: 'code', language: lang, code };
+        }
+    }
+
+    if (decoded.endsWith('`') && !decoded.startsWith('`') && isMostlyLatin(decoded) && (CODE_STATEMENT_RE.test(decoded) || SERVER_CONFIG_RE.test(decoded))) {
+        const code = formatRecoveredCode(decoded);
+        if (code) {
+            return {
+                type: 'code',
+                language: SERVER_CONFIG_RE.test(code) ? 'nginx' : 'text',
+                code,
+            };
+        }
+    }
+
+    if (SERVER_CONFIG_RE.test(decoded) && decoded.includes(';') && isMostlyLatin(decoded)) {
+        const code = formatRecoveredCode(decoded);
+        if (code) {
+            const lang = /Header\s+set\s+/i.test(code) ? 'apache' : 'nginx';
             return { type: 'code', language: lang, code };
         }
     }

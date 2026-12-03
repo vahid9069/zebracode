@@ -136,8 +136,23 @@ export default function ContentStudio({ initialSubView = 'json', onSubViewChange
 
   // Dynamic Full SEO, AEO, and GEO Prompt Generator for Master LLM
   const generatePromptWithTopic = () => {
-    const cleanTopic = topic.trim() || '[موضوع یا عنوان اصلی مقاله خود را اینجا بگذارید]';
-    const cleanFocusKeyword = focusKeyword.trim() || topic.trim() || '[کلمه کلیدی کانونی ۱ تا ۳ کلمه‌ای اصلی]';
+    const rawTopic = topic.trim();
+    const cleanTopic = rawTopic || '[موضوع یا عنوان اصلی مقاله خود را اینجا بگذارید]';
+    const latinChars = (rawTopic.match(/[A-Za-z]/g) || []).length;
+    const letterChars = (rawTopic.match(/[A-Za-z\u0600-\u06FF]/g) || []).length;
+    const isEnglishTopicWithoutKeyword =
+      !focusKeyword.trim() &&
+      Boolean(rawTopic) &&
+      (/^[A-Za-z0-9\s.,:;!?'"()\-_/+&]+$/.test(rawTopic) || (letterChars > 0 && latinChars / letterChars > 0.6));
+
+    const cleanFocusKeyword = focusKeyword.trim() || (
+      isEnglishTopicWithoutKeyword
+        ? '[کلیدواژه کانونی فارسی استخراج‌شده (۱ تا ۳ کلمه)]'
+        : (rawTopic || '[کلمه کلیدی کانونی ۱ تا ۳ کلمه‌ای اصلی]')
+    );
+    const englishLocalizationNote = isEnglishTopicWithoutKeyword
+      ? `\n**⚠️ دستورالعمل ویژه موضوع انگلیسی / ترند:**\nموضوع ورودی به زبان انگلیسی است. به هیچ عنوان تیتر انگلیسی طولانی را به عنوان \`focus_keyword\` یا تیتر فارسی عیناً تکرار نکنید:\n۱. موضوع انگلیسی را به یک تیتر H1 فارسی جذاب، طبیعی و حرفه‌ای (\`title\`) ترجمه و بومی‌سازی کنید.\n۲. یک \`focus_keyword\` فارسی دقیق و کوتاه (۱ تا ۳ کلمه) از مفهوم اصلی استخراج کرده و تمام قواعد SEO/AEO/GEO (\`seo_title\`، \`seo_desc\`، بولد در پاراگراف اول و یکی از تیترهای \`## \`) را با همان کلیدواژه فارسی استخراج‌شده اعمال کنید (فقط \`slug\` را به صورت انگلیسی kebab-case بنویسید).\n`
+      : '';
     const notesPart = additionalNotes.trim()
       ? `\n**الزامات و نکات تکمیلی درخواستی کاربر:**\n${additionalNotes.trim()}\n`
       : '';
@@ -196,7 +211,7 @@ Write an authoritative, deeply researched, engaging, and comprehensive article i
 **Topic / موضوع اصلی مقاله:** ${cleanTopic}
 **Focus Keyword / کلیدواژه کانونی اصلی:** ${cleanFocusKeyword}
 **حجم و عمق محتوا:** ${wordCountGuideline}
-${notesPart}
+${englishLocalizationNote}${notesPart}
 ### الزامات ۵ گانه برای تولید محتوای رتبه یک (SEO, AEO, GEO, Readability, Architecture - نسخه طلایی ۲.۲):
 
 #### ۱. سئو ارگانیک و کلیدواژه معنایی (SEO & Semantic Search):
@@ -381,9 +396,7 @@ ${toolsGuideline}
 
   const handleCreateFromCalendarItem = (item) => {
     setTopic(item.title || '');
-    if (item.focus_keyword) {
-      setFocusKeyword(item.focus_keyword);
-    }
+    setFocusKeyword(item.focus_keyword || '');
     const notesArr = [];
     if (item.pillar) {
       notesArr.push(`رویکرد و پیلار محتوا: ${item.pillar}`);
