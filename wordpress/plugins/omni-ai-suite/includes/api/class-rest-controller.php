@@ -3556,13 +3556,16 @@ class Rest_Controller {
         }
 
         $items = array_slice($items, 0, 18);
-        $items = $this->batch_translate_trends_to_persian($items);
+        $translation_result = $this->batch_translate_trends_to_persian($items);
+        $items = $translation_result['items'];
+        $translation_meta = $translation_result['translation_meta'];
 
         return new \WP_REST_Response([
-            'success'  => true,
-            'category' => $category,
-            'feeds'    => $feeds_map,
-            'items'    => $items,
+            'success'          => true,
+            'category'         => $category,
+            'feeds'            => $feeds_map,
+            'items'            => $items,
+            'translation_meta' => $translation_meta,
         ], 200);
     }
 
@@ -3586,17 +3589,66 @@ class Rest_Controller {
     }
 
     /**
+     * Resolve an active configured AI provider (default -> fallback -> any configured provider).
+     */
+    private function resolve_configured_ai_provider(): ?\OmniAI\Providers\AI_Provider_Interface {
+        try {
+            $default_provider = Provider_Factory::get_default();
+            if ($default_provider && $default_provider->is_configured()) {
+                return $default_provider;
+            }
+
+            $settings = Provider_Factory::get_settings();
+            $fallback_id = $settings['fallback_provider'] ?? 'none';
+            if (!empty($fallback_id) && $fallback_id !== 'none') {
+                $fallback = Provider_Factory::get_provider($fallback_id);
+                if ($fallback && $fallback->is_configured()) {
+                    return $fallback;
+                }
+            }
+
+            foreach (Provider_Factory::get_all_providers() as $candidate) {
+                if ($candidate && $candidate->is_configured()) {
+                    return $candidate;
+                }
+            }
+        } catch (\Throwable $e) {
+            if (defined('WP_DEBUG') && WP_DEBUG) {
+                error_log('[OmniAI WebTrends] resolve_configured_ai_provider failed: ' . $e->getMessage());
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Translate non-Persian RSS trend items into natural Persian in chunked AI batches.
+     *
+     * @return array{items: array, translation_meta: array{translated: bool, translated_count: int, total_count: int, reason: string}}
      */
     private function batch_translate_trends_to_persian(array $items): array {
-        if (empty($items)) {
-            return $items;
+        $total_count = count($items);
+        if ($total_count === 0) {
+            return [
+                'items'            => $items,
+                'translation_meta' => [
+                    'translated'       => false,
+                    'translated_count' => 0,
+                    'total_count'      => 0,
+                    'reason'           => 'already_persian',
+                ],
+            ];
         }
 
         $to_translate = [];
         foreach ($items as $idx => $item) {
-            $t = (string) ($item['original_title'] ?? $item['title'] ?? '');
-            $s = (string) ($item['original_summary'] ?? $item['summary'] ?? '');
+            $t = $this->clean_rss_text((string) ($item['original_title'] ?? $item['title'] ?? ''));
+            $s = $this->clean_rss_text((string) ($item['original_summary'] ?? $item['summary'] ?? ''));
+            $items[$idx]['title'] = $t;
+            $items[$idx]['summary'] = $s;
+            $items[$idx]['original_title'] = $t;
+            $items[$idx]['original_summary'] = $s;
+
             $has_persian = (bool) preg_match('/[\x{0600}-\x{06FF}]/u', $t);
             if ($t !== '' && !$has_persian) {
                 $to_translate[] = [
@@ -3608,7 +3660,15 @@ class Rest_Controller {
         }
 
         if (empty($to_translate)) {
-            return $items;
+            return [
+                'items'            => $items,
+                'translation_meta' => [
+                    'translated'       => false,
+                    'translated_count' => 0,
+                    'total_count'      => $total_count,
+                    'reason'           => 'already_persian',
+                ],
+            ];
         }
 
         $debug_log_fn = static function (string $msg): void {
@@ -3617,17 +3677,23 @@ class Rest_Controller {
             }
         };
 
-        try {
-            $provider = Provider_Factory::get_default();
-        } catch (\Throwable $e) {
-            $debug_log_fn('Provider_Factory::get_default() failed: ' . $e->getMessage());
-            return $items;
+        $provider = $this->resolve_configured_ai_provider();
+        if (!$provider) {
+            $debug_log_fn('No configured AI provider available for trend translation.');
+            return [
+                'items'            => $items,
+                'translation_meta' => [
+                    'translated'       => false,
+                    'translated_count' => 0,
+                    'total_count'      => $total_count,
+                    'reason'           => 'no_provider_or_key',
+                ],
+            ];
         }
 
-        if (!$provider || (method_exists($provider, 'is_configured') && !$provider->is_configured())) {
-            $debug_log_fn('No configured AI provider available for trend translation.');
-            return $items;
-        }
+        $translated_count = 0;
+        $had_ai_error = false;
+        $had_parse_error = false;
 
         $chunks = array_chunk($to_translate, 6);
         foreach ($chunks as $chunk_idx => $chunk) {
@@ -3644,16 +3710,19 @@ class Rest_Controller {
                     . "Items:\n{$payload_json}";
 
                 $response = $provider->generate($prompt, [
-                    'max_tokens'  => 4096,
-                    'temperature' => 0.3,
+                    'max_tokens'    => 4096,
+                    'temperature'   => 0.3,
+                    'system_prompt' => 'You are a technical translator. Return ONLY a raw valid JSON array without markdown fences.',
                 ]);
 
                 if (is_wp_error($response)) {
+                    $had_ai_error = true;
                     $debug_log_fn("Chunk {$chunk_idx} WP_Error: " . $response->get_error_message());
                     continue;
                 }
 
                 if (!is_array($response) || empty($response['text'])) {
+                    $had_ai_error = true;
                     $debug_log_fn("Chunk {$chunk_idx} returned empty response text.");
                     continue;
                 }
@@ -3669,6 +3738,7 @@ class Rest_Controller {
 
                 $decoded = json_decode($raw, true);
                 if (!is_array($decoded)) {
+                    $had_parse_error = true;
                     $debug_log_fn("Chunk {$chunk_idx} JSON decode failed. Raw snippet: " . substr($raw, 0, 200));
                     continue;
                 }
@@ -3681,12 +3751,13 @@ class Rest_Controller {
                     if (!isset($items[$idx])) {
                         continue;
                     }
-                    $title_fa = sanitize_text_field((string) ($row['title_fa'] ?? ''));
-                    $summary_fa = sanitize_textarea_field((string) ($row['summary_fa'] ?? ''));
+                    $title_fa = $this->clean_rss_text(sanitize_text_field((string) ($row['title_fa'] ?? '')));
+                    $summary_fa = $this->clean_rss_text(sanitize_textarea_field((string) ($row['summary_fa'] ?? '')));
 
                     if ($title_fa !== '') {
                         $items[$idx]['title_fa'] = $title_fa;
                         $items[$idx]['title'] = $title_fa;
+                        $translated_count++;
                     }
                     if ($summary_fa !== '') {
                         $items[$idx]['summary_fa'] = $summary_fa;
@@ -3694,12 +3765,32 @@ class Rest_Controller {
                     }
                 }
             } catch (\Throwable $e) {
+                $had_ai_error = true;
                 $debug_log_fn("Chunk {$chunk_idx} exception: " . $e->getMessage());
                 continue;
             }
         }
 
-        return $items;
+        $reason = 'ok';
+        if ($translated_count === 0) {
+            if ($had_ai_error) {
+                $reason = 'ai_error';
+            } elseif ($had_parse_error) {
+                $reason = 'parse_error';
+            } else {
+                $reason = 'parse_error';
+            }
+        }
+
+        return [
+            'items'            => $items,
+            'translation_meta' => [
+                'translated'       => $translated_count > 0,
+                'translated_count' => $translated_count,
+                'total_count'      => $total_count,
+                'reason'           => $reason,
+            ],
+        ];
     }
 
     /**

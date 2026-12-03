@@ -160,10 +160,10 @@ function readTrendsCache() {
   }
 }
 
-function writeTrendsCache(categorySlug, items, fetchedAt) {
+function writeTrendsCache(categorySlug, items, fetchedAt, translationMeta = null) {
   try {
     const cache = readTrendsCache();
-    cache[categorySlug] = { items, fetchedAt };
+    cache[categorySlug] = { items, fetchedAt, translationMeta };
     localStorage.setItem(WEB_TRENDS_CACHE_KEY, JSON.stringify(cache));
   } catch (_) {}
 }
@@ -359,6 +359,7 @@ export default function ContentCalendar({ categories = [], onSelectTopic }) {
   const [trendFeeds, setTrendFeeds] = useState({});
   const [trendItems, setTrendItems] = useState([]);
   const [trendFetchedAt, setTrendFetchedAt] = useState(null);
+  const [trendTranslationMeta, setTrendTranslationMeta] = useState(null);
   const [loadingTrends, setLoadingTrends] = useState(false);
   const [copiedTrendLink, setCopiedTrendLink] = useState(null);
   const [showFeedEditor, setShowFeedEditor] = useState(false);
@@ -476,9 +477,11 @@ export default function ContentCalendar({ categories = [], onSelectTopic }) {
     if (entry && Array.isArray(entry.items)) {
       setTrendItems(entry.items);
       setTrendFetchedAt(entry.fetchedAt || null);
+      setTrendTranslationMeta(entry.translationMeta || null);
     } else {
       setTrendItems([]);
       setTrendFetchedAt(null);
+      setTrendTranslationMeta(null);
     }
   }, [trendCat]);
 
@@ -1383,11 +1386,13 @@ Requirements:
                       const data = await res.json();
                       if (data && data.success) {
                         const fetched = Array.isArray(data.items) ? data.items : [];
+                        const meta = data.translation_meta || null;
                         const nowIso = new Date().toISOString();
                         setTrendFeeds(data.feeds || {});
                         setTrendItems(fetched);
                         setTrendFetchedAt(nowIso);
-                        writeTrendsCache(trendCat, fetched, nowIso);
+                        setTrendTranslationMeta(meta);
+                        writeTrendsCache(trendCat, fetched, nowIso, meta);
                         if (fetched.length === 0) {
                           setNotice({ type: 'warning', text: 'مطلبی از فیدهای این دسته دریافت نشد. می‌توانید آدرس RSS دلخواه اضافه کنید.' });
                         }
@@ -1408,6 +1413,18 @@ Requirements:
             </div>
           </CardHeader>
           <CardBody style={{ padding: '14px 18px' }}>
+            {trendTranslationMeta && !trendTranslationMeta.translated && trendTranslationMeta.reason && trendTranslationMeta.reason !== 'already_persian' && (
+              <div style={{ marginBottom: '12px' }}>
+                <Notice status="warning" isDismissible={false}>
+                  {trendTranslationMeta.reason === 'no_provider_or_key'
+                    ? 'کلید API هوش مصنوعی در تنظیمات افزونه فعال یا پیکربندی نشده است؛ به همین دلیل عناوین و خلاصه‌ها به زبان اصلی نمایش داده می‌شوند.'
+                    : trendTranslationMeta.reason === 'parse_error'
+                    ? 'پاسخ ترجمه هوش مصنوعی ساختار JSON معتبر نداشت؛ متن اصلی خبرها نمایش داده می‌شود.'
+                    : 'ارتباط با سرویس هوش مصنوعی برای ترجمه خودکار با خطا مواجه شد؛ متن اصلی خبرها نمایش داده می‌شود.'}
+                </Notice>
+              </div>
+            )}
+
             {showFeedEditor && (
               <div style={{ marginBottom: '14px', padding: '12px', background: '#ffffff', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '6px' }}>
