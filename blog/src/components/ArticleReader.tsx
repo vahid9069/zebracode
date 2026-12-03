@@ -6,6 +6,7 @@ import TableOfContents from '@/components/TableOfContents';
 import BackToTop from '@/components/BackToTop';
 import ImageLightbox from '@/components/ImageLightbox';
 import CommentsSection from '@/components/CommentsSection';
+import { ArticleAudioProvider } from '@/components/ArticleAudioContext';
 import ArticleAudioPlayer from '@/components/ArticleAudioPlayer';
 import ArticleEngagementBar from '@/components/ArticleEngagementBar';
 import { AdBanner } from '@/components/AdBanner';
@@ -107,54 +108,55 @@ export default function ArticleReader({ post, categories, related, commentsApiBa
                 </ol>
             </nav>
 
-            <article aria-labelledby="article-title">
-                <header className="article-header">
-                    <div className="article-heading-copy">
-                        {category && <Link className="article-category" href={categoryPath(category.slug)}>{category.name}</Link>}
-                        <h1 id="article-title">{post.title}</h1>
-                        <p className="article-deck">{post.excerpt}</p>
-                        <div className="article-meta">
-                            <div className="article-byline">
-                                <span className="article-avatar" aria-hidden="true">
-                                    {post.author.avatarUrl ? <img src={post.author.avatarUrl} alt={post.author.name} loading="lazy" /> : post.author.initials}
-                                </span>
-                                <div><strong>{post.author.name}</strong><span>{post.author.role}</span></div>
+            <ArticleAudioProvider
+                audioUrl={post.audioUrl}
+                audioDuration={post.audioDuration}
+                title={post.title}
+            >
+                <article aria-labelledby="article-title">
+                    <header className="article-header">
+                        <div className="article-heading-copy">
+                            {category && <Link className="article-category" href={categoryPath(category.slug)}>{category.name}</Link>}
+                            <h1 id="article-title">{post.title}</h1>
+                            <p className="article-deck">{post.excerpt}</p>
+                            <div className="article-meta">
+                                <div className="article-byline">
+                                    <span className="article-avatar" aria-hidden="true">
+                                        {post.author.avatarUrl ? <img src={post.author.avatarUrl} alt={post.author.name} loading="lazy" /> : post.author.initials}
+                                    </span>
+                                    <div><strong>{post.author.name}</strong><span>{post.author.role}</span></div>
+                                </div>
+                                <div className="article-dates">
+                                    <span>انتشار: <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time></span>
+                                    {post.updatedAt && post.updatedAt !== post.publishedAt && <span>به‌روزرسانی: <time dateTime={post.updatedAt}>{formatDate(post.updatedAt)}</time></span>}
+                                    <span>{formatNumber(post.readingMinutes)} دقیقه مطالعه</span>
+                                </div>
                             </div>
-                            <div className="article-dates">
-                                <span>انتشار: <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time></span>
-                                {post.updatedAt && post.updatedAt !== post.publishedAt && <span>به‌روزرسانی: <time dateTime={post.updatedAt}>{formatDate(post.updatedAt)}</time></span>}
-                                <span>{formatNumber(post.readingMinutes)} دقیقه مطالعه</span>
-                            </div>
-                        </div>
-                        <ArticleEngagementBar
-                            slug={post.slug}
-                            title={post.title}
-                            url={absoluteUrl(postPath(post.slug))}
-                            initialViews={post.views ?? 0}
-                            initialLikes={post.likes ?? 0}
-                            commentCount={post.comments?.length ?? 0}
-                            apiBaseUrl={commentsApiBase}
-                        />
-                        <ArticleAudioPlayer
-                            audioUrl={post.audioUrl}
-                            audioDuration={post.audioDuration}
-                            title={post.title}
-                        />
-                    </div>
-                    <div className="article-hero-art">
-                        {post.featuredImage?.url ? (
-                            <img
-                                src={post.featuredImage.url}
-                                alt={post.featuredImage.alt || post.title}
-                                className="article-hero-img"
-                                loading="eager"
+                            <ArticleEngagementBar
+                                slug={post.slug}
+                                title={post.title}
+                                url={absoluteUrl(postPath(post.slug))}
+                                initialViews={post.views ?? 0}
+                                initialLikes={post.likes ?? 0}
+                                commentCount={post.comments?.length ?? 0}
+                                apiBaseUrl={commentsApiBase}
                             />
-                        ) : (
-                            <PostArtwork variant={post.cover} />
-                        )}
-                    </div>
-                </header>
-                <ArticleReadingBar title={post.title} />
+                            <ArticleAudioPlayer />
+                        </div>
+                        <div className="article-hero-art">
+                            {post.featuredImage?.url ? (
+                                <img
+                                    src={post.featuredImage.url}
+                                    alt={post.featuredImage.alt || post.title}
+                                    className="article-hero-img"
+                                    loading="eager"
+                                />
+                            ) : (
+                                <PostArtwork variant={post.cover} />
+                            )}
+                        </div>
+                    </header>
+                    <ArticleReadingBar title={post.title} />
 
                 <div className="reading-shell">
                     <div className="article-main-content">
@@ -247,6 +249,7 @@ export default function ArticleReader({ post, categories, related, commentsApiBa
                     )}
                 </div>
             </article>
+            </ArticleAudioProvider>
 
             {post.tools.length > 0 && (
                 <section className="article-tools" aria-labelledby="reading-tools-title">

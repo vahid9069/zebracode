@@ -1,95 +1,36 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import type { ChangeEvent } from 'react';
 import { AudioLines, Pause, Play, RotateCcw, RotateCw } from 'lucide-react';
-import { formatNumber } from '@/lib/site';
+import {
+    formatSeconds,
+    toPersianTimeText,
+    useArticleAudio,
+} from '@/components/ArticleAudioContext';
 
-interface ArticleAudioPlayerProps {
-    audioUrl?: string;
-    audioDuration?: string;
-    title: string;
-}
+export default function ArticleAudioPlayer() {
+    const {
+        hasAudio,
+        playing,
+        expanded,
+        currentTime,
+        duration,
+        audioDuration,
+        speed,
+        togglePlay,
+        seekBy,
+        seekTo,
+        cycleSpeed,
+    } = useArticleAudio();
 
-function formatSeconds(sec: number): string {
-    if (!Number.isFinite(sec) || sec < 0) return '۰۰:۰۰';
-    const mins = Math.floor(sec / 60);
-    const secs = Math.floor(sec % 60);
-    const pad = (n: number) => formatNumber(n).padStart(2, '۰');
-    return `${pad(mins)}:${pad(secs)}`;
-}
-
-function toPersianTimeText(value?: string): string {
-    if (!value) return '';
-    return value.replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)] ?? d);
-}
-
-const SPEEDS = [1, 1.25, 1.5] as const;
-
-export default function ArticleAudioPlayer({ audioUrl, audioDuration, title }: ArticleAudioPlayerProps) {
-    const audioRef = useRef<HTMLAudioElement | null>(null);
-    const [expanded, setExpanded] = useState(false);
-    const [playing, setPlaying] = useState(false);
-    const [currentTime, setCurrentTime] = useState(0);
-    const [duration, setDuration] = useState(0);
-    const [speedIdx, setSpeedIdx] = useState(0);
-
-    useEffect(() => {
-        const audio = audioRef.current;
-        if (!audio) return;
-        audio.playbackRate = SPEEDS[speedIdx];
-    }, [speedIdx]);
-
-    if (!audioUrl) {
+    if (!hasAudio) {
         return null;
     }
 
-    const togglePlay = async () => {
-        const audio = audioRef.current;
-        if (!audio) return;
-        if (!expanded) setExpanded(true);
-        if (playing) {
-            audio.pause();
-            setPlaying(false);
-        } else {
-            try {
-                await audio.play();
-                setPlaying(true);
-            } catch {
-                setPlaying(false);
-            }
-        }
-    };
-
-    const syncDuration = (el: HTMLAudioElement) => {
-        if (Number.isFinite(el.duration) && el.duration > 0) {
-            setDuration(el.duration);
-        }
-    };
-
-    const seekBy = (delta: number) => {
-        const audio = audioRef.current;
-        if (!audio) return;
-        const rawDuration = duration || audio.duration;
-        const seekableEnd = audio.seekable && audio.seekable.length > 0
-            ? audio.seekable.end(audio.seekable.length - 1)
-            : 0;
-        const max = Number.isFinite(rawDuration) && rawDuration > 0
-            ? rawDuration
-            : (Number.isFinite(seekableEnd) && seekableEnd > 0 ? seekableEnd : 0);
-        const target = Math.max(0, audio.currentTime + delta);
-        const next = Number.isFinite(max) && max > 0 ? Math.min(target, max) : target;
-        audio.currentTime = next;
-        setCurrentTime(next);
-    };
-
-    const handleRangeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const audio = audioRef.current;
+    const handleRangeChange = (e: ChangeEvent<HTMLInputElement>) => {
         const next = Number(e.target.value);
         if (!Number.isFinite(next)) return;
-        if (audio) {
-            audio.currentTime = next;
-        }
-        setCurrentTime(next);
+        seekTo(next);
     };
 
     const effectiveDuration = Number.isFinite(duration) && duration > 0 ? duration : 0;
@@ -97,17 +38,6 @@ export default function ArticleAudioPlayer({ audioUrl, audioDuration, title }: A
 
     return (
         <div className="mt-4">
-            <audio
-                ref={audioRef}
-                src={audioUrl}
-                preload={expanded ? 'auto' : 'metadata'}
-                onLoadedMetadata={(e) => syncDuration(e.currentTarget)}
-                onDurationChange={(e) => syncDuration(e.currentTarget)}
-                onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
-                onEnded={() => setPlaying(false)}
-                aria-label={`نسخه صوتی: ${title}`}
-            />
-
             {!expanded ? (
                 <button
                     type="button"
@@ -175,12 +105,12 @@ export default function ArticleAudioPlayer({ audioUrl, audioDuration, title }: A
 
                     <button
                         type="button"
-                        onClick={() => setSpeedIdx((prev) => (prev + 1) % SPEEDS.length)}
+                        onClick={cycleSpeed}
                         className="self-start rounded-lg border border-[var(--line)] bg-[var(--soft)] px-2.5 py-1 text-xs font-bold text-[var(--ink)] transition hover:border-[var(--brand)] sm:self-auto"
                         dir="ltr"
                         title="تغییر سرعت پخش"
                     >
-                        {SPEEDS[speedIdx]}x
+                        {speed}x
                     </button>
                 </div>
             )}
