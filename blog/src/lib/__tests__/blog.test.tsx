@@ -197,4 +197,27 @@ describe('server-rendered Persian reading experience', () => {
         const html = renderToStaticMarkup(<ArticleReader post={post} categories={await getCategories()} related={[]} />);
         expect(html).toContain('<span>پیاده‌سازی اصولی </span><strong>امنیت کاربردی وب</strong><span> نیازمند </span><code>Report-Only</code><span> است.</span>');
     });
+
+    it('recovers fenced or standalone statement code blocks trapped inside paragraphs', () => {
+        const blocks = htmlToBlocks(
+            '<p>```php<br />$user = ‘admin’;<br />echo “ok”;<br />```</p>' +
+            '<p>`sql SELECT * FROM users WHERE id = 1;`</p>' +
+            '<p><code>const x = 1;\nconst y = 2;</code></p>' +
+            '<p>یک پاراگراف عادی با <code>SameSite</code> در متن.</p>'
+        );
+        expect(blocks).toEqual([
+            { type: 'code', language: 'php', code: "$user = 'admin';\necho \"ok\";" },
+            { type: 'code', language: 'sql', code: 'SELECT * FROM users WHERE id = 1;' },
+            { type: 'code', language: 'text', code: 'const x = 1;\nconst y = 2;' },
+            {
+                type: 'paragraph',
+                text: 'یک پاراگراف عادی با SameSite در متن.',
+                tokens: [
+                    { type: 'text', text: 'یک پاراگراف عادی با ' },
+                    { type: 'code', text: 'SameSite' },
+                    { type: 'text', text: ' در متن.' },
+                ],
+            },
+        ]);
+    });
 });

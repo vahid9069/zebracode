@@ -419,19 +419,26 @@ export function htmlToBlocks(html: string, stripFaq = false, usedHeadingIds = ne
                 blocks.push({ type: 'heading', id, title, level });
             }
         } else {
-            const text = stripHtml(inner);
-            if (text) {
-                const tokens = parseInlineTokens(inner);
-                blocks.push({ type: 'paragraph', text, ...(tokens.length ? { tokens } : {}) });
+            const extractedCode = tryExtractCodeBlockFromParagraph(inner);
+            if (extractedCode) {
+                blocks.push(extractedCode);
+            } else {
+                const text = stripHtml(inner);
+                if (text) {
+                    const tokens = parseInlineTokens(inner);
+                    blocks.push({ type: 'paragraph', text, ...(tokens.length ? { tokens } : {}) });
+                }
             }
         }
     }
     return blocks.length ? blocks : [{ type: 'paragraph', text: stripHtml(processedHtml) || 'این مقاله هنوز محتوایی ندارد.' }];
 }
 
-function stripHtml(value: string, trim = true): string {
-    const normalized = value
-        .replace(/<[^>]+>/g, '')
+const CODE_LANG_HINT_RE = /^(?:php|js|javascript|ts|typescript|tsx|jsx|sql|mysql|postgres|postgresql|python|py|bash|sh|shell|zsh|json|html|css|scss|yaml|yml|xml|go|rust|java|c|cpp|csharp|cs|ruby|rb|swift|kotlin|dart|diff|ini|toml|nginx|apache|dockerfile|graphql)$/i;
+const CODE_STATEMENT_RE = /(?:\n|;|=>|->|<\?php|[{}]|(?:^|\s)(?:SELECT|INSERT|UPDATE|DELETE|CREATE|ALTER|function|const|let|var|return|import|export)\s)/i;
+
+function decodeHtmlEntities(value: string): string {
+    return value
         .replace(/&nbsp;/gi, ' ')
         .replace(/&zwnj;/gi, '\u200c')
         .replace(/&quot;/gi, '"')
@@ -452,7 +459,56 @@ function stripHtml(value: string, trim = true): string {
         })
         .replace(/&lt;/gi, '<')
         .replace(/&gt;/gi, '>')
-        .replace(/&amp;/gi, '&')
+        .replace(/&amp;/gi, '&');
+}
+
+function normalizeExtractedCode(raw: string): string {
+    return decodeHtmlEntities(
+        raw
+            .replace(/<br\s*\/?>/gi, '\n')
+            .replace(/<[^>]+>/g, '')
+    )
+        .replace(/[‘’]/g, "'")
+        .replace(/[“”]/g, '"')
+        .trim();
+}
+
+function tryExtractCodeBlockFromParagraph(inner: string): { type: 'code'; language: string; code: string } | null {
+    const singleCodeMatch = inner.match(
+        /^\s*<code(?:\s+[^>]*class=["'][^"']*language-([a-zA-Z0-9_+#.-]+)[^"']*["'][^>]*)?[^>]*>([\s\S]*?)<\/code>\s*$/i
+    );
+    if (singleCodeMatch) {
+        const lang = singleCodeMatch[1]?.trim() || '';
+        const code = normalizeExtractedCode(singleCodeMatch[2]);
+        if (code && (lang || CODE_STATEMENT_RE.test(code))) {
+            return { type: 'code', language: lang || 'text', code };
+        }
+    }
+
+    const decoded = normalizeExtractedCode(inner);
+    if (!decoded) return null;
+
+    const tripleFenceMatch = decoded.match(/^```([a-zA-Z0-9_+#.-]*)[ \t]*(?:\r?\n|\s+)([\s\S]*?)```$/);
+    if (tripleFenceMatch) {
+        const lang = tripleFenceMatch[1].trim() || 'text';
+        const code = tripleFenceMatch[2].trim();
+        if (code) return { type: 'code', language: lang, code };
+    }
+
+    const strayFenceMatch = decoded.match(/^`([a-zA-Z0-9_+#.-]+)(?:[ \t]*\r?\n|[ \t]+)([\s\S]+?)`$/);
+    if (strayFenceMatch) {
+        const lang = strayFenceMatch[1].trim();
+        const code = strayFenceMatch[2].trim();
+        if (code && (CODE_LANG_HINT_RE.test(lang) || CODE_STATEMENT_RE.test(code))) {
+            return { type: 'code', language: lang, code };
+        }
+    }
+
+    return null;
+}
+
+function stripHtml(value: string, trim = true): string {
+    const normalized = decodeHtmlEntities(value.replace(/<[^>]+>/g, ''))
         .replace(/\s+/g, ' ');
     return trim ? normalized.trim() : normalized;
 }
