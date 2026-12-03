@@ -2,7 +2,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import * as repository from '@/lib/repository';
-import { getAllPosts, getCategories, getPostBySlug, getPostSummaries, getPostsByCategory, getRelatedPosts } from '@/lib/repository';
+import { getAllPosts, getCategories, getPostBySlug, getPostSummaries, getPostsByCategory, getRelatedPosts, htmlToBlocks } from '@/lib/repository';
 import { filterPosts } from '@/lib/search';
 import { absoluteUrl, categoryPath, formatDate, getToolUrl, postPath } from '@/lib/site';
 import ArticleCatalog from '@/components/ArticleCatalog';
@@ -189,5 +189,12 @@ describe('server-rendered Persian reading experience', () => {
         expect(html).toContain('&lt;img');
         expect(html).not.toContain('<img src=x');
         expect(html).not.toContain('<script>alert');
+    });
+
+    it('preserves boundary whitespace around inline strong and code tokens', async () => {
+        const post = (await getPostBySlug('json-debugging'))!;
+        post.blocks = htmlToBlocks('<p>پیاده‌سازی اصولی <strong>امنیت کاربردی وب</strong> نیازمند <code>Report-Only</code> است.</p>');
+        const html = renderToStaticMarkup(<ArticleReader post={post} categories={await getCategories()} related={[]} />);
+        expect(html).toContain('<span>پیاده‌سازی اصولی </span><strong>امنیت کاربردی وب</strong><span> نیازمند </span><code>Report-Only</code><span> است.</span>');
     });
 });

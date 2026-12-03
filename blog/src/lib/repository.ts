@@ -264,7 +264,7 @@ function parseInlineTokens(html: string): InlineToken[] {
 
     while ((m = inlinePattern.exec(html)) !== null) {
         if (m.index > lastIndex) {
-            const plain = stripHtml(html.slice(lastIndex, m.index));
+            const plain = stripHtml(html.slice(lastIndex, m.index), false);
             if (plain) tokens.push({ type: 'text', text: plain });
         }
 
@@ -291,8 +291,22 @@ function parseInlineTokens(html: string): InlineToken[] {
     }
 
     if (lastIndex < html.length) {
-        const tail = stripHtml(html.slice(lastIndex));
+        const tail = stripHtml(html.slice(lastIndex), false);
         if (tail) tokens.push({ type: 'text', text: tail });
+    }
+
+    if (tokens.length > 0 && tokens[0].type === 'text') {
+        tokens[0] = { ...tokens[0], text: tokens[0].text.trimStart() };
+        if (!tokens[0].text) tokens.shift();
+    }
+    if (tokens.length > 0 && tokens[tokens.length - 1].type === 'text') {
+        const last = tokens[tokens.length - 1];
+        const trimmedEnd = last.text.trimEnd();
+        if (trimmedEnd) {
+            tokens[tokens.length - 1] = { ...last, text: trimmedEnd };
+        } else {
+            tokens.pop();
+        }
     }
 
     return tokens;
@@ -415,8 +429,8 @@ export function htmlToBlocks(html: string, stripFaq = false, usedHeadingIds = ne
     return blocks.length ? blocks : [{ type: 'paragraph', text: stripHtml(processedHtml) || 'این مقاله هنوز محتوایی ندارد.' }];
 }
 
-function stripHtml(value: string): string {
-    return value
+function stripHtml(value: string, trim = true): string {
+    const normalized = value
         .replace(/<[^>]+>/g, '')
         .replace(/&nbsp;/gi, ' ')
         .replace(/&zwnj;/gi, '\u200c')
@@ -439,8 +453,8 @@ function stripHtml(value: string): string {
         .replace(/&lt;/gi, '<')
         .replace(/&gt;/gi, '>')
         .replace(/&amp;/gi, '&')
-        .replace(/\s+/g, ' ')
-        .trim();
+        .replace(/\s+/g, ' ');
+    return trim ? normalized.trim() : normalized;
 }
 
 function slugify(value: string): string {

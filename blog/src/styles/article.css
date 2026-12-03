@@ -389,10 +389,17 @@
     border: 1px solid var(--line);
     border-radius: 5px;
     padding: 1px 6px;
+    margin-inline: 2px;
+    white-space: nowrap;
     font-family: Consolas, Monaco, 'Courier New', monospace;
     font-size: .88em;
     direction: ltr;
     unicode-bidi: embed;
+}
+@media (max-width: 520px) {
+    .article-prose code {
+        white-space: normal;
+    }
 }
 .article-prose li {
     padding-inline-start: 4px;
