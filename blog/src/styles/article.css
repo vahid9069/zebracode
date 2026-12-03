@@ -90,7 +90,6 @@
     color: var(--muted);
     font-size: 1.02rem;
     line-height: 2;
-    max-width: 760px;
 }
 .article-meta {
     display: flex;
