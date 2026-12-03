@@ -66,23 +66,23 @@ const PILLAR_LABELS = {
 const WEB_TRENDS_CACHE_KEY = 'omni_ai_web_trends_cache_v1';
 
 const HIGH_INTENT_DEV_TERMS = [
-  'security',
-  'api',
-  'json',
-  'sql',
-  'ai',
-  'llm',
-  'agent',
-  'docker',
-  'next',
-  'react',
-  'typescript',
-  'css',
-  'benchmark',
-  'guide',
-  'open source',
-  'release',
-  'vulnerability',
+  'json', 'jwt', 'regex', 'sql', 'base64', 'cron', 'hash', 'uuid', 'diff', 'minify',
+  'api', 'rest', 'graphql', 'webhook', 'security', 'xss', 'csrf', 'csp', 'oauth',
+  'vulnerability', 'cve', 'pull_request_target', 'docker', 'kubernetes', 'linux', 'nginx',
+  'php', 'laravel', 'next.js', 'nextjs', 'react', 'typescript', 'tailwind', 'node',
+  'python', 'rust', 'ai agent', 'llm', 'mcp', 'rag', 'prompt', 'gemini', 'claude', 'openai',
+];
+
+const EDUCATIONAL_INTENT_TERMS = [
+  'guide', 'tutorial', 'architecture', 'best practices', 'benchmark', 'comparison',
+  'vs', 'cheat sheet', 'checklist', 'enforcement', 'migration', 'performance',
+  'optimization', 'open source', 'zero-day', 'exploit', 'fix',
+];
+
+const NOISE_PENALTY_TERMS = [
+  'billing', 'usage report', 'user id column', 'limited to the past', 'now include',
+  'deprecat', 'excel', 'print area', 'vcf', 'contact files', 'trim audio',
+  'ice hotel', 'webinar', 'podcast', 'hiring', 'acquisition', 'partnership', 'pricing',
 ];
 
 const STOP_WORDS = new Set([
@@ -90,6 +90,58 @@ const STOP_WORDS = new Set([
   'are', 'was', 'were', 'has', 'have', 'new', 'using', 'use', 'best', 'top',
   'برای', 'این', 'است', 'های', 'هایی', 'یک', 'در', 'به', 'از', 'با', 'که', 'را', 'تا', 'بر', 'یا',
 ]);
+
+function escapeRegex(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function hasWordBoundaryMatch(text, term) {
+  if (!text || !term) return false;
+  const escaped = escapeRegex(String(term).trim());
+  if (!escaped) return false;
+  const re = new RegExp(`(?:^|[^a-z0-9_])${escaped}(?:$|[^a-z0-9_])`, 'i');
+  return re.test(text);
+}
+
+function cleanTrendText(value = '') {
+  if (!value) return '';
+  let text = String(value)
+    .replace(/&hellip;?/gi, '…')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#0*39;|&apos;/gi, "'")
+    .replace(/&#8217;/g, '’')
+    .replace(/&#8216;/g, '‘')
+    .replace(/&#8220;/g, '“')
+    .replace(/&#8221;/g, '”')
+    .replace(/&#8211;/g, '–')
+    .replace(/&#8212;/g, '—')
+    .replace(/&#(\d+);/g, (_, dec) => {
+      const code = Number(dec);
+      return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '';
+    })
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => {
+      const code = parseInt(hex, 16);
+      return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '';
+    })
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&amp;/gi, '&');
+
+  text = text
+    .replace(/\s*The post\s+.+?\s+appeared first on\s+.+$/i, '')
+    .replace(/\s*Continue reading\s+.*$/i, '')
+    .replace(/\s*\[\s*(?:\.\.\.|…)\s*\]\s*$/g, '…')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return text;
+}
+
+function isMostlyLatinText(text = '') {
+  const latin = (text.match(/[A-Za-z]/g) || []).length;
+  const persian = (text.match(/[\u0600-\u06FF]/g) || []).length;
+  return latin > 0 && (persian === 0 || latin > persian * 1.5);
+}
 
 function tokenizeWords(text = '') {
   return String(text)
@@ -134,61 +186,107 @@ function scoreTrendItem(item, syncedTools = [], existingTopics = []) {
   let score = 0;
   const reasons = [];
 
-  // 1. Freshness (up to 30 pts)
-  const parsedDate = item?.date ? Date.parse(item.date) : NaN;
-  if (Number.isFinite(parsedDate)) {
-    const hoursAgo = Math.max(0, (Date.now() - parsedDate) / (1000 * 60 * 60));
-    if (hoursAgo <= 24) {
-      score += 30;
-      reasons.push('تازه');
-    } else if (hoursAgo <= 48) {
-      score += 22;
-      reasons.push('تازه');
-    } else if (hoursAgo <= 72) {
-      score += 15;
-      reasons.push('نسبتاً تازه');
-    } else if (hoursAgo <= 168) {
-      score += 8;
-    } else {
-      score += 2;
+  const combinedText = [
+    item?.original_title || '',
+    item?.original_summary || '',
+    item?.title || '',
+    item?.summary || '',
+    item?.title_fa || '',
+    item?.summary_fa || '',
+  ].join(' ');
+
+  // 1. Noise / Low-Demand Penalty (-25 to -35 pts)
+  let noiseHits = 0;
+  for (const term of NOISE_PENALTY_TERMS) {
+    if (term === 'deprecat') {
+      if (/\bdeprecat/i.test(combinedText)) noiseHits += 1;
+    } else if (hasWordBoundaryMatch(combinedText, term)) {
+      noiseHits += 1;
     }
-  } else {
-    score += 2;
+  }
+  const isLowValue = noiseHits > 0;
+  if (noiseHits >= 2) {
+    score -= 35;
+    reasons.push('کم‌ارزش برای سئوی فارسی');
+  } else if (noiseHits === 1) {
+    score -= 25;
+    reasons.push('تغییر جزئی / غیرتخصصی');
   }
 
-  // 2. Relevance to Site Tools & High-Intent Tech Keywords (up to 35 pts)
-  const haystack = `${item?.title || ''} ${item?.summary || ''}`.toLowerCase();
+  // 2. Core Technical & ZebraCode Tool Relevance (up to 40 pts)
   const toolTokens = new Set();
   (syncedTools || []).forEach((t) => {
-    tokenizeWords(`${t?.slug || ''} ${t?.title || ''}`).forEach((w) => toolTokens.add(w));
+    tokenizeWords(`${t?.slug || ''} ${t?.title || ''}`).forEach((w) => {
+      if (/^[a-z0-9_+#.-]{2,}$/i.test(w)) {
+        toolTokens.add(w.toLowerCase());
+      }
+    });
   });
 
   let toolMatches = 0;
   for (const token of toolTokens) {
-    if (haystack.includes(token)) {
+    if (hasWordBoundaryMatch(combinedText, token)) {
       toolMatches += 1;
-      if (toolMatches >= 2) break;
+      if (toolMatches >= 3) break;
     }
   }
 
   let devMatches = 0;
   for (const term of HIGH_INTENT_DEV_TERMS) {
-    if (haystack.includes(term)) {
+    if (hasWordBoundaryMatch(combinedText, term)) {
       devMatches += 1;
-      if (devMatches >= 4) break;
+      if (devMatches >= 5) break;
     }
   }
 
-  const relevancePts = Math.min(35, toolMatches * 10 + devMatches * 5);
-  score += relevancePts;
-  if (toolMatches > 0) {
+  const totalTechHits = toolMatches + devMatches;
+  if (devMatches >= 2 || (toolMatches >= 1 && devMatches >= 1)) {
+    const relevancePts = Math.min(40, toolMatches * 12 + devMatches * 8);
+    score += relevancePts;
     reasons.push('مرتبط با ابزارها');
-  } else if (devMatches >= 2) {
-    reasons.push('فنی و پرتقاضا');
+  } else if (totalTechHits === 1) {
+    score += 14;
   }
 
-  // 3. Novelty / Anti-Cannibalization (up to 25 pts)
-  const itemWords = tokenizeWords(item?.title || '');
+  // 3. Educational / Search-Intent Value (up to 30 pts)
+  let eduHits = 0;
+  for (const term of EDUCATIONAL_INTENT_TERMS) {
+    if (hasWordBoundaryMatch(combinedText, term)) {
+      eduHits += 1;
+      if (eduHits >= 3) break;
+    }
+  }
+  if (eduHits >= 2) {
+    score += 30;
+    reasons.push('ارزش آموزشی بالا');
+  } else if (eduHits === 1) {
+    score += 15;
+    reasons.push('ارزش آموزشی بالا');
+  }
+
+  // 4. Freshness (up to 15 pts)
+  const parsedDate = item?.date ? Date.parse(item.date) : NaN;
+  if (Number.isFinite(parsedDate)) {
+    const hoursAgo = Math.max(0, (Date.now() - parsedDate) / (1000 * 60 * 60));
+    if (hoursAgo <= 24) {
+      score += 15;
+      reasons.push('تازه');
+    } else if (hoursAgo <= 48) {
+      score += 12;
+      reasons.push('تازه');
+    } else if (hoursAgo <= 72) {
+      score += 8;
+    } else if (hoursAgo <= 168) {
+      score += 4;
+    } else {
+      score += 1;
+    }
+  } else {
+    score += 1;
+  }
+
+  // 5. Novelty / Anti-Cannibalization (up to 15 pts, or -25 penalty if near-duplicate)
+  const itemWords = tokenizeWords(`${item?.original_title || ''} ${item?.title_fa || item?.title || ''}`);
   let maxOverlapRatio = 0;
   let maxShared = 0;
 
@@ -209,27 +307,23 @@ function scoreTrendItem(item, syncedTools = [], existingTopics = []) {
   let isDuplicate = false;
   if (maxShared >= 3 || maxOverlapRatio >= 0.55) {
     isDuplicate = true;
+    score -= 25;
   } else if (maxShared >= 2 || maxOverlapRatio >= 0.3) {
-    score += 10;
+    score += 6;
     reasons.push('زاویه مکمل');
   } else {
-    score += 25;
-    reasons.push('غیرتکراری');
-  }
-
-  // 4. Summary Depth (up to 10 pts)
-  const summaryLen = String(item?.summary || '').trim().length;
-  if (summaryLen >= 80) {
-    score += 10;
-  } else if (summaryLen >= 30) {
-    score += 5;
+    score += 15;
+    if (!isLowValue) {
+      reasons.push('غیرتکراری');
+    }
   }
 
   return {
     ...item,
-    priorityScore: Math.min(100, Math.max(0, score)),
+    priorityScore: Math.min(98, Math.max(5, score)),
     reasons,
     isDuplicate,
+    isLowValue,
   };
 }
 
@@ -397,13 +491,16 @@ export default function ContentCalendar({ categories = [], onSelectTopic }) {
   const handleCopyTrendPrompt = (item) => {
     const catObj = enrichedCategories.find((c) => c.slug === trendCat);
     const catLabel = catObj ? `${catObj.name} (${catObj.slug})` : trendCat;
+    const displayTitle = cleanTrendText(item.title_fa || item.title);
+    const originalTitle = cleanTrendText(item.original_title || item.title);
+    const displaySummary = cleanTrendText(item.summary_fa || item.summary);
     const prompt = `به عنوان سردبیر ارشد فنی و متخصص SEO / AEO / GEO، یک مقاله جامع، دقیق و کاربردی به زبان فارسی بر اساس خبر و ترند زیر بنویس:
 
-- عنوان مرجع: ${item.title}
-- دسته‌بندی هدف: ${catLabel}
+- عنوان پیشنهادی فارسی: ${displayTitle}
+${originalTitle && originalTitle !== displayTitle ? `- عنوان اصلی انگلیسی: ${originalTitle}\n` : ''}- دسته‌بندی هدف: ${catLabel}
 - منبع خبر: ${item.source || 'وب'}
 - لینک مرجع: ${item.link}
-${item.summary ? `- خلاصه خبر:\n${item.summary}\n` : ''}
+${displaySummary ? `- خلاصه خبر:\n${displaySummary}\n` : ''}
 الزامات مقاله:
 1. شروع با یک پاسخ مستقیم و خلاصه (AEO Direct Answer) در پاراگراف اول.
 2. ساختار استاندارد با تیترهای H2 و H3، مثال‌های عملی/کد (در صورت نیاز در بلوک کد استاندارد)، و جدول مقایسه‌ای در صورت کاربرد.
@@ -1352,6 +1449,13 @@ Requirements:
                     ? { label: `⚡ اولویت متوسط (${score}/100)`, bg: '#fef3c7', color: '#92400e', border: '#fde68a' }
                     : { label: `⚪ اولویت عادی (${score}/100)`, bg: '#f1f5f9', color: '#475569', border: '#cbd5e1' };
 
+                  const displayTitle = cleanTrendText(item.title_fa || item.title);
+                  const originalTitle = cleanTrendText(item.original_title || '');
+                  const displaySummary = cleanTrendText(item.summary_fa || item.summary);
+                  const isTitleLtr = isMostlyLatinText(displayTitle);
+                  const isSummaryLtr = isMostlyLatinText(displaySummary);
+                  const showOriginalCaption = Boolean(item.title_fa && originalTitle && item.title_fa !== originalTitle);
+
                   return (
                     <div key={`${item.link}-${idx}`} style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '14px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '10px' }}>
                       <div>
@@ -1374,9 +1478,43 @@ Requirements:
                           </span>
                         </div>
 
-                        <a href={item.link} target="_blank" rel="noreferrer" style={{ fontWeight: 700, fontSize: '13.5px', color: '#0f172a', textDecoration: 'none', display: 'block', marginBottom: '6px', lineHeight: 1.5 }}>
-                          {item.title}
+                        <a
+                          href={item.link}
+                          target="_blank"
+                          rel="noreferrer"
+                          dir={isTitleLtr ? 'ltr' : 'rtl'}
+                          title={showOriginalCaption ? originalTitle : undefined}
+                          style={{
+                            fontWeight: 700,
+                            fontSize: '13.5px',
+                            color: '#0f172a',
+                            textDecoration: 'none',
+                            display: 'block',
+                            marginBottom: showOriginalCaption ? '3px' : '6px',
+                            lineHeight: 1.55,
+                            textAlign: isTitleLtr ? 'left' : 'right',
+                          }}
+                        >
+                          {displayTitle}
                         </a>
+
+                        {showOriginalCaption && (
+                          <div
+                            dir="ltr"
+                            title={originalTitle}
+                            style={{
+                              fontSize: '10.5px',
+                              color: '#94a3b8',
+                              textAlign: 'left',
+                              whiteSpace: 'nowrap',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              marginBottom: '6px',
+                            }}
+                          >
+                            {originalTitle}
+                          </div>
+                        )}
 
                         {(item.reasons.length > 0 || item.isDuplicate) && (
                           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px', marginBottom: '8px' }}>
@@ -1385,16 +1523,41 @@ Requirements:
                                 ⚠️ موضوع مشابه موجود است
                               </span>
                             )}
-                            {item.reasons.map((reason, rIdx) => (
-                              <span key={rIdx} style={{ fontSize: '10.5px', fontWeight: 500, padding: '1px 7px', borderRadius: '10px', background: '#f8fafc', color: '#475569', border: '1px solid #e2e8f0' }}>
-                                {reason}
-                              </span>
-                            ))}
+                            {item.reasons.map((reason, rIdx) => {
+                              const isPenaltyChip = reason === 'کم‌ارزش برای سئوی فارسی' || reason === 'تغییر جزئی / غیرتخصصی';
+                              return (
+                                <span
+                                  key={rIdx}
+                                  style={{
+                                    fontSize: '10.5px',
+                                    fontWeight: 500,
+                                    padding: '1px 7px',
+                                    borderRadius: '10px',
+                                    background: isPenaltyChip ? '#fff7ed' : '#f8fafc',
+                                    color: isPenaltyChip ? '#9a3412' : '#475569',
+                                    border: isPenaltyChip ? '1px solid #fed7aa' : '1px solid #e2e8f0',
+                                  }}
+                                >
+                                  {reason}
+                                </span>
+                              );
+                            })}
                           </div>
                         )}
 
-                        {item.summary && (
-                          <p style={{ margin: 0, fontSize: '11.5px', color: '#475569', lineHeight: 1.55 }}>{item.summary}</p>
+                        {displaySummary && (
+                          <p
+                            dir={isSummaryLtr ? 'ltr' : 'rtl'}
+                            style={{
+                              margin: 0,
+                              fontSize: '11.5px',
+                              color: '#475569',
+                              lineHeight: 1.6,
+                              textAlign: isSummaryLtr ? 'left' : 'right',
+                            }}
+                          >
+                            {displaySummary}
+                          </p>
                         )}
                       </div>
 
@@ -1404,13 +1567,22 @@ Requirements:
                           size="small"
                           onClick={() => {
                             if (onSelectTopic) {
+                              const notesParts = [];
+                              if (originalTitle && originalTitle !== displayTitle) {
+                                notesParts.push(`عنوان اصلی انگلیسی: ${originalTitle}`);
+                              }
+                              notesParts.push(`منبع خبر: ${item.source || ''}`);
+                              notesParts.push(`لینک مرجع: ${item.link}`);
+                              if (displaySummary) {
+                                notesParts.push(`خلاصه خبر:\n${displaySummary}`);
+                              }
                               onSelectTopic({
                                 id: null,
-                                title: item.title,
+                                title: displayTitle,
                                 focus_keyword: '',
                                 category_slug: trendCat,
                                 pillar: 'Trend',
-                                notes: `منبع خبر: ${item.source}\nلینک مرجع: ${item.link}\nخلاصه خبر:\n${item.summary || ''}`,
+                                notes: notesParts.join('\n'),
                               });
                             }
                           }}

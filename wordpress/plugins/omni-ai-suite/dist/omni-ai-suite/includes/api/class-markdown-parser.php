@@ -70,12 +70,27 @@ class Markdown_Parser {
             return $token;
         }, $text);
 
-        // 2. Generic Code Blocks (```python, ```js, etc.) -> Gutenberg Code
-        $text = preg_replace_callback('/```([a-zA-Z0-9_\-\+]*)\n([\s\S]*?)```/u', function ($matches) {
-            $lang = trim($matches[1]);
-            $code = esc_html(trim($matches[2]));
-            $class_attr = $lang ? " class=\"language-" . esc_attr($lang) . "\"" : '';
-            return "<!-- wp:code -->\n<pre class=\"wp-block-code\"><code{$class_attr}>{$code}</code></pre>\n<!-- /wp:code -->";
+        // 2. Generic Code Blocks (```python, ```js, etc.) -> Extract to placeholders BEFORE any inline/paragraph rules
+        $code_blocks = [];
+        $register_code_block = function (string $raw_lang, string $raw_code) use (&$code_blocks): string {
+            $lang = trim($raw_lang);
+            $code = esc_html(trim($raw_code, "\r\n"));
+            $class_attr = $lang !== '' ? ' class="language-' . esc_attr($lang) . '"' : '';
+            $token = '%%CODE_BLOCK_' . count($code_blocks) . '%%';
+            $code_blocks[$token] = "<!-- wp:code -->\n<pre class=\"wp-block-code\"><code{$class_attr}>{$code}</code></pre>\n<!-- /wp:code -->";
+            return "\n\n{$token}\n\n";
+        };
+
+        $text = preg_replace_callback('/```([a-zA-Z0-9_+#.-]*)[ \t]*\r?\n([\s\S]*?)```/m', function ($matches) use ($register_code_block) {
+            return $register_code_block($matches[1], $matches[2]);
+        }, $text);
+
+        // Handle single-line fenced code blocks (e.g. ```php echo 1; ``` or ```echo 1;```)
+        $text = preg_replace_callback('/```([a-zA-Z0-9_+#.-]+)[ \t]+([^`\r\n]+)```/u', function ($matches) use ($register_code_block) {
+            return $register_code_block($matches[1], $matches[2]);
+        }, $text);
+        $text = preg_replace_callback('/```([^`\r\n]+)```/u', function ($matches) use ($register_code_block) {
+            return $register_code_block('', $matches[1]);
         }, $text);
 
         // 3. Headings -> Gutenberg Headings
@@ -164,8 +179,8 @@ class Markdown_Parser {
             $block = trim($block);
             if (empty($block)) continue;
 
-            // If it's already a Gutenberg block, keep it intact
-            if (str_starts_with($block, '<!-- wp:')) {
+            // If it's already a Gutenberg block or a code/diagram placeholder, keep it intact
+            if (str_starts_with($block, '<!-- wp:') || preg_match('/^%%(?:CODE_BLOCK|DIAGRAM_DIV)_\d+%%$/', $block)) {
                 $parsed_blocks[] = $block;
             } elseif (preg_match('/^\[IMAGE(?:_PLACEHOLDER)?.*?\]$/isu', $block)) {
                 // Standalone Image Placeholder: keep outside <p>
@@ -177,7 +192,10 @@ class Markdown_Parser {
         }
         $text = implode("\n\n", $parsed_blocks);
 
-        // 11. Restore Diagram Blocks
+        // 11. Restore Code & Diagram Blocks
+        if (!empty($code_blocks)) {
+            $text = strtr($text, $code_blocks);
+        }
         if (!empty($diagram_blocks)) {
             $text = strtr($text, $diagram_blocks);
         }
@@ -240,6 +258,22 @@ class Markdown_Parser {
 
         foreach ($lines as $line) {
             $trimmed = trim($line);
+
+            // Single-line fenced code block (e.g. ```php echo 1; ```)
+            if (!$in_code && preg_match('/^```([a-zA-Z0-9_+#.-]*)\s+(.+?)```$/', $trimmed, $m)) {
+                $flush_para();
+                $flush_list();
+                $flush_table();
+                $single_lang = trim($m[1]);
+                $single_code = esc_html(trim($m[2]));
+                $lang_attr = $single_lang !== '' ? ' class="language-' . esc_attr($single_lang) . '"' : '';
+                if ($single_lang === 'mermaid') {
+                    $blocks[] = self::render_diagram_placeholder_block($m[2]);
+                } else {
+                    $blocks[] = "<!-- wp:code -->\n<pre class=\"wp-block-code\"><code{$lang_attr}>{$single_code}</code></pre>\n<!-- /wp:code -->";
+                }
+                continue;
+            }
 
             // Code block delimiter
             if (str_starts_with($trimmed, '```')) {
