@@ -62,12 +62,29 @@ export function ArticleEngagementProvider({
     }, [initialViews, initialLikes, slug]);
 
     useEffect(() => {
-        try {
-            const likedSet = JSON.parse(localStorage.getItem('zc_liked_posts') || '[]') as string[];
-            setLiked(Array.isArray(likedSet) && likedSet.includes(slug));
-            const savedSet = JSON.parse(localStorage.getItem('zc_saved_posts') || '[]') as string[];
-            setSaved(Array.isArray(savedSet) && savedSet.includes(slug));
-        } catch {}
+        const syncFromStorage = () => {
+            try {
+                const likedSet = JSON.parse(localStorage.getItem('zc_liked_posts') || '[]') as string[];
+                setLiked(Array.isArray(likedSet) && likedSet.includes(slug));
+                const savedSet = JSON.parse(localStorage.getItem('zc_saved_posts') || '[]') as string[];
+                setSaved(Array.isArray(savedSet) && savedSet.includes(slug));
+            } catch {}
+        };
+
+        syncFromStorage();
+
+        const handleStorage = (e: StorageEvent) => {
+            if (!e.key || e.key === 'zc_saved_posts' || e.key === 'zc_liked_posts') {
+                syncFromStorage();
+            }
+        };
+
+        window.addEventListener('zc-saved-posts-changed', syncFromStorage);
+        window.addEventListener('storage', handleStorage);
+        return () => {
+            window.removeEventListener('zc-saved-posts-changed', syncFromStorage);
+            window.removeEventListener('storage', handleStorage);
+        };
     }, [slug]);
 
     useEffect(() => {
@@ -124,6 +141,7 @@ export function ArticleEngagementProvider({
             const arr = Array.isArray(existing) ? existing : [];
             const next = nextSaved ? Array.from(new Set([...arr, slug])) : arr.filter((s) => s !== slug);
             localStorage.setItem('zc_saved_posts', JSON.stringify(next));
+            window.dispatchEvent(new Event('zc-saved-posts-changed'));
         } catch {}
     }, [saved, slug]);
 

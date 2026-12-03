@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpLeft, Clock3, Search, X } from 'lucide-react';
+import { ArrowUpLeft, Bookmark, Clock3, Search, X } from 'lucide-react';
 import type { Category, PostSummary } from '@/lib/types';
 import { filterPosts } from '@/lib/search';
 import { formatDate, formatNumber, postPath } from '@/lib/site';
@@ -18,10 +18,38 @@ interface ArticleCatalogProps {
     featured?: PostSummary;
 }
 
+function readSavedSlugs(): string[] {
+    try {
+        const raw = JSON.parse(localStorage.getItem('zc_saved_posts') || '[]') as unknown;
+        return Array.isArray(raw) ? raw.filter((item): item is string => typeof item === 'string') : [];
+    } catch {
+        return [];
+    }
+}
+
 export default function ArticleCatalog({ initialPosts, categories, initialCategory = 'all', home = false, featured }: ArticleCatalogProps) {
     const [query, setQuery] = useState('');
     const [category, setCategory] = useState(initialCategory);
+    const [savedSlugs, setSavedSlugs] = useState<string[]>([]);
     const searchId = useId();
+
+    useEffect(() => {
+        const sync = () => setSavedSlugs(readSavedSlugs());
+        sync();
+
+        const handleStorage = (e: StorageEvent) => {
+            if (!e.key || e.key === 'zc_saved_posts') {
+                sync();
+            }
+        };
+
+        window.addEventListener('zc-saved-posts-changed', sync);
+        window.addEventListener('storage', handleStorage);
+        return () => {
+            window.removeEventListener('zc-saved-posts-changed', sync);
+            window.removeEventListener('storage', handleStorage);
+        };
+    }, []);
 
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
@@ -36,7 +64,17 @@ export default function ArticleCatalog({ initialPosts, categories, initialCatego
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, []);
 
-    const results = useMemo(() => filterPosts(initialPosts, query, category), [initialPosts, query, category]);
+    const savedCount = useMemo(
+        () => initialPosts.filter((post) => savedSlugs.includes(post.slug)).length,
+        [initialPosts, savedSlugs]
+    );
+    const results = useMemo(() => {
+        if (category === 'saved') {
+            const savedPosts = initialPosts.filter((post) => savedSlugs.includes(post.slug));
+            return filterPosts(savedPosts, query, 'all');
+        }
+        return filterPosts(initialPosts, query, category);
+    }, [initialPosts, query, category, savedSlugs]);
     const categoryFor = (slug: string) => categories.find((item) => item.slug === slug);
     const visiblePosts = results;
 
@@ -142,16 +180,26 @@ export default function ArticleCatalog({ initialPosts, categories, initialCatego
                                 </button>
                             );
                         })}
+                        <button
+                            type="button"
+                            aria-pressed={category === 'saved'}
+                            onClick={() => setCategory('saved')}
+                            className="zc-filter-pill"
+                        >
+                            <Bookmark size={13} aria-hidden="true" />
+                            <span>ذخیره‌شده‌ها</span>
+                            <span className="zc-filter-count">{formatNumber(savedCount)}</span>
+                        </button>
                     </div>
                     {search()}
                 </div>
 
-                <AdBanner placement="catalog_top" categorySlug={category !== 'all' ? category : undefined} />
+                <AdBanner placement="catalog_top" categorySlug={category !== 'all' && category !== 'saved' ? category : undefined} />
 
                 <p className="zc-results-count" role="status" aria-live="polite">
                     {formatNumber(results.length)} مقاله
                     {query.trim() ? <> برای «{query.trim()}»</> : ''}
-                    {category !== 'all' ? <> در {categoryFor(category)?.name}</> : ''}
+                    {category === 'saved' ? <> در ذخیره‌شده‌ها</> : category !== 'all' ? <> در {categoryFor(category)?.name}</> : ''}
                 </p>
 
                 {visiblePosts.length ? (
@@ -162,9 +210,19 @@ export default function ArticleCatalog({ initialPosts, categories, initialCatego
                     </div>
                 ) : (
                     <div className="zc-empty-state">
-                        <Search size={32} aria-hidden="true" />
-                        <h3>مقاله‌ای پیدا نشد</h3>
-                        <p>عبارت دیگری را جست‌وجو کنید یا فیلتر دسته‌بندی را تغییر دهید.</p>
+                        {category === 'saved' && !query.trim() ? (
+                            <>
+                                <Bookmark size={32} aria-hidden="true" />
+                                <h3>هنوز مقاله‌ای ذخیره نکرده‌اید.</h3>
+                                <p>برای ذخیره کردن مقالات، روی دکمه «ذخیره» در صفحه هر مقاله کلیک کنید.</p>
+                            </>
+                        ) : (
+                            <>
+                                <Search size={32} aria-hidden="true" />
+                                <h3>مقاله‌ای پیدا نشد</h3>
+                                <p>عبارت دیگری را جست‌وجو کنید یا فیلتر دسته‌بندی را تغییر دهید.</p>
+                            </>
+                        )}
                         <button
                             type="button"
                             className="zc-button"
@@ -178,7 +236,7 @@ export default function ArticleCatalog({ initialPosts, categories, initialCatego
                     </div>
                 )}
 
-                <AdBanner placement="catalog_bottom" categorySlug={category !== 'all' ? category : undefined} />
+                <AdBanner placement="catalog_bottom" categorySlug={category !== 'all' && category !== 'saved' ? category : undefined} />
             </section>
         </>
     );

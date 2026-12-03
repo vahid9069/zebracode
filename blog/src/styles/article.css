@@ -338,13 +338,20 @@
 /* Article Prose Typography */
 .article-prose {
     font-size: 1.05rem;
-    line-height: 2.2;
+    line-height: 2.05;
 }
 .article-prose > p:first-child {
     margin-block-start: 0;
 }
 .article-prose p {
     margin-block: 0 26px;
+}
+@media (min-width: 768px) {
+    .article-prose > p,
+    .article-prose > div > p {
+        text-align: justify;
+        text-justify: inter-word;
+    }
 }
 .article-prose h2 {
     margin-block: 52px 18px;

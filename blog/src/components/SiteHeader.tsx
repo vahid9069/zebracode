@@ -2,8 +2,14 @@ import Link from 'next/link';
 import { ArrowUpLeft, Search } from 'lucide-react';
 import { site } from '@/lib/site';
 import ThemeToggle from '@/components/ThemeToggle';
+import SavedPostsButton from '@/components/SavedPostsButton';
 
-export default function SiteHeader({ logoUrl }: { logoUrl?: string }) {
+interface SiteHeaderProps {
+    logoUrl?: string;
+    savedPostsIndex?: Array<{ slug: string; title: string }>;
+}
+
+export default function SiteHeader({ logoUrl, savedPostsIndex = [] }: SiteHeaderProps) {
     return <header className="zc-site-header" id="site-header">
         <div className="zc-container zc-header-inner">
             <Link href="/" className="zc-brand" aria-label="زبراکد؛ صفحه اصلی وبلاگ">
@@ -30,6 +36,7 @@ export default function SiteHeader({ logoUrl }: { logoUrl?: string }) {
                     <span>جست‌وجوی مقاله</span>
                     <kbd dir="ltr">/</kbd>
                 </Link>
+                <SavedPostsButton posts={savedPostsIndex} />
                 <ThemeToggle />
             </div>
         </div>

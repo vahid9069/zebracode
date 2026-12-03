@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
-import { getSiteBranding } from '@/lib/repository';
+import { getPostSummaries, getSiteBranding } from '@/lib/repository';
 import { absoluteUrl, site } from '@/lib/site';
 import './globals.css';
 
@@ -32,12 +32,13 @@ export async function generateMetadata(): Promise<Metadata> {
 const initializeTheme = `(function(){try{var p=localStorage.getItem('zebracode-blog-theme');document.documentElement.dataset.theme=(p==='dark'||(!p&&matchMedia('(prefers-color-scheme: dark)').matches))?'dark':'light'}catch(e){}})()`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-    const branding = await getSiteBranding();
+    const [branding, summaries] = await Promise.all([getSiteBranding(), getPostSummaries()]);
+    const savedPostsIndex = summaries.map((p) => ({ slug: p.slug, title: p.title }));
     return <html lang="fa" dir="rtl" suppressHydrationWarning className={persian.variable}>
         <head><script dangerouslySetInnerHTML={{ __html: initializeTheme }} /></head>
         <body>
             <a className="skip-link" href="#main-content">رفتن به محتوای اصلی</a>
-            <SiteHeader logoUrl={branding.logoUrl} />
+            <SiteHeader logoUrl={branding.logoUrl} savedPostsIndex={savedPostsIndex} />
             <main id="main-content" tabIndex={-1}>{children}</main>
             <SiteFooter logoUrl={branding.logoUrl} socialLinks={branding.socialLinks} />
         </body>
