@@ -7,6 +7,7 @@ import BackToTop from '@/components/BackToTop';
 import ImageLightbox from '@/components/ImageLightbox';
 import CommentsSection from '@/components/CommentsSection';
 import { ArticleAudioProvider } from '@/components/ArticleAudioContext';
+import { ArticleEngagementProvider } from '@/components/ArticleEngagementContext';
 import ArticleAudioPlayer from '@/components/ArticleAudioPlayer';
 import ArticleEngagementBar from '@/components/ArticleEngagementBar';
 import { AdBanner } from '@/components/AdBanner';
@@ -113,7 +114,14 @@ export default function ArticleReader({ post, categories, related, commentsApiBa
                 audioDuration={post.audioDuration}
                 title={post.title}
             >
-                <article aria-labelledby="article-title">
+                <ArticleEngagementProvider
+                    slug={post.slug}
+                    initialViews={post.views ?? 0}
+                    initialLikes={post.likes ?? 0}
+                    commentCount={post.comments?.length ?? 0}
+                    apiBaseUrl={commentsApiBase}
+                >
+                    <article aria-labelledby="article-title">
                     <header className="article-header">
                         <div className="article-heading-copy">
                             {category && <Link className="article-category" href={categoryPath(category.slug)}>{category.name}</Link>}
@@ -133,13 +141,8 @@ export default function ArticleReader({ post, categories, related, commentsApiBa
                                 </div>
                             </div>
                             <ArticleEngagementBar
-                                slug={post.slug}
                                 title={post.title}
                                 url={absoluteUrl(postPath(post.slug))}
-                                initialViews={post.views ?? 0}
-                                initialLikes={post.likes ?? 0}
-                                commentCount={post.comments?.length ?? 0}
-                                apiBaseUrl={commentsApiBase}
                             />
                             <ArticleAudioPlayer />
                         </div>
@@ -156,7 +159,7 @@ export default function ArticleReader({ post, categories, related, commentsApiBa
                             )}
                         </div>
                     </header>
-                    <ArticleReadingBar title={post.title} />
+                    <ArticleReadingBar title={post.title} url={absoluteUrl(postPath(post.slug))} />
 
                 <div className="reading-shell">
                     <div className="article-main-content">
@@ -248,7 +251,8 @@ export default function ArticleReader({ post, categories, related, commentsApiBa
                         </aside>
                     )}
                 </div>
-            </article>
+                </article>
+                </ArticleEngagementProvider>
             </ArticleAudioProvider>
 
             {post.tools.length > 0 && (

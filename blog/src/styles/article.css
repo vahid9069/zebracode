@@ -1036,20 +1036,64 @@
     font-size: 11.5px;
     font-weight: 700;
 }
+.article-reading-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all .15s ease;
+    white-space: nowrap;
+}
+.article-reading-action-btn.icon-only {
+    padding: 6px 8px;
+}
+.article-reading-action-btn:hover {
+    color: var(--brand);
+    border-color: var(--brand);
+    background: var(--soft);
+}
+.article-reading-action-btn.liked {
+    border-color: color-mix(in srgb, #e11d48 40%, transparent);
+    background: color-mix(in srgb, #e11d48 10%, transparent);
+    color: #e11d48;
+    font-weight: 600;
+}
+[data-theme="dark"] .article-reading-action-btn.liked {
+    border-color: color-mix(in srgb, #fb7185 45%, transparent);
+    background: color-mix(in srgb, #fb7185 16%, transparent);
+    color: #fb7185;
+}
+.article-reading-action-btn.saved {
+    border-color: var(--brand);
+    background: var(--brand-soft, color-mix(in srgb, var(--brand) 12%, transparent));
+    color: var(--brand);
+}
 .article-share-btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     padding: 6px 12px;
     border: 1px solid var(--line);
-    border-radius: 6px;
+    border-radius: 8px;
     background: var(--surface);
-    color: var(--muted);
+    color: var(--ink);
     font-size: 12px;
     font-weight: 500;
     cursor: pointer;
     text-decoration: none;
     transition: all .15s ease;
+    white-space: nowrap;
+}
+.article-share-btn.compact {
+    padding: 6px 9px;
 }
 .article-share-btn:hover,
 .article-share-btn.active {
@@ -1103,19 +1147,28 @@
 .article-share-item:hover svg {
     color: var(--brand);
 }
-@media (max-width: 640px) {
+@media (max-width: 680px) {
     .article-reading-bar-inner {
-        padding: 8px 14px;
+        padding: 8px 12px;
+        justify-content: center;
     }
     .article-reading-title {
         display: none;
     }
     .article-reading-actions {
         width: 100%;
-        justify-content: flex-end;
+        justify-content: space-between;
+        gap: 6px;
+        flex-wrap: nowrap;
     }
-    .article-share-label {
-        display: none;
+    .article-reading-audio-btn,
+    .article-reading-action-btn,
+    .article-share-btn.compact {
+        padding: 5px 8px;
+        font-size: 11.5px;
+    }
+    .article-reading-action-btn.icon-only {
+        padding: 6px 8px;
     }
 }
 
