@@ -45,6 +45,7 @@ html {
 }
 body {
     margin: 0;
+    overflow-x: clip;
     background-color: var(--canvas);
     background-image: radial-gradient(circle at 50% -80px, rgba(37, 99, 235, 0.06) 0%, transparent 580px);
     background-repeat: no-repeat;
