@@ -12,6 +12,7 @@ if (!defined('ABSPATH')) {
  */
 class Provider_Factory {
     private static ?array $providers = null;
+    private static ?array $cached_settings = null;
 
     /**
      * Get instance of a specific provider or default configured provider.
@@ -213,37 +214,7 @@ class Provider_Factory {
             }
         }
 
-        // 4. Query wp_options directly for any matching connector setting
-        global $wpdb;
-        if (isset($wpdb)) {
-            switch ($provider) {
-                case 'gemini':
-                case 'google':
-                    $like_patterns = ['connectors%google%', 'connectors%gemini%', '%google%api_key%'];
-                    break;
-                case 'openai':
-                    $like_patterns = ['connectors%openai%', '%openai%api_key%'];
-                    break;
-                case 'claude':
-                case 'anthropic':
-                    $like_patterns = ['connectors%anthropic%', 'connectors%claude%', '%claude%api_key%'];
-                    break;
-                default:
-                    $like_patterns = [];
-                    break;
-            }
-            foreach ($like_patterns as $pattern) {
-                $found = $wpdb->get_var($wpdb->prepare(
-                    "SELECT option_value FROM {$wpdb->options} WHERE option_name LIKE %s AND option_value != '' LIMIT 1",
-                    $pattern
-                ));
-                if (!empty($found) && is_string($found) && strlen(trim($found)) > 10) {
-                    return ['key' => trim($found), 'source' => 'connector'];
-                }
-            }
-        }
-
-        // 5. Fallback to custom plugin-stored key
+        // 4. Fallback to custom plugin-stored key
         if (!empty($legacy_key) && trim($legacy_key) !== '') {
             return ['key' => trim($legacy_key), 'source' => 'plugin'];
         }
@@ -255,6 +226,10 @@ class Provider_Factory {
      * Get settings merging plugin preferences with core WP Connectors keys.
      */
     public static function get_settings(): array {
+        if (self::$cached_settings !== null) {
+            return self::$cached_settings;
+        }
+
         $stored = get_option('omni_ai_settings', []);
         if (!is_array($stored)) {
             $stored = [];
@@ -284,13 +259,13 @@ class Provider_Factory {
             }
         }
 
-        return wp_parse_args($stored, [
+        self::$cached_settings = wp_parse_args($stored, [
             'default_provider'       => $default_provider,
             'fallback_provider'      => $stored['fallback_provider'] ?? 'none',
             'default_image_provider' => $stored['default_image_provider'] ?? 'gemini',
             'gemini_api_key'         => '',
             'gemini_key_source'      => 'none',
-            'gemini_model'           => 'gemini-1.5-flash',
+            'gemini_model'           => 'gemini-2.5-flash',
             'openai_api_key'         => '',
             'openai_key_source'      => 'none',
             'openai_model'           => 'gpt-4o-mini',
@@ -300,6 +275,8 @@ class Provider_Factory {
             'temperature'            => 0.7,
             'max_tokens'             => 2000,
         ]);
+
+        return self::$cached_settings;
     }
 
     /**
@@ -307,5 +284,6 @@ class Provider_Factory {
      */
     public static function reset(): void {
         self::$providers = null;
+        self::$cached_settings = null;
     }
 }

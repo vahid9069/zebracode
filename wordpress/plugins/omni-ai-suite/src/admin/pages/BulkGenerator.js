@@ -15,7 +15,7 @@ import { apiFetch } from '../utils/api';
 export default function BulkGenerator() {
   const [promptsInput, setPromptsInput] = useState('');
   const [provider, setProvider] = useState('gemini');
-  const [model, setModel] = useState('gemini-1.5-flash');
+  const [model, setModel] = useState('gemini-2.5-flash');
   const [postStatus, setPostStatus] = useState('draft');
   const [postType, setPostType] = useState('post');
   const [systemPrompt, setSystemPrompt] = useState(

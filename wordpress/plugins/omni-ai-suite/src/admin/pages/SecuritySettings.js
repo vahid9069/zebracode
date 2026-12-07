@@ -92,6 +92,7 @@ export default function SecuritySettings() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState(null);
+  const [subTab, setSubTab] = useState('hardening');
   const [clientIp, setClientIp] = useState('');
   const [urlPrefix, setUrlPrefix] = useState('wp-json');
   const [siteUrl, setSiteUrl] = useState('');
@@ -409,7 +410,35 @@ export default function SecuritySettings() {
         </Button>
       </div>
 
+      {/* Segmented Sub-Tab Switcher */}
+      <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '20px' }}>
+        <div className="omni-segmented-control" style={{ flexWrap: 'wrap', justifyContent: 'center' }}>
+          <button
+            type="button"
+            className={`omni-segmented-btn ${subTab === 'hardening' ? 'active' : ''}`}
+            onClick={() => setSubTab('hardening')}
+          >
+            <span>🔒 امن‌سازی هسته</span>
+          </button>
+          <button
+            type="button"
+            className={`omni-segmented-btn ${subTab === 'login' ? 'active' : ''}`}
+            onClick={() => setSubTab('login')}
+          >
+            <span>🔐 تغییر آدرس ورود</span>
+          </button>
+          <button
+            type="button"
+            className={`omni-segmented-btn ${subTab === 'rest' ? 'active' : ''}`}
+            onClick={() => setSubTab('rest')}
+          >
+            <span>🔌 کنترل REST API</span>
+          </button>
+        </div>
+      </div>
+
       {/* Section 1: WordPress Hardening (General Security) */}
+      {subTab === 'hardening' && (
       <Card style={{ marginBottom: '24px', borderRight: '4px solid #2271b1' }}>
         <CardHeader>
           <strong style={{ fontSize: '15px' }}>🔒 ۱. امن‌سازی هسته وردپرس (WordPress Hardening)</strong>
@@ -484,8 +513,10 @@ export default function SecuritySettings() {
           </div>
         </CardBody>
       </Card>
+      )}
 
       {/* Section 2: Hide & Customize WordPress Login URL */}
+      {subTab === 'login' && (
       <Card>
         <CardHeader>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', flexWrap: 'wrap', gap: '10px' }}>
@@ -610,8 +641,10 @@ export default function SecuritySettings() {
           )}
         </CardBody>
       </Card>
+      )}
 
       {/* Section 3: REST API Endpoints Management & Group Actions */}
+      {subTab === 'rest' && (
       <Card>
         <CardHeader>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', flexWrap: 'wrap', gap: '10px' }}>
@@ -848,6 +881,7 @@ export default function SecuritySettings() {
           </div>
         </CardBody>
       </Card>
+      )}
     </div>
   );
 }

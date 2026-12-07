@@ -31,13 +31,7 @@ class Gemini_Provider implements AI_Provider_Interface {
 
     public function get_supported_models(): array {
         return [
-            'gemini-2.5-flash'          => 'Gemini 2.5 Flash (پایدار، بسیار سریع و ۱ میلیون توکن - پیشنهادی)',
-            'gemini-2.5-pro'            => 'Gemini 2.5 Pro (استدلال تخصصی و مقاله‌نویسی جامع)',
-            'gemini-2.5-flash-lite'     => 'Gemini 2.5 Flash-Lite (فوق سریع و سبک)',
-            'gemini-flash-latest'       => 'Gemini Flash Latest (جدیدترین نسخه فلش)',
-            'gemini-pro-latest'         => 'Gemini Pro Latest (جدیدترین نسخه پرو)',
-            'gemini-flash-lite-latest'  => 'Gemini Flash-Lite Latest (جدیدترین نسخه فلش لایت)',
-            'gemini-3.8-flash'          => 'Gemini 3.8 Flash (نسل ۳.۸ پرسرعت)',
+            'gemini-3.8-flash'          => 'Gemini 3.8 Flash (نسل ۳.۸ پرسرعت - پیش‌فرض)',
             'gemini-3.7-flash'          => 'Gemini 3.7 Flash (نسل ۳.۷ فلش)',
             'gemini-3.6-flash'          => 'Gemini 3.6 Flash (نسل ۳.۶ فلش)',
             'gemini-3.5-flash'          => 'Gemini 3.5 Flash (نسل ۳.۵ فلش)',
@@ -45,6 +39,12 @@ class Gemini_Provider implements AI_Provider_Interface {
             'gemini-3-flash-preview'    => 'Gemini 3 Flash Preview (پیش‌نمایش نسل ۳)',
             'gemini-3.1-pro-preview'    => 'Gemini 3.1 Pro Preview (استدلال پیشرفته)',
             'gemini-3.1-flash-lite'     => 'Gemini 3.1 Flash Lite (پیش‌نمایش سبک ۳.۱)',
+            'gemini-2.5-flash'          => 'Gemini 2.5 Flash (پایدار و پشتیبان)',
+            'gemini-2.5-pro'            => 'Gemini 2.5 Pro (استدلال تخصصی و مقاله‌نویسی جامع)',
+            'gemini-2.5-flash-lite'     => 'Gemini 2.5 Flash-Lite (فوق سریع و سبک)',
+            'gemini-flash-latest'       => 'Gemini Flash Latest (جدیدترین نسخه فلش)',
+            'gemini-pro-latest'         => 'Gemini Pro Latest (جدیدترین نسخه پرو)',
+            'gemini-flash-lite-latest'  => 'Gemini Flash-Lite Latest (جدیدترین نسخه فلش لایت)',
             'gemini-4-argon'            => 'Gemini 4 Argon (نسل ۴ پیشرفته)',
             'gemma-4-31b-it'            => 'Gemma 4 31B IT (مدل متنی باز گما)',
             'gemma-4-26b-a4b-it'        => 'Gemma 4 26B A4B IT (مدل سبک گما)',
@@ -57,8 +57,8 @@ class Gemini_Provider implements AI_Provider_Interface {
         }
 
         $endpoints = [
-            'v1beta' => "https://generativelanguage.googleapis.com/v1beta/models?key=" . rawurlencode($this->api_key),
-            'v1'     => "https://generativelanguage.googleapis.com/v1/models?key=" . rawurlencode($this->api_key),
+            'v1beta' => "https://generativelanguage.googleapis.com/v1beta/models",
+            'v1'     => "https://generativelanguage.googleapis.com/v1/models",
         ];
 
         $models = [];
@@ -137,8 +137,11 @@ class Gemini_Provider implements AI_Provider_Interface {
         }
 
         // Ensure primary models are guaranteed available in the list
+        if (!isset($models['gemini-3.8-flash'])) {
+            $models = array_merge(['gemini-3.8-flash' => 'Gemini 3.8 Flash (نسل ۳.۸ پرسرعت - پیش‌فرض)'], $models);
+        }
         if (!isset($models['gemini-2.5-flash'])) {
-            $models = array_merge(['gemini-2.5-flash' => 'Gemini 2.5 Flash (پایدار، بسیار سریع و ۱ میلیون توکن - پیشنهادی)'], $models);
+            $models['gemini-2.5-flash'] = 'Gemini 2.5 Flash (پایدار و پشتیبان)';
         }
 
         return !empty($models) ? $models : $this->get_supported_models();
@@ -155,6 +158,7 @@ class Gemini_Provider implements AI_Provider_Interface {
             curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, apply_filters('https_ssl_verify', true));
             curl_setopt($ch, CURLOPT_HTTPHEADER, [
                 'Content-Type: application/json',
+                'X-goog-api-key: ' . $this->api_key,
                 'Accept: application/json',
             ]);
             $body_str = curl_exec($ch);
@@ -171,7 +175,8 @@ class Gemini_Provider implements AI_Provider_Interface {
                 'timeout'   => 15,
                 'sslverify' => apply_filters('https_ssl_verify', true),
                 'headers'   => [
-                    'Accept' => 'application/json',
+                    'X-goog-api-key' => $this->api_key,
+                    'Accept'         => 'application/json',
                 ],
             ]);
             if (!is_wp_error($response) && wp_remote_retrieve_response_code($response) === 200) {
@@ -189,7 +194,14 @@ class Gemini_Provider implements AI_Provider_Interface {
 
     private function get_clean_model(string $model): string {
         $model = preg_replace('/^models\//', '', trim($model));
-        return $model ?: $this->default_model;
+        if (empty($model)) {
+            return $this->default_model;
+        }
+        // Auto-migrate retired Gemini 1.0 / 1.5 models to active stable equivalents
+        if (str_starts_with($model, 'gemini-1.')) {
+            return str_contains($model, 'pro') ? 'gemini-2.5-pro' : 'gemini-2.5-flash';
+        }
+        return $model;
     }
 
     /**
@@ -202,8 +214,6 @@ class Gemini_Provider implements AI_Provider_Interface {
         // Primary candidate on v1beta
         $candidates[] = ['version' => 'v1beta', 'model' => $clean];
 
-        // If gemini-3.7-flash (deprecated in favor of 3.8-flash by Google) or 3.8-flash,
-        // provide intelligent fallback to avoid halting user requests with 400
         if ($clean === 'gemini-3.7-flash') {
             $candidates[] = ['version' => 'v1beta', 'model' => 'gemini-3.8-flash'];
             $candidates[] = ['version' => 'v1beta', 'model' => 'gemini-3.6-flash'];
@@ -213,6 +223,14 @@ class Gemini_Provider implements AI_Provider_Interface {
 
         // Also try v1 for standard release models
         $candidates[] = ['version' => 'v1', 'model' => $clean];
+
+        // Resilient fallback to stable active models if primary model is retired/unavailable
+        if ($clean !== 'gemini-2.5-flash') {
+            $candidates[] = ['version' => 'v1beta', 'model' => 'gemini-2.5-flash'];
+        }
+        if ($clean !== 'gemini-flash-latest') {
+            $candidates[] = ['version' => 'v1beta', 'model' => 'gemini-flash-latest'];
+        }
 
         return $candidates;
     }
@@ -261,7 +279,7 @@ class Gemini_Provider implements AI_Provider_Interface {
             $ver = $cand['version'];
             $mod = $cand['model'];
             $mod_clean = preg_replace('/^models\//', '', $mod);
-            $url = "https://generativelanguage.googleapis.com/{$ver}/models/{$mod_clean}:generateContent?key=" . urlencode($this->api_key);
+            $url = "https://generativelanguage.googleapis.com/{$ver}/models/{$mod_clean}:generateContent";
 
             $response = wp_remote_post($url, [
                 'headers' => [
@@ -366,7 +384,7 @@ class Gemini_Provider implements AI_Provider_Interface {
             $ver = $cand['version'];
             $mod = $cand['model'];
             $mod_clean = preg_replace('/^models\//', '', $mod);
-            $url = "https://generativelanguage.googleapis.com/{$ver}/models/{$mod_clean}:streamGenerateContent?alt=sse&key=" . urlencode($this->api_key);
+            $url = "https://generativelanguage.googleapis.com/{$ver}/models/{$mod_clean}:streamGenerateContent?alt=sse";
 
             $ch = curl_init();
             curl_setopt($ch, CURLOPT_URL, $url);

@@ -161,22 +161,47 @@ class Ranking_Module implements Module_Interface {
      * تطبیق دقیق یا هوشمند یک عنوان به یکی از ۶ دسته ثابت
      */
     public static function resolve_canonical_category(string $name_or_slug): int {
-        $canonical = self::sync_canonical_categories();
-        $canonical_ids = $canonical['canonical_ids'] ?? [];
-
         $input = mb_strtolower(trim($name_or_slug), 'UTF-8');
+        $matched_slug = 'tech-trends';
+
         foreach (self::CANONICAL_CATEGORIES as $slug => $data) {
             if ($slug === $input || mb_strtolower($data['name'], 'UTF-8') === $input) {
-                return $canonical_ids[$slug] ?? reset($canonical_ids);
+                $matched_slug = $slug;
+                break;
             }
             foreach ($data['aliases'] as $alias) {
                 if (mb_stripos($input, $alias) !== false) {
-                    return $canonical_ids[$slug] ?? reset($canonical_ids);
+                    $matched_slug = $slug;
+                    break 2;
                 }
             }
         }
 
-        return $canonical_ids['tech-trends'] ?? (int) reset($canonical_ids);
+        $term = get_term_by('slug', $matched_slug, 'category');
+        if ($term && !is_wp_error($term)) {
+            return (int) $term->term_id;
+        }
+
+        $cat_data = self::CANONICAL_CATEGORIES[$matched_slug];
+        $inserted = wp_insert_term($cat_data['name'], 'category', [
+            'slug'        => $matched_slug,
+            'description' => $cat_data['description'] ?? '',
+        ]);
+        if (!is_wp_error($inserted) && isset($inserted['term_id'])) {
+            return (int) $inserted['term_id'];
+        }
+
+        return (int) get_option('default_category', 1);
+    }
+
+    private static ?Ranking_Module $instance = null;
+
+    public function __construct() {
+        self::$instance = $this;
+    }
+
+    public static function get_instance(): ?self {
+        return self::$instance;
     }
 
     public function get_id(): string {
@@ -535,6 +560,7 @@ class Ranking_Module implements Module_Interface {
         }
 
         $this->analyze_and_save_post($post_id);
+        $this->invalidate_summary_stats();
     }
 
     public function get_post_ranking(int $post_id): array {
@@ -579,6 +605,8 @@ class Ranking_Module implements Module_Interface {
         update_post_meta($post_id, '_omni_ranking_geo_score', $geo['score']);
         update_post_meta($post_id, '_omni_ranking_readability_score', $readability['score']);
 
+        $this->invalidate_summary_stats();
+
         return $result;
     }
 
@@ -601,6 +629,73 @@ class Ranking_Module implements Module_Interface {
         }
         $words = preg_split('/[\s\p{Z}\p{P}]+/u', $clean, -1, PREG_SPLIT_NO_EMPTY);
         return is_array($words) ? count($words) : 0;
+    }
+
+    /**
+     * Comprehensive Persian & Arabic text normalizer for accurate search and matching.
+     */
+    public static function normalize_persian_text(string $text): string {
+        $persian_digits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹', '٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+        $english_digits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+
+        $arabic_chars   = ['ي', 'ك', 'ة', 'ۀ', 'ؤ', 'إ', 'أ', 'آ', 'ئ'];
+        $persian_chars  = ['ی', 'ک', 'ه', 'ه', 'و', 'ا', 'ا', 'ا', 'ی'];
+
+        $clean = mb_strtolower(wp_strip_all_tags($text), 'UTF-8');
+        $clean = str_replace($persian_digits, $english_digits, $clean);
+        $clean = str_replace($arabic_chars, $persian_chars, $clean);
+        $clean = str_replace(["\xe2\x80\x8c", '‌', '‏', '‎', "\t", "\r", "\n", '-', '_', '،', '؛', ':', '«', '»', '(', ')', '[', ']', '?', '؟', '!', '.', '/'], ' ', $clean);
+        $clean = trim(preg_replace('/\s+/u', ' ', $clean));
+
+        return $clean;
+    }
+
+    /**
+     * Matches keyword against target text with fuzzy handling for spaces, ZWNJ, and tokens.
+     */
+    public static function matches_keyword(string $text, string $keyword): bool {
+        if (empty(trim($text)) || empty(trim($keyword))) {
+            return false;
+        }
+
+        $norm_text = self::normalize_persian_text($text);
+        $norm_kw   = self::normalize_persian_text($keyword);
+
+        if (empty($norm_kw)) {
+            return false;
+        }
+
+        // 1. Exact normalized match
+        if (mb_stripos($norm_text, $norm_kw) !== false) {
+            return true;
+        }
+
+        // 2. Space-less match (handles compound words with/without ZWNJ)
+        $spaceless_text = str_replace(' ', '', $norm_text);
+        $spaceless_kw   = str_replace(' ', '', $norm_kw);
+        if (mb_stripos($spaceless_text, $spaceless_kw) !== false) {
+            return true;
+        }
+
+        // 3. Token match: all non-trivial tokens (length >= 2) must exist in text
+        $tokens = array_filter(explode(' ', $norm_kw), function ($t) {
+            return mb_strlen($t, 'UTF-8') >= 2;
+        });
+
+        if (!empty($tokens)) {
+            $all_found = true;
+            foreach ($tokens as $token) {
+                if (mb_stripos($norm_text, $token) === false) {
+                    $all_found = false;
+                    break;
+                }
+            }
+            if ($all_found) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -689,16 +784,62 @@ class Ranking_Module implements Module_Interface {
         }
 
         // ۵. تصاویر و ویژگی Alt (۱۰ امتیاز)
-        preg_match_all('/<img[^>]+>/i', $content, $img_matches);
+        preg_match_all('/<img[^>]+>/is', $content, $img_matches);
         $img_count = count($img_matches[0] ?? []);
         $has_thumbnail = has_post_thumbnail($post->ID);
 
-        if ($img_count > 0 || $has_thumbnail) {
-            $missing_alt = 0;
-            foreach ($img_matches[0] as $img_tag) {
-                if (!preg_match('/alt=[\'"][^\'"]+[\'"]/i', $img_tag)) {
-                    $missing_alt++;
+        $all_alt_texts = [];
+        $missing_alt = 0;
+
+        foreach ($img_matches[0] ?? [] as $img_tag) {
+            $alt_val = '';
+            // 1. بررسی خصوصیت alt در تگ img (پشتیبانی از کوتیشن‌های مختلف و فاصله‌ها)
+            if (preg_match('/\balt=([\'"])(.*?)\1/is', $img_tag, $alt_m)) {
+                $alt_val = trim($alt_m[2]);
+            }
+
+            // 2. اگر در تگ خالی بود، بررسی متای تصویر در رسانه وردپرس با شناسه پیوست (wp-image-XXX)
+            if (empty($alt_val)) {
+                if (preg_match('/\bwp-image-(\d+)\b/i', $img_tag, $id_m)) {
+                    $attach_id = (int) $id_m[1];
+                    $meta_alt = trim((string) get_post_meta($attach_id, '_wp_attachment_image_alt', true));
+                    if (!empty($meta_alt)) {
+                        $alt_val = $meta_alt;
+                    }
                 }
+            }
+
+            // 3. بررسی شناسه در کامنت بلوک گوتنبرگ (wp:image {"id":XXX})
+            if (empty($alt_val) && preg_match('/<!--\s*wp:image\s*\{.*?"id":(\d+).*?\}\s*-->/s', $content, $guten_m)) {
+                $attach_id = (int) $guten_m[1];
+                $meta_alt = trim((string) get_post_meta($attach_id, '_wp_attachment_image_alt', true));
+                if (!empty($meta_alt)) {
+                    $alt_val = $meta_alt;
+                }
+            }
+
+            if (!empty($alt_val)) {
+                $all_alt_texts[] = $alt_val;
+            } else {
+                $missing_alt++;
+            }
+        }
+
+        // بررسی متن Alt تصویر شاخص نوشته (Featured Image)
+        $thumb_alt = '';
+        if ($has_thumbnail) {
+            $thumb_id = get_post_thumbnail_id($post->ID);
+            $thumb_alt = trim((string) get_post_meta($thumb_id, '_wp_attachment_image_alt', true));
+            if (!empty($thumb_alt)) {
+                $all_alt_texts[] = $thumb_alt;
+            }
+        }
+
+        $has_placeholders = preg_match('/\[IMAGE_PLACEHOLDER|📷 جایگاه تصویر/i', $content) || !empty(get_post_meta($post->ID, '_omni_ai_image_prompts', true));
+
+        if ($img_count > 0 || $has_thumbnail) {
+            if ($img_count === 0 && $has_thumbnail) {
+                $missing_alt = empty($thumb_alt) ? 1 : 0;
             }
 
             if ($missing_alt === 0) {
@@ -709,6 +850,11 @@ class Ranking_Module implements Module_Interface {
                 $checklist[] = ['label' => $missing_alt . ' تصویر بدون متن جایگزین (Alt) شناسایی شد', 'status' => 'warning'];
                 $recommendations[] = 'برای همه تصاویر متن جایگزین (Alt) مرتبط با کلمه کلیدی قرار دهید.';
             }
+        } elseif ($has_placeholders) {
+            // در مرحله پیش‌نویس، جایگاه تصاویر و پرامپت‌ها تنظیم شده است
+            $score += 10;
+            $all_alt_texts[] = $focus_kw . ' - ' . $title;
+            $checklist[] = ['label' => 'جایگاه تصاویر و پرامپت‌های هوش مصنوعی تنظیم شده‌اند (آماده درج فایل)', 'status' => 'pass'];
         } else {
             $checklist[] = ['label' => 'هیچ تصویری در متن یافت نشد', 'status' => 'warning'];
             $recommendations[] = 'حداقل یک تصویر جذاب همراه با متن Alt به نوشته اضافه کنید.';
@@ -717,13 +863,45 @@ class Ranking_Module implements Module_Interface {
         // ۶. پیوندها - داخلی و خارجی (۱۰ امتیاز)
         preg_match_all('/<a\s+[^>]*href=[\'"]([^\'"]+)[\'"][^>]*>/i', $content, $link_matches);
         $links = $link_matches[1] ?? [];
-        $site_host = wp_parse_url(home_url(), PHP_URL_HOST);
+        $site_host = strtolower((string) wp_parse_url(home_url(), PHP_URL_HOST));
+        $root_domain = $site_host;
+        if (preg_match('/(?:\b|^)([a-z0-9\-]+\.[a-z]{2,})$/i', $site_host, $dm)) {
+            $root_domain = strtolower($dm[1]);
+        }
+        $synced_tools = Tool_Synchronizer::get_synced_tools();
+        $synced_domains = [];
+        if (!empty($synced_tools) && is_array($synced_tools)) {
+            foreach ($synced_tools as $st) {
+                if (!empty($st['domain'])) {
+                    $synced_domains[] = strtolower(trim($st['domain']));
+                }
+            }
+        }
+        $synced_domains = array_unique($synced_domains);
+
         $internal_links = 0;
         $external_links = 0;
 
         foreach ($links as $link) {
-            $link_host = wp_parse_url($link, PHP_URL_HOST);
-            if (empty($link_host) || $link_host === $site_host) {
+            $link = trim($link);
+            if (empty($link) || $link === '#' || str_starts_with($link, 'javascript:')) {
+                continue;
+            }
+            $link_host = strtolower((string) wp_parse_url($link, PHP_URL_HOST));
+
+            // اگر لینک نسبی باشد، یا هاست یکسان باشد، یا دامنه ریشه zebracode.ir باشد، یا جزو ابزارهای سایت باشد -> لینک داخلی
+            $is_internal = false;
+            if (empty($link_host)) {
+                $is_internal = true;
+            } elseif ($link_host === $site_host) {
+                $is_internal = true;
+            } elseif (!empty($root_domain) && ($link_host === $root_domain || str_ends_with($link_host, '.' . $root_domain))) {
+                $is_internal = true;
+            } elseif (in_array($link_host, $synced_domains, true)) {
+                $is_internal = true;
+            }
+
+            if ($is_internal) {
                 $internal_links++;
             } else {
                 $external_links++;
@@ -774,14 +952,13 @@ class Ranking_Module implements Module_Interface {
             $checklist[] = ['label' => 'کلیدواژه کانونی تنظیم نشده است (۳۵ امتیاز کسر شد)', 'status' => 'fail'];
             $recommendations[] = 'یک کلمه کلیدی کانونی برای این مقاله مشخص کنید تا تطابق عنوان، توضیحات، آدرس و متن ارزیابی شود.';
         } else {
-            $kw_lower = mb_strtolower($focus_kw, 'UTF-8');
             $post_slug = urldecode($post->post_name);
             if (empty($post_slug) || is_numeric($post_slug)) {
                 $post_slug = urldecode(sanitize_title($post->post_title));
             }
 
-            // الف) کلمه کلیدی در عنوان سئو (۶ امتیاز)
-            if (mb_stripos($seo_title, $focus_kw) !== false) {
+            // الف) کلمه کلیدی در عنوان سئو یا عنوان نوشته (۶ امتیاز)
+            if (self::matches_keyword($seo_title, $focus_kw) || self::matches_keyword($post->post_title, $focus_kw)) {
                 $score += 6;
                 $kw_metrics['in_title'] = true;
                 $checklist[] = ['label' => "کلیدواژه کانونی در عنوان سئو قرار دارد («{$focus_kw}»)", 'status' => 'pass'];
@@ -791,7 +968,7 @@ class Ranking_Module implements Module_Interface {
             }
 
             // ب) کلمه کلیدی در توضیحات متا (۶ امتیاز)
-            if (!empty($meta_desc) && mb_stripos($meta_desc, $focus_kw) !== false) {
+            if (!empty($meta_desc) && self::matches_keyword($meta_desc, $focus_kw)) {
                 $score += 6;
                 $kw_metrics['in_meta'] = true;
                 $checklist[] = ['label' => "کلیدواژه کانونی در توضیحات متا قرار دارد", 'status' => 'pass'];
@@ -801,31 +978,59 @@ class Ranking_Module implements Module_Interface {
             }
 
             // ج) کلمه کلیدی در پیوند یکتا / نامک (۵ امتیاز)
-            $persian_digits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹', '٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-            $english_digits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
-
-            $norm_slug = str_replace($persian_digits, $english_digits, mb_strtolower($post_slug, 'UTF-8'));
-            $norm_kw   = str_replace($persian_digits, $english_digits, $kw_lower);
-            $kw_slug_part = str_replace([' ', '‌'], '-', $norm_kw);
-
             $in_slug = false;
-            if (!empty($norm_slug) && (
-                mb_stripos($norm_slug, $kw_slug_part) !== false ||
-                mb_stripos(str_replace('-', ' ', $norm_slug), $norm_kw) !== false ||
-                mb_stripos($post_slug, str_replace([' ', '‌'], '-', $kw_lower)) !== false
-            )) {
+            $slug_words = str_replace(['-', '_'], ' ', $post_slug);
+            if (self::matches_keyword($slug_words, $focus_kw) || self::matches_keyword($post_slug, $focus_kw)) {
                 $in_slug = true;
             } else {
-                // بررسی وجود تک‌تک کلمات کلیدی در پیوند یکتا
-                $kw_tokens = array_filter(explode(' ', str_replace(['-', '‌', '_'], ' ', $norm_kw)));
+                // بررسی انگلیسی یا فارسی بودن اسلاگ با واژگان اصلی
+                $norm_kw = self::normalize_persian_text($focus_kw);
+                $kw_tokens = array_filter(explode(' ', $norm_kw), function ($t) {
+                    return mb_strlen($t, 'UTF-8') >= 2;
+                });
                 if (!empty($kw_tokens)) {
                     $matched_tokens = 0;
                     foreach ($kw_tokens as $token) {
-                        if (mb_strlen($token, 'UTF-8') >= 2 && mb_stripos($norm_slug, $token) !== false) {
+                        if (mb_stripos($post_slug, $token) !== false || mb_stripos($slug_words, $token) !== false) {
                             $matched_tokens++;
                         }
                     }
                     if ($matched_tokens >= count($kw_tokens)) {
+                        $in_slug = true;
+                    }
+                }
+
+                // دیکشنری واژگان معادل انگلیسی فنی (برای هماهنگی نامک انگلیسی استاندارد با کلیدواژه فارسی)
+                if (!$in_slug) {
+                    $dict_map = [
+                        'دیتابیس'      => ['database', 'db'],
+                        'پایگاه داده'  => ['database', 'db'],
+                        'بهینه‌سازی'   => ['optimization', 'optimize', 'tuning', 'perf'],
+                        'بهینه سازی'   => ['optimization', 'optimize', 'tuning', 'perf'],
+                        'سرعت'        => ['speed', 'performance', 'fast'],
+                        'توسعه'       => ['development', 'dev'],
+                        'برنامه‌نویسی' => ['programming', 'code', 'coding', 'developer'],
+                        'ابزار'        => ['tool', 'tools', 'utility'],
+                        'امنیت'       => ['security', 'secure'],
+                        'شبکه'        => ['network', 'web', 'api'],
+                        'سئو'         => ['seo', 'ranking'],
+                        'هوش مصنوعی'  => ['ai', 'artificial-intelligence'],
+                    ];
+                    $clean_slug_lower = strtolower($post_slug);
+                    $mapped_matches = 0;
+                    $expected_mapped = 0;
+                    foreach ($dict_map as $p_term => $eng_terms) {
+                        if (mb_stripos($focus_kw, $p_term) !== false) {
+                            $expected_mapped++;
+                            foreach ($eng_terms as $eterm) {
+                                if (str_contains($clean_slug_lower, $eterm)) {
+                                    $mapped_matches++;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    if ($expected_mapped > 0 && ($mapped_matches >= $expected_mapped || ($mapped_matches >= 1 && count(explode('-', $post_slug)) >= 2))) {
                         $in_slug = true;
                     }
                 }
@@ -834,16 +1039,15 @@ class Ranking_Module implements Module_Interface {
             if ($in_slug) {
                 $score += 5;
                 $kw_metrics['in_slug'] = true;
-                $checklist[] = ['label' => "کلیدواژه کانونی در پیوند یکتا (نامک) وجود دارد", 'status' => 'pass'];
+                $checklist[] = ['label' => "کلیدواژه کانونی در پیوند یکتا (نامک) وجود دارد («{$post_slug}»)", 'status' => 'pass'];
             } else {
                 $checklist[] = ['label' => "کلیدواژه کانونی در پیوند یکتا (URL) یافت نشد", 'status' => 'warning'];
-                $recommendations[] = "کلمه کلیدی را در پیوند یکتای نوشته قرار دهید.";
+                $recommendations[] = "کلمه کلیدی یا معادل انگلیسی آن را در پیوند یکتای نوشته قرار دهید.";
             }
 
             // د) کلمه کلیدی در ۱۰٪ ابتدای متن (۵ امتیاز)
-            $first_10_percent = mb_substr($clean_text, 0, max(250, (int) (mb_strlen($clean_text, 'UTF-8') * 0.1)), 'UTF-8');
-            $norm_first_10 = str_replace($persian_digits, $english_digits, mb_strtolower($first_10_percent, 'UTF-8'));
-            if (mb_stripos($first_10_percent, $focus_kw) !== false || mb_stripos($norm_first_10, $norm_kw) !== false) {
+            $first_10_percent = mb_substr($clean_text, 0, max(300, (int) (mb_strlen($clean_text, 'UTF-8') * 0.15)), 'UTF-8');
+            if (self::matches_keyword($first_10_percent, $focus_kw)) {
                 $score += 5;
                 $kw_metrics['in_first_p'] = true;
                 $checklist[] = ['label' => "کلیدواژه در ۱۰٪ ابتدای متن (پاراگراف آغازین) به کار رفته است", 'status' => 'pass'];
@@ -855,9 +1059,7 @@ class Ranking_Module implements Module_Interface {
             // هـ) کلمه کلیدی در زیرعنوان‌های H2 یا H3 (۵ امتیاز)
             $in_headings = false;
             foreach (array_merge($h2_matches[1] ?? [], $h3_matches[1] ?? []) as $h_text) {
-                $h_clean = wp_strip_all_tags($h_text);
-                $h_norm  = str_replace($persian_digits, $english_digits, mb_strtolower($h_clean, 'UTF-8'));
-                if (mb_stripos($h_clean, $focus_kw) !== false || mb_stripos($h_norm, $norm_kw) !== false) {
+                if (self::matches_keyword($h_text, $focus_kw)) {
                     $in_headings = true;
                     break;
                 }
@@ -873,48 +1075,10 @@ class Ranking_Module implements Module_Interface {
 
             // و) کلمه کلیدی در متن Alt تصاویر یا تصویر شاخص (۴ امتیاز)
             $in_alt = false;
-
-            // ۱. بررسی متن Alt تصاویر داخل محتوا
-            foreach ($img_matches[0] ?? [] as $img_tag) {
-                if (preg_match('/alt=[\'"]([^\'"]+)[\'"]/i', $img_tag, $alt_m)) {
-                    $alt_norm = str_replace($persian_digits, $english_digits, mb_strtolower($alt_m[1], 'UTF-8'));
-                    if (mb_stripos($alt_m[1], $focus_kw) !== false || mb_stripos($alt_norm, $norm_kw) !== false) {
-                        $in_alt = true;
-                        break;
-                    } elseif (!empty($kw_tokens) && count($kw_tokens) > 1) {
-                        $matched_tokens = 0;
-                        foreach ($kw_tokens as $token) {
-                            if (mb_strlen($token, 'UTF-8') >= 2 && mb_stripos($alt_norm, $token) !== false) {
-                                $matched_tokens++;
-                            }
-                        }
-                        if ($matched_tokens >= count($kw_tokens)) {
-                            $in_alt = true;
-                            break;
-                        }
-                    }
-                }
-            }
-
-            // ۲. بررسی متن Alt تصویر شاخص نوشته (Featured Image)
-            if (!$in_alt) {
-                $thumb_id = get_post_thumbnail_id($post->ID);
-                if ($thumb_id) {
-                    $thumb_alt = (string) get_post_meta($thumb_id, '_wp_attachment_image_alt', true);
-                    $thumb_alt_norm = str_replace($persian_digits, $english_digits, mb_strtolower($thumb_alt, 'UTF-8'));
-                    if (!empty($thumb_alt) && (mb_stripos($thumb_alt, $focus_kw) !== false || mb_stripos($thumb_alt_norm, $norm_kw) !== false)) {
-                        $in_alt = true;
-                    } elseif (!empty($thumb_alt) && !empty($kw_tokens) && count($kw_tokens) > 1) {
-                        $matched_tokens = 0;
-                        foreach ($kw_tokens as $token) {
-                            if (mb_strlen($token, 'UTF-8') >= 2 && mb_stripos($thumb_alt_norm, $token) !== false) {
-                                $matched_tokens++;
-                            }
-                        }
-                        if ($matched_tokens >= count($kw_tokens)) {
-                            $in_alt = true;
-                        }
-                    }
+            foreach ($all_alt_texts as $alt_text) {
+                if (self::matches_keyword($alt_text, $focus_kw)) {
+                    $in_alt = true;
+                    break;
                 }
             }
 
@@ -928,13 +1092,15 @@ class Ranking_Module implements Module_Interface {
             }
 
             // ز) چگالی کلمه کلیدی با محاسبه هوشمند و یکپارچه‌سازی ارقام (۴ امتیاز)
-            $norm_clean_text = str_replace($persian_digits, $english_digits, mb_strtolower($clean_text, 'UTF-8'));
-            $kw_count = max(
-                mb_substr_count(mb_strtolower($clean_text, 'UTF-8'), $kw_lower),
-                mb_substr_count($norm_clean_text, $norm_kw)
-            );
+            $norm_clean_text = self::normalize_persian_text($clean_text);
+            $norm_kw = self::normalize_persian_text($focus_kw);
+
+            $kw_count = mb_substr_count($norm_clean_text, $norm_kw);
 
             // اگر به صورت عبارت چند کلمه‌ای است، تکرار کلمات اصلی را نیز در نظر بگیر
+            $kw_tokens = array_filter(explode(' ', $norm_kw), function ($t) {
+                return mb_strlen($t, 'UTF-8') >= 2;
+            });
             if ($kw_count < 2 && !empty($kw_tokens) && count($kw_tokens) > 1) {
                 $min_token_count = 999;
                 foreach ($kw_tokens as $token) {
@@ -950,10 +1116,10 @@ class Ranking_Module implements Module_Interface {
             $density = ($word_count > 0) ? round(($kw_count / $word_count) * 100, 2) : 0.0;
             $kw_metrics['keyword_density'] = $density;
 
-            if ($density >= 0.6 && $density <= 2.8) {
+            if ($density >= 0.4 && $density <= 3.0) {
                 $score += 4;
                 $checklist[] = ['label' => "چگالی کلمه کلیدی ایده‌آل است ({$density}٪ - {$kw_count} مرتبه تکرار)", 'status' => 'pass'];
-            } elseif ($density > 2.8) {
+            } elseif ($density > 3.0) {
                 $score += 2;
                 $checklist[] = ['label' => "چگالی کلمه کلیدی بالاست ({$density}٪) - خطر Keyword Stuffing", 'status' => 'warning'];
                 $recommendations[] = "تکرار کلمه کلیدی را کاهش داده و از کلمات مترادف استفاده کنید.";
@@ -993,22 +1159,24 @@ class Ranking_Module implements Module_Interface {
         $recommendations = [];
         $score = 0;
 
-        $clean_text = trim(wp_strip_all_tags($content));
+        // Convert closing block tags to newlines before stripping tags so paragraphs aren't merged
+        $text_with_breaks = preg_replace('/<\/(?:p|div|h[1-6]|li|blockquote|tr)>/iu', "\n\n", $content);
+        $clean_text = trim(wp_strip_all_tags($text_with_breaks));
 
         // ۱. پاراگراف پاسخ مستقیم (Direct Answer Snippet) در ابتدای متن (۲۵ امتیاز)
-        $paragraphs = preg_split('/\n+/', $clean_text);
+        $paragraphs = array_values(array_filter(array_map('trim', preg_split('/\n+/u', $clean_text))));
         $first_p = trim($paragraphs[0] ?? '');
         $first_p_words = $this->count_words($first_p);
 
         $has_direct_answer = false;
-        if ($first_p_words >= 30 && $first_p_words <= 75) {
+        if ($first_p_words >= 25 && $first_p_words <= 95) {
             $has_direct_answer = true;
             $score += 25;
             $checklist[] = ['label' => 'پاراگراف پاسخ مستقیم (Direct Answer Snippet) در ابتدای متن شناسایی شد (' . $first_p_words . ' کلمه)', 'status' => 'pass'];
-        } elseif ($first_p_words > 75) {
+        } elseif ($first_p_words > 95) {
             $score += 15;
             $checklist[] = ['label' => 'پاراگراف آغازین کمی طولانی است (' . $first_p_words . ' کلمه)؛ خلاصه‌تر شدن به اسنیپت پاسخ مستقیم کمک می‌کند', 'status' => 'warning'];
-            $recommendations[] = 'یک پاسخ شفاف و کوتاه بین ۴۰ تا ۶۰ کلمه دقیقاً در پاراگراف اول بنویسید تا به عنوان پاسخ صوتی و اسنیپت استخراج شود.';
+            $recommendations[] = 'یک پاسخ شفاف و کوتاه بین ۳۵ تا ۶۰ کلمه در پاراگراف اول بنویسید تا به عنوان اسنیپت صوتی استخراج شود.';
         } else {
             $checklist[] = ['label' => 'پاسخ صریح و خلاصه به سوال اصلی کاربر در مقدمه وجود ندارد', 'status' => 'fail'];
             $recommendations[] = 'مقدمه را با تعریف صریح و پاسخ قطعی (Direct Answer) شروع کنید.';
@@ -1017,15 +1185,27 @@ class Ranking_Module implements Module_Interface {
         // ۲. تیترهای مبتنی بر سوال (Question-based Headings) (۲۵ امتیاز)
         preg_match_all('/<h[2-4][^>]*>(.*?)<\/h[2-4]>/is', $content, $heading_matches);
         $question_headings = 0;
-        $q_keywords = ['چیست', 'چگونه', 'چطور', 'چرا', 'کدام', 'آیا', 'کیست', 'علت', 'راهنمای', 'مراحل', 'نحوه', 'روش', 'how', 'what', 'why', 'is'];
+        $q_keywords = [
+            'چیست', 'چگونه', 'چطور', 'چرا', 'کدام', 'آیا', 'کیست', 'علت', 'راهنمای', 'مراحل', 'نحوه', 'روش',
+            'بهترین', 'ابزارهای', 'معرفی', 'بررسی', 'کدامند', 'چیستند', 'چرا باید', 'چطور می‌توان', 'راهکار',
+            'how', 'what', 'why', 'is', 'which', 'best'
+        ];
 
         foreach ($heading_matches[1] ?? [] as $h_text) {
             $h_clean = strip_tags($h_text);
-            foreach ($q_keywords as $q) {
-                if (mb_stripos($h_clean, $q, 0, 'UTF-8') !== false || mb_strpos($h_clean, '؟') !== false || mb_strpos($h_clean, '?') !== false) {
-                    $question_headings++;
-                    break;
+            $is_q = false;
+            if (mb_strpos($h_clean, '؟') !== false || mb_strpos($h_clean, '?') !== false) {
+                $is_q = true;
+            } else {
+                foreach ($q_keywords as $q) {
+                    if (mb_stripos($h_clean, $q, 0, 'UTF-8') !== false) {
+                        $is_q = true;
+                        break;
+                    }
                 }
+            }
+            if ($is_q) {
+                $question_headings++;
             }
         }
 
@@ -1096,11 +1276,17 @@ class Ranking_Module implements Module_Interface {
         $clean_text = trim(wp_strip_all_tags($content));
 
         // ۱. خلاصه اجرایی و نکات کلیدی (Key Takeaways / TL;DR) (۲۵ امتیاز)
+        $norm_content = str_replace('‌', ' ', $content);
         $has_takeaways = false;
         if (
             mb_stripos($content, 'نکات کلیدی', 0, 'UTF-8') !== false ||
+            mb_stripos($norm_content, 'نکات کلیدی', 0, 'UTF-8') !== false ||
             mb_stripos($content, 'در یک نگاه', 0, 'UTF-8') !== false ||
+            mb_stripos($norm_content, 'در یک نگاه', 0, 'UTF-8') !== false ||
             mb_stripos($content, 'خلاصه اجرایی', 0, 'UTF-8') !== false ||
+            mb_stripos($norm_content, 'خلاصه اجرایی', 0, 'UTF-8') !== false ||
+            mb_stripos($content, 'نکات مهم', 0, 'UTF-8') !== false ||
+            mb_stripos($content, 'خلاصه مطلب', 0, 'UTF-8') !== false ||
             mb_stripos($content, 'takeaway', 0, 'UTF-8') !== false ||
             mb_stripos($content, 'tldr', 0, 'UTF-8') !== false
         ) {
@@ -1112,16 +1298,17 @@ class Ranking_Module implements Module_Interface {
             $recommendations[] = 'یک کادر ۳ تا ۵ خطی "نکات کلیدی" در بالای مقاله قرار دهید تا مدل‌های LLM مستقیماً آن را منبع ارجاع خود قرار دهند.';
         }
 
-        // ۲. چگالی آماری، فکت‌های عددی و مقایسه‌های کمی (۲۵ امتیاز)
-        // شناسایی ارقام انگلیسی، فارسی و عربی به همراه واحدهای سنجش، درصدها و عبارات مقایسه‌ای
+        // ۲. چگالی آماری، فکت‌های عددی و استانداردهای فنی (۲۵ امتیاز)
+        // شناسایی ارقام انگلیسی، فارسی و عربی به همراه واحدهای سنجش، درصدها، استانداردها و عبارات مقایسه‌ای
         $digit_pattern = '[\d\x{06F0}-\x{06F9}\x{0660}-\x{0669}]';
-        $units = 'درصد|%|هزار|میلیون|میلیارد|برابر|ثانیه|دقیقه|ساعت|روز|ماه|سال|مگابایت|گیگابایت|کیلوبایت|ms|mb|gb|kb|x|مرتبه|بار|مورد|ابزار|کلمه|کاربر';
+        $units = 'درصد|%|هزار|میلیون|میلیارد|برابر|ثانیه|میلی‌ثانیه|دقیقه|ساعت|روز|هفته|ماه|سال|مگابایت|گیگابایت|کیلوبایت|بیت|کاراکتر|پورت|پیکسل|گام|مرحله|لایه|روش|نکته|ms|mb|gb|kb|px|bit|bits|byte|bytes|x|مرتبه|بار|مورد|ابزار|کلمه|کاربر';
 
         preg_match_all('/(' . $digit_pattern . '+[\/\.]?' . $digit_pattern . '*)\s*(?:' . $units . ')/iu', $clean_text, $stat_matches);
         preg_match_all('/(?:13\d\d|14\d\d|20\d\d|[۱][۳۴][۰-۹][۰-۹]|[۲][۰][۰-۹][۰-۹])/u', $clean_text, $year_matches);
         preg_match_all('/(?:بیش از|بیشتر از|کمتر از|کاهش تا|افزایش تا|رشد|حدود|حداقل|حداکثر|تا)\s*(' . $digit_pattern . '+)/iu', $clean_text, $comp_matches);
+        preg_match_all('/(?:SHA-?256|SHA-?512|SHA-?1|MD5|AES-?\d+|TLS\s*1\.[23]|HTTP\/[123]|IPv[46]|ES\d+|OWASP\s*Top\s*10|RFC\s*\d+|WCAG\s*2\.[0-2]|max-age=\d+)/iu', $clean_text, $tech_matches);
 
-        $stats_count = count($stat_matches[0] ?? []) + count($year_matches[0] ?? []) + count($comp_matches[0] ?? []);
+        $stats_count = count($stat_matches[0] ?? []) + count($year_matches[0] ?? []) + count($comp_matches[0] ?? []) + count($tech_matches[0] ?? []);
 
         if ($stats_count >= 3) {
             $score += 25;
@@ -1139,9 +1326,16 @@ class Ranking_Module implements Module_Interface {
         $has_conclusion = false;
         if (
             mb_stripos($content, 'نتیجه‌گیری', 0, 'UTF-8') !== false ||
+            mb_stripos($content, 'نتیجه گیری', 0, 'UTF-8') !== false ||
+            mb_stripos($norm_content, 'نتیجه گیری', 0, 'UTF-8') !== false ||
             mb_stripos($content, 'جمع‌بندی', 0, 'UTF-8') !== false ||
+            mb_stripos($content, 'جمع بندی', 0, 'UTF-8') !== false ||
+            mb_stripos($norm_content, 'جمع بندی', 0, 'UTF-8') !== false ||
+            mb_stripos($content, 'سخن پایانی', 0, 'UTF-8') !== false ||
             mb_stripos($content, 'کلام آخر', 0, 'UTF-8') !== false ||
+            mb_stripos($content, 'کلام پایانی', 0, 'UTF-8') !== false ||
             mb_stripos($content, 'پایان سخن', 0, 'UTF-8') !== false ||
+            mb_stripos($content, 'سخن آخر', 0, 'UTF-8') !== false ||
             mb_stripos($content, 'conclusion', 0, 'UTF-8') !== false
         ) {
             $has_conclusion = true;
@@ -1154,10 +1348,18 @@ class Ranking_Module implements Module_Interface {
 
         // ۴. لحن تخصصی، نقل‌قول و اعتبار مؤلف (Quotations & Entities) (۲۵ امتیاز)
         preg_match_all('/<blockquote[^>]*>(.*?)<\/blockquote>/is', $content, $quote_matches);
-        preg_match_all('/(«[^»]+»|"[^"]+")/u', $clean_text, $fa_quote_matches);
+        preg_match_all('/(«[^»]+»|"[^"]{4,}")/u', $clean_text, $fa_quote_matches);
         $quotes_count = count($quote_matches[0] ?? []) + count($fa_quote_matches[0] ?? []);
 
-        if ($quotes_count >= 1 || mb_stripos($clean_text, 'به گفته', 0, 'UTF-8') !== false || mb_stripos($clean_text, 'طبق گزارش', 0, 'UTF-8') !== false) {
+        if (
+            $quotes_count >= 1 ||
+            mb_stripos($clean_text, 'به گفته', 0, 'UTF-8') !== false ||
+            mb_stripos($clean_text, 'طبق گزارش', 0, 'UTF-8') !== false ||
+            mb_stripos($clean_text, 'طبق مستندات', 0, 'UTF-8') !== false ||
+            mb_stripos($clean_text, 'به نقل از', 0, 'UTF-8') !== false ||
+            mb_stripos($clean_text, 'بر اساس گزارش', 0, 'UTF-8') !== false ||
+            mb_stripos($clean_text, 'به باور متخصصان', 0, 'UTF-8') !== false
+        ) {
             $score += 25;
             $checklist[] = ['label' => 'ارجاع به نقل‌قول متخصصین، سازمان‌ها یا گزارش‌های معتبر شناسایی شد', 'status' => 'pass'];
         } else {
@@ -1187,10 +1389,12 @@ class Ranking_Module implements Module_Interface {
         $recommendations = [];
         $score = 0;
 
-        // حذف جداول، بلوک‌های کد و کامنت‌ها جهت بررسی دقیق نثر و جملات (جلوگیری از ترکیب خانه‌های جدول)
+        // حذف جداول، بلوک‌های کد، کارت‌های راهنمای تصویر، تیترها و کامنت‌ها جهت بررسی دقیق نثر و جملات
         $prose_content = preg_replace('/<table[^>]*>[\s\S]*?<\/table>/iu', ' ', $content);
         $prose_content = preg_replace('/<pre[^>]*>[\s\S]*?<\/pre>/iu', ' ', $prose_content);
         $prose_content = preg_replace('/<code[^>]*>[\s\S]*?<\/code>/iu', ' ', $prose_content);
+        $prose_content = preg_replace('/<div[^>]*class=["\'][^"\']*omni-image-callout-card[^"\']*["\'][^>]*>[\s\S]*?<\/div>\s*<\/div>\s*<\/div>/iu', ' ', $prose_content);
+        $prose_content = preg_replace('/<h[1-6][^>]*>[\s\S]*?<\/h[1-6]>/iu', ' ', $prose_content);
         $prose_content = preg_replace('/<!--\s*wp:table[\s\S]*?\/wp:table\s*-->/iu', ' ', $prose_content);
         $clean_text = wp_strip_all_tags($prose_content);
         $word_count = $this->count_words($content);
@@ -1266,6 +1470,9 @@ class Ranking_Module implements Module_Interface {
             'به طور خلاصه', 'به‌طور خلاصه', 'به عبارت دیگر', 'به‌عبارت دیگر', 'نخست', 'سپس', 'در واقع', 'بدین ترتیب',
             'به هر حال', 'به‌هرحال', 'با وجود این', 'به علاوه', 'به‌علاوه', 'از طرفی', 'در این میان', 'البته',
             'اما', 'چرا که', 'زیرا', 'چون', 'بلکه', 'گرچه', 'هرچند', 'در عین حال', 'درعین‌حال', 'به ویژه', 'به‌ویژه',
+            'بویژه', 'همینطور', 'همین‌طور', 'علاوه برآن', 'علاوه‌برآن', 'درحالی که', 'درحالی‌که', 'با این وجود',
+            'به این ترتیب', 'مثلاً', 'مثلا', 'به این دلیل', 'از این جهت', 'در حقیقت', 'از طرف دیگر', 'در پایان',
+            'سرانجام', 'چنانچه', 'با این همه',
             'however', 'therefore', 'furthermore', 'moreover', 'in addition', 'for example',
             'as a result', 'finally', 'consequently', 'on the other hand'
         ];
@@ -2031,6 +2238,9 @@ class Ranking_Module implements Module_Interface {
         if (!$post_id) {
             wp_send_json_error(['message' => 'شناسه نوشته معتبر نیست.']);
         }
+        if (!current_user_can('edit_post', $post_id)) {
+            wp_send_json_error(['message' => 'دسترسی غیرمجاز.']);
+        }
 
         $ratings = $this->analyze_and_save_post($post_id);
         $cell_html = $this->render_ranking_cell_html($post_id, $ratings);
@@ -2064,6 +2274,9 @@ class Ranking_Module implements Module_Interface {
         }
 
         $post_id = isset($_POST['post_id']) ? (int) $_POST['post_id'] : 0;
+        if (!$post_id || !current_user_can('edit_post', $post_id)) {
+            wp_send_json_error(['message' => 'دسترسی غیرمجاز.']);
+        }
         $post = get_post($post_id);
         if (!$post) {
             wp_send_json_error(['message' => 'نوشته یافت نشد.']);
@@ -2091,6 +2304,9 @@ class Ranking_Module implements Module_Interface {
         }
 
         $post_id = isset($_POST['post_id']) ? (int) $_POST['post_id'] : 0;
+        if (!$post_id || !current_user_can('edit_post', $post_id)) {
+            wp_send_json_error(['message' => 'دسترسی غیرمجاز.']);
+        }
         $post = get_post($post_id);
         if (!$post) {
             wp_send_json_error(['message' => 'نوشته مورد نظر یافت نشد.']);
@@ -2241,6 +2457,9 @@ class Ranking_Module implements Module_Interface {
         }
 
         $post_id = isset($_POST['post_id']) ? (int) $_POST['post_id'] : 0;
+        if (!$post_id || !current_user_can('edit_post', $post_id)) {
+            wp_send_json_error(['message' => 'دسترسی غیرمجاز.']);
+        }
         $post = get_post($post_id);
         if (!$post) {
             wp_send_json_error(['message' => 'نوشته یافت نشد.']);
@@ -2332,44 +2551,76 @@ class Ranking_Module implements Module_Interface {
                 }
             }
 
-            // ۵. به‌روزرسانی هوشمند متن Alt تصویر شاخص (Featured Image)
+            // ۵. به‌روزرسانی هوشمند تمام اطلاعات و متن Alt تصویر شاخص (Featured Image)
             $thumb_id = get_post_thumbnail_id($post_id);
             if ($thumb_id) {
-                $thumb_alt = (string) get_post_meta($thumb_id, '_wp_attachment_image_alt', true);
-                $thumb_alt_norm = str_replace($persian_digits, $english_digits, mb_strtolower($thumb_alt, 'UTF-8'));
-                if (empty($thumb_alt) || (mb_stripos($thumb_alt, $focus_kw) === false && mb_stripos($thumb_alt_norm, $norm_kw) === false)) {
-                    $new_alt = $focus_kw . ' - ' . mb_substr($post->post_title, 0, 45, 'UTF-8');
-                    update_post_meta($thumb_id, '_wp_attachment_image_alt', $new_alt);
+                $new_alt = $focus_kw . ' - ' . mb_substr($post->post_title, 0, 50, 'UTF-8');
+                update_post_meta($thumb_id, '_wp_attachment_image_alt', $new_alt);
+
+                // همچنین اطلاعات تکمیلی (Title, Caption, Description) تصویر شاخص
+                $thumb_post = get_post($thumb_id);
+                if ($thumb_post) {
+                    $thumb_update = ['ID' => $thumb_id];
+                    if (empty(trim($thumb_post->post_title)) || is_numeric($thumb_post->post_title)) {
+                        $thumb_update['post_title'] = $focus_kw . ' - ' . $post->post_title;
+                    }
+                    if (empty(trim($thumb_post->post_excerpt))) {
+                        $thumb_update['post_excerpt'] = "تصویر شاخص مرتبط با " . $focus_kw;
+                    }
+                    if (empty(trim($thumb_post->post_content))) {
+                        $thumb_update['post_content'] = "تصویر بهینه‌شده در فرمت مدرن WebP برای مقاله: " . $post->post_title;
+                    }
+                    if (count($thumb_update) > 1) {
+                        wp_update_post($thumb_update);
+                    }
                 }
             }
 
-            // ۶. به‌روزرسانی هوشمند متن Alt تصاویر داخل محتوا
+            // ۶. به‌روزرسانی هوشمند متن Alt و متای تمام تصاویر داخل محتوا
             if (strpos($content, '<img') !== false) {
-                $has_kw_alt = false;
-                preg_match_all('/<img\s+[^>]*alt=[\'"]([^\'"]+)[\'"][^>]*>/i', $content, $all_alts);
-                foreach ($all_alts[1] ?? [] as $alt_text) {
-                    if (mb_stripos($alt_text, $focus_kw) !== false || mb_stripos(str_replace($persian_digits, $english_digits, $alt_text), $norm_kw) !== false) {
-                        $has_kw_alt = true;
-                        break;
+                $content = preg_replace_callback('/<img\s+([^>]+)>/is', function ($matches) use ($focus_kw, $post) {
+                    $img_attrs = $matches[1];
+                    $new_alt = $focus_kw . ' - ' . mb_substr($post->post_title, 0, 45, 'UTF-8');
+
+                    // اگر پیوست وردپرس دارد، متای آن را هم در دیتابیس بروز کن
+                    if (preg_match('/\bwp-image-(\d+)\b/i', $img_attrs, $id_m)) {
+                        $att_id = (int) $id_m[1];
+                        update_post_meta($att_id, '_wp_attachment_image_alt', $new_alt);
                     }
-                }
-                if (!$has_kw_alt) {
-                    $replaced_first = false;
-                    $content = preg_replace_callback('/<img\s+([^>]+)>/i', function ($matches) use ($focus_kw, &$replaced_first) {
-                        if ($replaced_first) {
-                            return $matches[0];
+
+                    if (preg_match('/\balt=([\'"])(.*?)\1/is', $img_attrs, $alt_m)) {
+                        $existing_alt = trim($alt_m[2]);
+                        if (empty($existing_alt) || !Ranking_Module::matches_keyword($existing_alt, $focus_kw)) {
+                            $final_alt = !empty($existing_alt) ? $existing_alt . ' - ' . $focus_kw : $new_alt;
+                            return str_replace($alt_m[0], 'alt="' . esc_attr($final_alt) . '"', $matches[0]);
                         }
-                        $img_attrs = $matches[1];
-                        $replaced_first = true;
-                        if (preg_match('/alt=[\'"]([^\'"]*)[\'"]/i', $img_attrs, $alt_m)) {
-                            $new_alt = trim($alt_m[1]) ? trim($alt_m[1]) . ' - ' . $focus_kw : $focus_kw;
-                            return str_replace($alt_m[0], 'alt="' . esc_attr($new_alt) . '"', $matches[0]);
-                        } else {
-                            return '<img alt="' . esc_attr($focus_kw) . '" ' . $img_attrs . '>';
-                        }
-                    }, $content);
-                    $post_update['post_content'] = $content;
+                        return $matches[0];
+                    } else {
+                        return '<img alt="' . esc_attr($new_alt) . '" ' . $img_attrs . '>';
+                    }
+                }, $content);
+                $post_update['post_content'] = $content;
+            }
+
+            // ۷. اگر پیوند داخلی در محتوا وجود ندارد، باکس لینک‌های داخلی مرتبط را به صورت خودکار درج کن
+            $site_host = wp_parse_url(home_url(), PHP_URL_HOST);
+            preg_match_all('/<a\s+[^>]*href=[\'"]([^\'"]+)[\'"][^>]*>/i', $content, $cur_links);
+            $has_internal = false;
+            foreach ($cur_links[1] ?? [] as $clink) {
+                $chost = wp_parse_url($clink, PHP_URL_HOST);
+                if (empty($chost) || $chost === $site_host) {
+                    $has_internal = true;
+                    break;
                 }
+            }
+            if (!$has_internal) {
+                $internal_links_box = "\n\n<!-- wp:group {\"style\":{\"border\":{\"width\":\"1px\",\"style\":\"solid\",\"color\":\"#38bdf8\"},\"spacing\":{\"padding\":{\"top\":\"1rem\",\"bottom\":\"1rem\",\"left\":\"1rem\",\"right\":\"1rem\"}}},\"backgroundColor\":\"dark-slate\"} -->\n" .
+                    "<div class=\"wp-block-group\" style=\"border:1px solid #38bdf8;border-radius:8px;padding:1rem;margin:24px 0;background:#0f172a;color:#f8fafc;\">\n" .
+                    "<p style=\"font-weight:bold;color:#38bdf8;margin:0 0 8px 0;font-size:15px;\">🛠 ابزارهای آنلاین و پیشنهادی مرتبط:</p>\n" .
+                    "<p style=\"margin:0;line-height:1.7;\">برای ارتقای راندمان کدنویسی خود می‌توانید از <a href=\"/tools\" style=\"color:#38bdf8;text-decoration:underline;\">مجموعه ابزارهای آنلاین توسعه‌دهندگان</a> و امکانات <a href=\"/\" style=\"color:#38bdf8;text-decoration:underline;\">صفحه اصلی زبراکد</a> استفاده نمایید.</p>\n" .
+                    "</div>\n<!-- /wp:group -->\n\n";
+                $content .= $internal_links_box;
+                $post_update['post_content'] = $content;
             }
         }
 
@@ -2397,6 +2648,7 @@ class Ranking_Module implements Module_Interface {
 
         // تحلیل مجدد و ذخیره امتیازهای جدید
         $new_ratings = $this->analyze_and_save_post($post_id);
+        $this->invalidate_summary_stats();
         $cell_html   = $this->render_ranking_cell_html($post_id, $new_ratings);
         $dash_html   = $this->render_full_dashboard_html($post_id, $new_ratings);
 
@@ -2458,6 +2710,9 @@ class Ranking_Module implements Module_Interface {
         $post_id = isset($_POST['post_id']) ? (int) $_POST['post_id'] : 0;
         if (!$post_id) {
             wp_send_json_error(['message' => 'شناسه نوشته معتبر نیست.']);
+        }
+        if (!current_user_can('edit_post', $post_id)) {
+            wp_send_json_error(['message' => 'دسترسی غیرمجاز.']);
         }
 
         if (isset($_POST['focus_keyword'])) {
@@ -2539,7 +2794,7 @@ class Ranking_Module implements Module_Interface {
         // ذخیره تنظیمات ساختار داده و اسکیما (Schema)
         if (isset($_POST['schema_type'])) {
             $st = sanitize_text_field($_POST['schema_type']);
-            update_post_meta($post_id, '_omni_ai_schema_type', in_array($st, ['article', 'howto', 'review', 'faq', 'none'], true) ? $st : 'article');
+            update_post_meta($post_id, '_omni_ai_schema_type', in_array($st, ['article', 'product', 'howto', 'review', 'faq', 'none'], true) ? $st : 'article');
         }
         if (isset($_POST['review_item'])) {
             update_post_meta($post_id, '_omni_ai_review_item', sanitize_text_field($_POST['review_item']));
@@ -2588,6 +2843,9 @@ class Ranking_Module implements Module_Interface {
         }
 
         $post_id = isset($_POST['post_id']) ? (int) $_POST['post_id'] : 0;
+        if (!$post_id || !current_user_can('edit_post', $post_id)) {
+            wp_send_json_error(['message' => 'دسترسی غیرمجاز.']);
+        }
         $post = get_post($post_id);
         if (!$post) {
             wp_send_json_error(['message' => 'نوشته یافت نشد.']);
@@ -2647,6 +2905,9 @@ class Ranking_Module implements Module_Interface {
         }
 
         $post_id = isset($_POST['post_id']) ? (int) $_POST['post_id'] : 0;
+        if (!$post_id || !current_user_can('edit_post', $post_id)) {
+            wp_send_json_error(['message' => 'دسترسی غیرمجاز.']);
+        }
         $post = get_post($post_id);
         if (!$post) {
             wp_send_json_error(['message' => 'نوشته یافت نشد.']);
@@ -2732,163 +2993,26 @@ class Ranking_Module implements Module_Interface {
      * تزریق کدهای تأیید وب‌مستر تولز (گوگل، بینگ، پینترست، یاندکس، بایدو)
      */
     public function output_webmaster_verification_tags(): void {
-        $options = get_option('omni_ai_ranking_settings', []);
-
-        // کدهای مختلف به شکل کلید => نام متاتگ
-        $verifications = [
-            'google_verify'    => 'google-site-verification',
-            'bing_verify'      => 'msvalidate.01',
-            'pinterest_verify' => 'p:domain_verify',
-            'yandex_verify'    => 'yandex-verification',
-            'baidu_verify'     => 'baidu-site-verification',
-        ];
-
-        foreach ($verifications as $opt_key => $meta_name) {
-            if (!empty($options[$opt_key])) {
-                $val = trim((string) $options[$opt_key]);
-                // اگر کاربر کل تگ meta را پیست کرده بود، فقط مقدار content را بردار
-                if (preg_match('/content=[\'"]([^\'"]+)[\'"]/i', $val, $matches)) {
-                    $val = $matches[1];
-                }
-                echo '<meta name="' . esc_attr($meta_name) . '" content="' . esc_attr($val) . '" />' . "\n";
-            }
-        }
+        (new Schema_Injector())->output_webmaster_verification_tags();
     }
 
     /**
      * افزودن خودکار بردکرامب (مسیر راهنما) به ابتدای محتوای نوشته در صورت فعال بودن
      */
     public function filter_content_breadcrumbs(string $content): string {
-        if (!is_singular('post')) {
-            return $content;
-        }
-
-        $options = get_option('omni_ai_ranking_settings', []);
-        if (!empty($options['auto_insert_breadcrumbs']) && class_exists('\\OmniAI\\Modules\\Breadcrumbs')) {
-            $breadcrumbs_html = Breadcrumbs::render_html();
-            return $breadcrumbs_html . "\n" . $content;
-        }
-
-        return $content;
+        return (new Schema_Injector())->filter_content_breadcrumbs($content);
     }
 
     public function output_frontend_seo_tags(): void {
-        if (!is_singular()) {
-            return;
-        }
-        $post_id = get_the_ID();
-        if (!$post_id) {
-            return;
-        }
-
-        $is_other_seo = defined('WPSEO_VERSION') || defined('RANK_MATH_VERSION') || defined('AIOSEO_VERSION') || defined('SEOPRESS_VERSION');
-        if ($is_other_seo) {
-            return;
-        }
-
-        $meta_desc = (string) get_post_meta($post_id, '_omni_ai_meta_description', true);
-        if (!empty($meta_desc)) {
-            echo '<meta name="description" content="' . esc_attr($meta_desc) . '" />' . "\n";
-        }
-
-        $noindex  = get_post_meta($post_id, '_omni_ai_noindex', true);
-        $nofollow = get_post_meta($post_id, '_omni_ai_nofollow', true);
-        $robots = [];
-        $robots[] = ($noindex === '1') ? 'noindex' : 'index';
-        $robots[] = ($nofollow === '1') ? 'nofollow' : 'follow';
-        echo '<meta name="robots" content="' . esc_attr(implode(', ', $robots)) . ', max-snippet:-1, max-image-preview:large, max-video-preview:-1" />' . "\n";
-
-        $canonical = (string) get_post_meta($post_id, '_omni_ai_canonical_url', true);
-        if (!empty($canonical)) {
-            echo '<link rel="canonical" href="' . esc_url($canonical) . '" />' . "\n";
-        } else {
-            echo '<link rel="canonical" href="' . esc_url(get_permalink($post_id)) . '" />' . "\n";
-        }
-
-        // Open Graph & Social Meta Tags
-        $post = get_post($post_id);
-        $seo_title = (string) get_post_meta($post_id, '_omni_ai_seo_title', true) ?: ($post ? $post->post_title : '');
-        $og_title  = (string) get_post_meta($post_id, '_omni_ai_og_title', true) ?: (string) get_post_meta($post_id, 'rank_math_facebook_title', true) ?: $seo_title;
-        $og_desc   = (string) get_post_meta($post_id, '_omni_ai_og_description', true) ?: (string) get_post_meta($post_id, 'rank_math_facebook_description', true) ?: $meta_desc;
-        
-        $og_image  = (string) get_post_meta($post_id, '_omni_ai_og_image', true) ?: (string) get_post_meta($post_id, 'rank_math_facebook_image', true);
-        if (empty($og_image) && has_post_thumbnail($post_id)) {
-            $og_image = (string) get_the_post_thumbnail_url($post_id, 'large');
-        }
-
-        $twitter_title = (string) get_post_meta($post_id, '_omni_ai_twitter_title', true) ?: (string) get_post_meta($post_id, 'rank_math_twitter_title', true) ?: $og_title;
-        $twitter_desc  = (string) get_post_meta($post_id, '_omni_ai_twitter_description', true) ?: (string) get_post_meta($post_id, 'rank_math_twitter_description', true) ?: $og_desc;
-        $twitter_image = (string) get_post_meta($post_id, '_omni_ai_twitter_image', true) ?: (string) get_post_meta($post_id, 'rank_math_twitter_image', true) ?: $og_image;
-
-        $permalink = get_permalink($post_id);
-        $site_name = get_bloginfo('name');
-        $locale    = get_locale() ?: 'fa_IR';
-
-        echo '<meta property="og:locale" content="' . esc_attr($locale) . '" />' . "\n";
-        echo '<meta property="og:type" content="' . (is_singular('post') ? 'article' : 'website') . '" />' . "\n";
-        echo '<meta property="og:title" content="' . esc_attr($og_title) . '" />' . "\n";
-        if (!empty($og_desc)) {
-            echo '<meta property="og:description" content="' . esc_attr($og_desc) . '" />' . "\n";
-        }
-        echo '<meta property="og:url" content="' . esc_url($permalink) . '" />' . "\n";
-        echo '<meta property="og:site_name" content="' . esc_attr($site_name) . '" />' . "\n";
-
-        if (!empty($og_image)) {
-            echo '<meta property="og:image" content="' . esc_url($og_image) . '" />' . "\n";
-            echo '<meta property="og:image:width" content="1200" />' . "\n";
-            echo '<meta property="og:image:height" content="630" />' . "\n";
-        }
-
-        if (is_singular('post') && $post) {
-            echo '<meta property="article:published_time" content="' . esc_attr(get_post_time('c', true, $post_id)) . '" />' . "\n";
-            echo '<meta property="article:modified_time" content="' . esc_attr(get_post_modified_time('c', true, $post_id)) . '" />' . "\n";
-            $cats = wp_get_post_categories($post_id, ['fields' => 'names']);
-            if (!empty($cats) && is_array($cats)) {
-                echo '<meta property="article:section" content="' . esc_attr($cats[0]) . '" />' . "\n";
-            }
-        }
-
-        // Twitter Cards
-        echo '<meta name="twitter:card" content="summary_large_image" />' . "\n";
-        echo '<meta name="twitter:title" content="' . esc_attr($twitter_title) . '" />' . "\n";
-        if (!empty($twitter_desc)) {
-            echo '<meta name="twitter:description" content="' . esc_attr($twitter_desc) . '" />' . "\n";
-        }
-        if (!empty($twitter_image)) {
-            echo '<meta name="twitter:image" content="' . esc_url($twitter_image) . '" />' . "\n";
-        }
+        (new Schema_Injector())->output_frontend_seo_tags();
     }
 
     public function filter_document_title(string $title): string {
-        if (is_singular()) {
-            $post_id = get_the_ID();
-            if ($post_id) {
-                $is_other_seo = defined('WPSEO_VERSION') || defined('RANK_MATH_VERSION') || defined('AIOSEO_VERSION');
-                if (!$is_other_seo) {
-                    $custom_title = (string) get_post_meta($post_id, '_omni_ai_seo_title', true);
-                    if (!empty($custom_title)) {
-                        return esc_html($custom_title);
-                    }
-                }
-            }
-        }
-        return $title;
+        return (new Schema_Injector())->filter_document_title($title);
     }
 
     public function filter_document_title_parts(array $parts): array {
-        if (is_singular()) {
-            $post_id = get_the_ID();
-            if ($post_id) {
-                $is_other_seo = defined('WPSEO_VERSION') || defined('RANK_MATH_VERSION') || defined('AIOSEO_VERSION');
-                if (!$is_other_seo) {
-                    $custom_title = (string) get_post_meta($post_id, '_omni_ai_seo_title', true);
-                    if (!empty($custom_title)) {
-                        $parts['title'] = esc_html($custom_title);
-                    }
-                }
-            }
-        }
-        return $parts;
+        return (new Schema_Injector())->filter_document_title_parts($parts);
     }
 
     /* -------------------------------------------------------------
@@ -2941,7 +3065,7 @@ class Ranking_Module implements Module_Interface {
             'methods'             => \WP_REST_Server::CREATABLE,
             'callback'            => [$this, 'handle_rest_save_settings'],
             'permission_callback' => function () {
-                return current_user_can('manage_options') || current_user_can('edit_posts');
+                return current_user_can('manage_options');
             },
         ]);
 
@@ -2998,24 +3122,11 @@ class Ranking_Module implements Module_Interface {
         ]);
 
         // سرور MCP (Model Context Protocol) برای اتصال مستقیم دستیارهای هوش مصنوعی (Grok, Claude Desktop, Cursor, Antigravity)
-        $mcp_route_args = [
-            'methods'             => ['GET', 'POST', 'OPTIONS', 'HEAD', 'DELETE'],
-            'callback'            => [$this, 'handle_rest_mcp'],
-            'permission_callback' => '__return_true',
-        ];
-        register_rest_route('omni-ai/v1', '/mcp', $mcp_route_args);
-        register_rest_route('omni-ai/v1', '/mcp/(?P<subpath>.*)', $mcp_route_args);
-
-        // گزارش لاگ درخواست‌های ارسالی به سرور MCP (جهت عیب‌یابی اتصال کلاینت‌ها مانند Grok)
-        register_rest_route('omni-ai/v1', '/mcp-logs', [
-            'methods'             => ['GET'],
-            'callback'            => [$this, 'handle_rest_mcp_logs'],
-            'permission_callback' => '__return_true',
-        ]);
+        (new Mcp_Server())->register_routes();
 
         // همگام‌سازی، تثبیت ۶ دسته استاندارد و حذف دسته‌های اضافی
         register_rest_route('omni-ai/v1', '/sync-categories', [
-            'methods'             => ['GET', 'POST'],
+            'methods'             => \WP_REST_Server::CREATABLE,
             'callback'            => function(): \WP_REST_Response {
                 $result = self::sync_canonical_categories();
                 $all = get_categories(['hide_empty' => false]);
@@ -3023,18 +3134,20 @@ class Ranking_Module implements Module_Interface {
                     'success'    => true,
                     'result'     => $result,
                     'categories' => $all,
-                ], 200, [
-                    'Access-Control-Allow-Origin' => '*',
-                    'Content-Type'                => 'application/json; charset=utf-8',
-                ]);
+                ], 200);
             },
-            'permission_callback' => '__return_true',
+            'permission_callback' => function () {
+                return current_user_can('manage_options');
+            },
         ]);
     }
 
     public function handle_rest_get_modal(\WP_REST_Request $request): \WP_REST_Response {
         try {
             $post_id = (int) $request->get_param('id');
+            if (!$post_id || !current_user_can('edit_post', $post_id)) {
+                return new \WP_REST_Response(['success' => false, 'message' => 'دسترسی غیرمجاز.'], 403);
+            }
             $post = get_post($post_id);
             if (!$post) {
                 return new \WP_REST_Response(['success' => false, 'message' => 'نوشته یافت نشد.'], 404);
@@ -3061,6 +3174,9 @@ class Ranking_Module implements Module_Interface {
     public function handle_rest_reanalyze(\WP_REST_Request $request): \WP_REST_Response {
         try {
             $post_id = (int) $request->get_param('id');
+            if (!$post_id || !current_user_can('edit_post', $post_id)) {
+                return new \WP_REST_Response(['success' => false, 'message' => 'دسترسی غیرمجاز.'], 403);
+            }
             $post = get_post($post_id);
             if (!$post) {
                 return new \WP_REST_Response(['success' => false, 'message' => 'نوشته یافت نشد.'], 404);
@@ -3097,40 +3213,37 @@ class Ranking_Module implements Module_Interface {
         }
     }
 
-    public function handle_rest_get_posts(\WP_REST_Request $request): \WP_REST_Response {
-        $search       = sanitize_text_field($request->get_param('search') ?? '');
-        $score_filter = sanitize_text_field($request->get_param('score_filter') ?? 'all');
-        $min_score    = $request->get_param('min_score') !== null ? (int) $request->get_param('min_score') : 0;
-        $max_score    = $request->get_param('max_score') !== null ? (int) $request->get_param('max_score') : 100;
-        $metric       = sanitize_text_field($request->get_param('metric') ?? 'avg');
-        $order        = strtolower(sanitize_text_field($request->get_param('order') ?? 'asc'));
-        $order_by     = sanitize_text_field($request->get_param('order_by') ?? 'score');
-        $status       = sanitize_text_field($request->get_param('status') ?? 'publish');
-        $page         = max(1, (int) ($request->get_param('page') ?? 1));
-        $per_page     = max(1, min(100, (int) ($request->get_param('per_page') ?? 15)));
+    /**
+     * Get or calculate cached global site summary statistics using a 1-hour WordPress transient.
+     *
+     * @return array
+     */
+    public function get_cached_site_summary_stats(): array {
+        $transient_key = 'omni_ai_ranking_summary_stats';
+        $stats = get_transient($transient_key);
+        if (is_array($stats) && isset($stats['site_avg'], $stats['critical_count'], $stats['warning_count'], $stats['good_count'])) {
+            return $stats;
+        }
 
-        $query_args = [
+        $all_posts = get_posts([
             'post_type'      => 'post',
-            'post_status'    => ($status === 'all') ? ['publish', 'draft', 'pending'] : $status,
+            'post_status'    => ['publish', 'draft', 'pending'],
             'posts_per_page' => -1,
-            's'              => $search,
-        ];
+            'fields'         => 'ids',
+        ]);
 
-        $all_posts = get_posts($query_args);
-
-        $items = [];
+        $total_all = count($all_posts);
         $total_score_sum = 0;
         $critical_count  = 0;
         $warning_count   = 0;
         $good_count      = 0;
 
-        foreach ($all_posts as $p) {
-            $ratings = $this->get_post_ranking($p->ID);
-            $avg = (int) ($ratings['avg_score'] ?? 0);
-            $seo = (int) ($ratings['seo']['score'] ?? 0);
-            $aeo = (int) ($ratings['aeo']['score'] ?? 0);
-            $geo = (int) ($ratings['geo']['score'] ?? 0);
-            $readability = (int) ($ratings['readability']['score'] ?? 0);
+        foreach ($all_posts as $post_id) {
+            $avg = (int) get_post_meta($post_id, '_omni_ranking_avg_score', true);
+            if ($avg <= 0) {
+                $ratings = $this->get_post_ranking((int) $post_id);
+                $avg = (int) ($ratings['avg_score'] ?? 0);
+            }
 
             $total_score_sum += $avg;
             if ($avg < 50) {
@@ -3140,84 +3253,164 @@ class Ranking_Module implements Module_Interface {
             } else {
                 $good_count++;
             }
+        }
 
-            // فیلتر درصد
+        $site_avg = $total_all > 0 ? round($total_score_sum / $total_all) : 0;
+
+        $stats = [
+            'total_all'      => $total_all,
+            'site_avg'       => $site_avg,
+            'critical_count' => $critical_count,
+            'warning_count'  => $warning_count,
+            'good_count'     => $good_count,
+        ];
+
+        set_transient($transient_key, $stats, HOUR_IN_SECONDS);
+        return $stats;
+    }
+
+    /**
+     * Invalidate cached ranking summary stats transient.
+     */
+    public function invalidate_summary_stats(): void {
+        delete_transient('omni_ai_ranking_summary_stats');
+    }
+
+    public function handle_rest_get_posts(\WP_REST_Request $request): \WP_REST_Response {
+        $search       = sanitize_text_field($request->get_param('search') ?? '');
+        $score_filter = sanitize_text_field($request->get_param('score_filter') ?? 'all');
+        $min_score    = $request->get_param('min_score') !== null ? (int) $request->get_param('min_score') : 0;
+        $max_score    = $request->get_param('max_score') !== null ? (int) $request->get_param('max_score') : 100;
+        $metric       = sanitize_text_field($request->get_param('metric') ?? 'avg');
+        $order        = strtoupper(sanitize_text_field($request->get_param('order') ?? 'asc')) === 'DESC' ? 'DESC' : 'ASC';
+        $order_by     = sanitize_text_field($request->get_param('order_by') ?? 'score');
+        $status       = sanitize_text_field($request->get_param('status') ?? 'publish');
+        $page         = max(1, (int) ($request->get_param('page') ?? 1));
+        $per_page     = max(1, min(100, (int) ($request->get_param('per_page') ?? 15)));
+
+        $metric_meta_map = [
+            'avg'         => '_omni_ranking_avg_score',
+            'seo'         => '_omni_ranking_seo_score',
+            'aeo'         => '_omni_ranking_aeo_score',
+            'geo'         => '_omni_ranking_geo_score',
+            'readability' => '_omni_ranking_readability_score',
+        ];
+        $metric_key = $metric_meta_map[$metric] ?? '_omni_ranking_avg_score';
+
+        $query_args = [
+            'post_type'      => 'post',
+            'post_status'    => ($status === 'all') ? ['publish', 'draft', 'pending'] : $status,
+            'posts_per_page' => $per_page,
+            'paged'          => $page,
+            's'              => $search,
+        ];
+
+        $meta_query = [];
+        if ($score_filter === 'under_50') {
+            $meta_query[] = [
+                'key'     => $metric_key,
+                'value'   => 50,
+                'compare' => '<',
+                'type'    => 'NUMERIC',
+            ];
+        } elseif ($score_filter === '50_to_79') {
+            $meta_query[] = [
+                'key'     => $metric_key,
+                'value'   => [50, 79],
+                'compare' => 'BETWEEN',
+                'type'    => 'NUMERIC',
+            ];
+        } elseif ($score_filter === 'over_80') {
+            $meta_query[] = [
+                'key'     => $metric_key,
+                'value'   => 80,
+                'compare' => '>=',
+                'type'    => 'NUMERIC',
+            ];
+        } elseif ($score_filter === 'custom') {
+            $meta_query[] = [
+                'key'     => $metric_key,
+                'value'   => [$min_score, $max_score],
+                'compare' => 'BETWEEN',
+                'type'    => 'NUMERIC',
+            ];
+        }
+
+        if (!empty($meta_query)) {
+            $query_args['meta_query'] = $meta_query;
+        }
+
+        if ($order_by === 'score') {
+            $query_args['meta_key'] = $metric_key;
+            $query_args['orderby']  = 'meta_value_num';
+            $query_args['order']    = $order;
+        } elseif ($order_by === 'title') {
+            $query_args['orderby'] = 'title';
+            $query_args['order']   = $order;
+        } else {
+            $query_args['orderby'] = 'ID';
+            $query_args['order']   = $order;
+        }
+
+        $query = new \WP_Query($query_args);
+        $paged_posts = $query->posts;
+
+        $items = [];
+        foreach ($paged_posts as $p) {
+            $ratings = $this->get_post_ranking($p->ID);
+            $avg = (int) ($ratings['avg_score'] ?? 0);
+            $seo = (int) ($ratings['seo']['score'] ?? 0);
+            $aeo = (int) ($ratings['aeo']['score'] ?? 0);
+            $geo = (int) ($ratings['geo']['score'] ?? 0);
+            $readability = (int) ($ratings['readability']['score'] ?? 0);
+
             $target_score = $avg;
             if ($metric === 'seo') $target_score = $seo;
             elseif ($metric === 'aeo') $target_score = $aeo;
             elseif ($metric === 'geo') $target_score = $geo;
             elseif ($metric === 'readability') $target_score = $readability;
 
-            $include = true;
-            if ($score_filter === 'under_50' && $target_score >= 50) {
-                $include = false;
-            } elseif ($score_filter === '50_to_79' && ($target_score < 50 || $target_score >= 80)) {
-                $include = false;
-            } elseif ($score_filter === 'over_80' && $target_score < 80) {
-                $include = false;
-            } elseif ($score_filter === 'custom' && ($target_score < $min_score || $target_score > $max_score)) {
-                $include = false;
-            }
+            $categories = get_the_category($p->ID);
+            $cat_names = !empty($categories) ? wp_list_pluck($categories, 'name') : [];
 
-            if ($include) {
-                $categories = get_the_category($p->ID);
-                $cat_names = !empty($categories) ? wp_list_pluck($categories, 'name') : [];
-
-                $items[] = [
-                    'id'          => $p->ID,
-                    'title'       => $p->post_title ?: '(بدون عنوان)',
-                    'date'        => get_the_date('Y/m/d', $p->ID),
-                    'status'      => $p->post_status,
-                    'author'      => get_the_author_meta('display_name', $p->post_author),
-                    'categories'  => $cat_names,
-                    'view_url'    => get_permalink($p->ID),
-                    'edit_url'    => get_edit_post_link($p->ID, ''),
-                    'scores'      => [
-                        'avg'         => $avg,
-                        'seo'         => $seo,
-                        'aeo'         => $aeo,
-                        'geo'         => $geo,
-                        'readability' => $readability,
-                    ],
-                    'word_count'  => (int) ($ratings['word_count'] ?? 0),
-                    'target_score'=> $target_score,
-                ];
-            }
+            $items[] = [
+                'id'           => $p->ID,
+                'title'        => $p->post_title ?: '(بدون عنوان)',
+                'date'         => get_the_date('Y/m/d', $p->ID),
+                'status'       => $p->post_status,
+                'author'       => get_the_author_meta('display_name', $p->post_author),
+                'categories'   => $cat_names,
+                'view_url'     => get_permalink($p->ID),
+                'edit_url'     => get_edit_post_link($p->ID, ''),
+                'scores'       => [
+                    'avg'         => $avg,
+                    'seo'         => $seo,
+                    'aeo'         => $aeo,
+                    'geo'         => $geo,
+                    'readability' => $readability,
+                ],
+                'word_count'   => (int) ($ratings['word_count'] ?? 0),
+                'target_score' => $target_score,
+            ];
         }
 
-        // مرتب‌سازی
-        usort($items, function($a, $b) use ($order_by, $order, $metric) {
-            if ($order_by === 'score') {
-                $valA = $a['scores'][$metric] ?? $a['scores']['avg'];
-                $valB = $b['scores'][$metric] ?? $b['scores']['avg'];
-                return $order === 'asc' ? ($valA <=> $valB) : ($valB <=> $valA);
-            } elseif ($order_by === 'title') {
-                return $order === 'asc' ? strcmp($a['title'], $b['title']) : strcmp($b['title'], $a['title']);
-            }
-            return $order === 'asc' ? ($a['id'] <=> $b['id']) : ($b['id'] <=> $a['id']);
-        });
-
-        $total_filtered = count($items);
-        $total_pages    = max(1, (int) ceil($total_filtered / $per_page));
-        $offset         = ($page - 1) * $per_page;
-        $paged_items    = array_slice($items, $offset, $per_page);
-
-        $total_all = count($all_posts);
-        $site_avg  = $total_all > 0 ? round($total_score_sum / $total_all) : 0;
+        $total_filtered = (int) $query->found_posts;
+        $total_pages    = max(1, (int) $query->max_num_pages);
+        $cached_stats   = $this->get_cached_site_summary_stats();
 
         return new \WP_REST_Response([
             'success'      => true,
-            'posts'        => $paged_items,
+            'posts'        => $items,
             'total'        => $total_filtered,
             'total_pages'  => $total_pages,
             'page'         => $page,
             'per_page'     => $per_page,
             'summary'      => [
-                'total_all'       => $total_all,
-                'site_avg'        => $site_avg,
-                'critical_count'  => $critical_count,
-                'warning_count'   => $warning_count,
-                'good_count'      => $good_count,
+                'total_all'       => $cached_stats['total_all'] ?? $total_filtered,
+                'site_avg'        => $cached_stats['site_avg'],
+                'critical_count'  => $cached_stats['critical_count'],
+                'warning_count'   => $cached_stats['warning_count'],
+                'good_count'      => $cached_stats['good_count'],
             ],
         ], 200);
     }
@@ -3233,6 +3426,7 @@ class Ranking_Module implements Module_Interface {
             $this->analyze_and_save_post($p->ID);
             $analyzed++;
         }
+        $this->invalidate_summary_stats();
 
         return new \WP_REST_Response([
             'success'  => true,
@@ -3287,16 +3481,31 @@ class Ranking_Module implements Module_Interface {
             'enable_mcp_server'      => true,
         ];
         $saved = get_option('omni_ai_ranking_settings', []);
-        $settings = wp_parse_args(is_array($saved) ? $saved : [], $defaults);
+        $saved_arr = is_array($saved) ? $saved : [];
+        $settings = wp_parse_args($saved_arr, $defaults);
 
         $mcp_url = rest_url('omni-ai/v1/mcp');
+        $mcp_server_entry = [
+            'url'  => $mcp_url,
+            'type' => 'http',
+        ];
+
+        if (current_user_can('manage_options')) {
+            if (empty($settings['mcp_api_token'])) {
+                $settings['mcp_api_token'] = wp_generate_password(32, false, false);
+                $saved_arr['mcp_api_token'] = $settings['mcp_api_token'];
+                update_option('omni_ai_ranking_settings', $saved_arr, false);
+            }
+            $mcp_server_entry['headers'] = [
+                'Authorization' => 'Bearer ' . $settings['mcp_api_token'],
+            ];
+        } else {
+            unset($settings['mcp_api_token']);
+        }
 
         $claude_config = [
             'mcpServers' => [
-                'wordpress-omni-ai' => [
-                    'url'  => $mcp_url,
-                    'type' => 'http',
-                ],
+                'wordpress-omni-ai' => $mcp_server_entry,
             ],
         ];
 
@@ -3337,6 +3546,14 @@ class Ranking_Module implements Module_Interface {
         }
 
         $saved = get_option('omni_ai_ranking_settings', []);
+        if (!is_array($saved)) {
+            $saved = [];
+        }
+
+        $mcp_token = !empty($saved['mcp_api_token']) ? (string) $saved['mcp_api_token'] : '';
+        if ($mcp_token === '' || !empty($params['regenerate_mcp_token'])) {
+            $mcp_token = wp_generate_password(32, false, false);
+        }
 
         $bots = $params['ai_bots'] ?? ($saved['ai_bots'] ?? []);
         if (!is_array($bots)) {
@@ -3382,6 +3599,7 @@ class Ranking_Module implements Module_Interface {
             'enable_ai_bots_manager' => !empty($params['enable_ai_bots_manager']),
             'ai_bots'                => $clean_bots,
             'enable_mcp_server'      => !empty($params['enable_mcp_server']),
+            'mcp_api_token'          => $mcp_token,
             'custom_site_url'        => $custom_site_url,
         ];
 
@@ -3408,1279 +3626,61 @@ class Ranking_Module implements Module_Interface {
         ], 200);
     }
 
-    /* --- AI Bots Manager (robots.txt filter & REST API) --- */
+    /* --- AI Bots Manager & LLMs.txt Handlers (Delegated to Llms_Txt_Manager) --- */
 
     public function get_full_robots_content(): string {
-        $settings = get_option('omni_ai_ranking_settings', []);
-        $site_url = !empty($settings['custom_site_url']) ? rtrim($settings['custom_site_url'], '/') : rtrim($this->get_effective_site_url($settings), '/');
-
-        $lines = [
-            'User-agent: *',
-            'Disallow: /wp-admin/',
-            'Allow: /wp-admin/admin-ajax.php',
-            '',
-            'Sitemap: ' . $site_url . '/sitemap_index.xml',
-            'Sitemap: ' . $site_url . '/sitemap.xml',
-            '',
-        ];
-        $base = implode("\n", $lines);
-
-        if (!empty($settings['enable_ai_bots_manager'])) {
-            $preview = $this->generate_ai_robots_preview($settings);
-            return $base . "\n" . $preview . "\n";
-        }
-
-        return $base;
+        return (new Llms_Txt_Manager())->get_full_robots_content();
     }
 
     public function generate_ai_robots_preview(array $settings): string {
-        if (empty($settings['enable_ai_bots_manager'])) {
-            return "# مدیریت ربات‌های هوش مصنوعی غیرفعال است (قوانین سفارشی در robots.txt درج نمی‌شود).";
-        }
-
-        $bots = $settings['ai_bots'] ?? [];
-        $out  = "# =============================================================\n";
-        $out .= "# Omni AI Suite - AI Bots & LLM Web Crawlers Directives\n";
-        $out .= "# Generated automatically based on your AI Bots Manager settings\n";
-        $out .= "# =============================================================\n\n";
-
-        foreach ($bots as $bot => $action) {
-            $out .= "User-agent: {$bot}\n";
-            $out .= ($action === 'allow') ? "Allow: /\n\n" : "Disallow: /\n\n";
-        }
-
-        return trim($out);
+        return (new Llms_Txt_Manager())->generate_ai_robots_preview($settings);
     }
 
     public function filter_robots_txt($output = '', $public = true): string {
-        $output   = (string) $output;
-        $settings = get_option('omni_ai_ranking_settings', []);
-        if (empty($settings['enable_ai_bots_manager'])) {
-            return $output;
-        }
-
-        $preview = $this->generate_ai_robots_preview($settings);
-        return $output . "\n\n" . $preview . "\n";
+        return (new Llms_Txt_Manager())->filter_robots_txt($output, $public);
     }
-
-    /* --- MCP (Model Context Protocol) JSON-RPC 2.0 Server --- */
-
-    public function handle_rest_mcp_logs(\WP_REST_Request $request): \WP_REST_Response {
-        $logs = get_option('omni_mcp_traffic_logs', []);
-        return new \WP_REST_Response([
-            'status' => 'active',
-            'count'  => is_array($logs) ? count($logs) : 0,
-            'logs'   => is_array($logs) ? $logs : [],
-        ], 200, [
-            'Access-Control-Allow-Origin' => '*',
-            'Content-Type'                => 'application/json; charset=utf-8',
-        ]);
-    }
-
-    public function handle_rest_mcp(\WP_REST_Request $request): \WP_REST_Response {
-        // ۱. ثبت ترافیک ورودی سرور جهت عیب‌یابی اتصال کلاینت‌ها (مانند Grok Connectors)
-        $raw_body = $request->get_body();
-        $headers  = function_exists('getallheaders') ? getallheaders() : [];
-        $log_entry = [
-            'time'       => current_time('mysql'),
-            'ip'         => $_SERVER['REMOTE_ADDR'] ?? '',
-            'method'     => $request->get_method(),
-            'uri'        => $_SERVER['REQUEST_URI'] ?? '',
-            'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? '',
-            'headers'    => $headers,
-            'body'       => mb_substr($raw_body, 0, 1000, 'UTF-8'),
-        ];
-        $logs = get_option('omni_mcp_traffic_logs', []);
-        if (!is_array($logs)) { $logs = []; }
-        array_unshift($logs, $log_entry);
-        if (count($logs) > 40) { $logs = array_slice($logs, 0, 40); }
-        update_option('omni_mcp_traffic_logs', $logs, false);
-
-        $default_cors = [
-            'Access-Control-Allow-Origin'  => '*',
-            'Access-Control-Allow-Methods' => 'GET, POST, OPTIONS, HEAD, DELETE',
-            'Access-Control-Allow-Headers' => 'Content-Type, Authorization, X-Requested-With, Mcp-Session-Id, MCP-Protocol-Version, mcp-session-id, mcp-protocol-version, Accept, Origin',
-            'Access-Control-Expose-Headers'=> 'Mcp-Session-Id, MCP-Protocol-Version, mcp-session-id, mcp-protocol-version, Link',
-            'mcp-session-id'               => 'omni-ai-mcp-session',
-            'mcp-protocol-version'         => '2026-07-28',
-        ];
-
-        $settings = get_option('omni_ai_ranking_settings', []);
-        $enabled  = $settings['enable_mcp_server'] ?? true;
-        if (!$enabled) {
-            return new \WP_REST_Response([
-                'jsonrpc' => '2.0',
-                'error'   => ['code' => -32600, 'message' => 'MCP Server is currently disabled in plugin settings.'],
-            ], 403, $default_cors);
-        }
-
-        $http_method = strtoupper($request->get_method());
-        if ($http_method === 'OPTIONS' || $http_method === 'HEAD') {
-            return new \WP_REST_Response(null, 200, array_merge($default_cors, [
-                'Allow' => 'GET, POST, OPTIONS, HEAD, DELETE',
-            ]));
-        }
-
-        if ($http_method === 'DELETE') {
-            return new \WP_REST_Response([
-                'status'  => 'closed',
-                'message' => 'MCP session closed.',
-            ], 200, $default_cors);
-        }
-
-        if ($http_method === 'GET') {
-            $accept = $request->get_header('accept') ?: '';
-            if (strpos($accept, 'text/event-stream') !== false) {
-                // پشتیبانی کامل و پایدار از Server-Sent Events (SSE)
-                if (function_exists('apache_setenv')) {
-                    @apache_setenv('no-gzip', '1');
-                }
-                @ini_set('zlib.output_compression', '0');
-                @ini_set('implicit_flush', '1');
-                @set_time_limit(180);
-                @ignore_user_abort(true);
-
-                header('Content-Type: text/event-stream; charset=utf-8');
-                header('Cache-Control: no-cache, no-transform, no-store');
-                header('Connection: keep-alive');
-                header('X-Accel-Buffering: no');
-                header('Access-Control-Allow-Origin: *');
-                header('mcp-session-id: omni-ai-mcp-session');
-                header('mcp-protocol-version: 2026-07-28');
-
-                echo "event: endpoint\n";
-                echo "data: " . rest_url('omni-ai/v1/mcp') . "\n\n";
-                if (function_exists('ob_flush')) { @ob_flush(); }
-                flush();
-
-                // نگه‌داشتن ارتباط زنده با ارسال ضربان‌های متناوب تا زمان قطع شدن اتصال توسط کلاینت
-                $start = time();
-                while (time() - $start < 120) {
-                    if (connection_aborted() || connection_status() !== CONNECTION_NORMAL) {
-                        break;
-                    }
-                    sleep(2);
-                    echo ": keepalive\n\n";
-                    if (function_exists('ob_flush')) { @ob_flush(); }
-                    flush();
-                }
-                exit;
-            }
-
-            return new \WP_REST_Response([
-                'jsonrpc'         => '2.0',
-                'name'            => 'omni-ai-wordpress-mcp',
-                'version'         => '1.0.0',
-                'protocolVersion' => '2026-07-28',
-                'status'          => 'active',
-                'description'     => 'Official Model Context Protocol (MCP) Server for ' . get_bloginfo('name'),
-                'capabilities'    => [
-                    'tools'     => ['listChanged' => false],
-                    'resources' => ['subscribe' => false, 'listChanged' => false],
-                    'prompts'   => ['listChanged' => false],
-                    'logging'   => new \stdClass(),
-                ],
-                'serverInfo'      => [
-                    'name'    => 'omni-ai-wordpress-mcp',
-                    'version' => '1.0.0',
-                ],
-                'endpoint'        => rest_url('omni-ai/v1/mcp'),
-            ], 200, $default_cors);
-        }
-
-        // بررسی و پارس دقیق JSON-RPC
-        $body = $request->get_json_params();
-        if (empty($body) && !empty($raw_body)) {
-            $decoded = json_decode($raw_body, true);
-            if (is_array($decoded)) {
-                $body = $decoded;
-            }
-        }
-        if (!is_array($body)) {
-            $body = [];
-        }
-
-        // پشتیبانی از Batch JSON-RPC
-        if (isset($body[0]) && is_array($body[0])) {
-            $batch_responses = [];
-            foreach ($body as $single_req) {
-                if (is_array($single_req)) {
-                    $batch_responses[] = $this->dispatch_single_mcp_message($single_req);
-                }
-            }
-            return new \WP_REST_Response($batch_responses, 200, $default_cors);
-        }
-
-        $res = $this->dispatch_single_mcp_message($body);
-        return new \WP_REST_Response($res, 200, $default_cors);
-    }
-
-    private function dispatch_single_mcp_message(array $body): array {
-        $id     = $body['id'] ?? 1;
-        $method = $body['method'] ?? '';
-        $params = $body['params'] ?? [];
-
-        switch ($method) {
-            case 'ping':
-                return [
-                    'jsonrpc' => '2.0',
-                    'id'      => $id,
-                    'result'  => new \stdClass(),
-                ];
-
-            case 'notifications/initialized':
-            case 'initialized':
-                return [
-                    'jsonrpc' => '2.0',
-                    'result'  => new \stdClass(),
-                ];
-
-            case 'roots/list':
-                return [
-                    'jsonrpc' => '2.0',
-                    'id'      => $id,
-                    'result'  => [
-                        'roots' => [],
-                    ],
-                ];
-
-            case 'logging/setLevel':
-                return [
-                    'jsonrpc' => '2.0',
-                    'id'      => $id,
-                    'result'  => new \stdClass(),
-                ];
-
-            case 'prompts/list':
-                return [
-                    'jsonrpc' => '2.0',
-                    'id'      => $id,
-                    'result'  => [
-                        'prompts' => [],
-                    ],
-                ];
-
-            case 'server/discover':
-                return [
-                    'jsonrpc' => '2.0',
-                    'id'      => $id,
-                    'result'  => [
-                        'resultType'        => 'complete',
-                        'supportedVersions' => [
-                            '2026-07-28',
-                            '2025-11-25',
-                            '2025-06-18',
-                            '2024-11-05',
-                        ],
-                        'protocolVersion'   => '2026-07-28',
-                        'capabilities'      => [
-                            'tools'     => ['listChanged' => false],
-                            'resources' => ['subscribe' => false, 'listChanged' => false],
-                            'prompts'   => ['listChanged' => false],
-                        ],
-                        'serverInfo'        => [
-                            'name'    => 'omni-ai-wordpress-mcp',
-                            'version' => '1.0.0',
-                        ],
-                        '_meta'             => [
-                            'io.modelcontextprotocol/serverInfo' => [
-                                'name'    => 'omni-ai-wordpress-mcp',
-                                'version' => '1.0.0',
-                            ],
-                        ],
-                        'instructions'      => 'Official Omni AI Suite WordPress Model Context Protocol Server for managing articles, content ranking, and automated publishing.',
-                        'ttlMs'             => 3600000,
-                        'cacheScope'        => 'public',
-                    ],
-                ];
-
-            case 'initialize':
-                $client_version = $params['protocolVersion'] ?? '2024-11-05';
-                return [
-                    'jsonrpc' => '2.0',
-                    'id'      => $id,
-                    'result'  => [
-                        'protocolVersion' => $client_version,
-                        'capabilities'    => [
-                            'tools'     => ['listChanged' => false],
-                            'resources' => ['subscribe' => false, 'listChanged' => false],
-                            'prompts'   => ['listChanged' => false],
-                            'logging'   => new \stdClass(),
-                        ],
-                        'serverInfo'      => [
-                            'name'    => 'omni-ai-wordpress-mcp',
-                            'version' => '1.0.0',
-                        ],
-                    ],
-                ];
-
-            case 'tools/list':
-                return [
-                    'jsonrpc' => '2.0',
-                    'id'      => $id,
-                    'result'  => [
-                        'tools' => [
-                            [
-                                'name'        => 'search_posts',
-                                'title'       => 'Search Posts',
-                                'description' => 'Search published WordPress articles by keyword and limit. (جستجو در مقالات سایت)',
-                                'inputSchema' => [
-                                    'type'       => 'object',
-                                    'properties' => [
-                                        'query' => ['type' => 'string', 'description' => 'Search term or keyword'],
-                                        'limit' => ['type' => 'integer', 'description' => 'Maximum number of articles to return (default 5)'],
-                                    ],
-                                    'required'   => [],
-                                ],
-                            ],
-                            [
-                                'name'        => 'get_post',
-                                'title'       => 'Get Post Content',
-                                'description' => 'Fetch full structured text content of a post by ID. (دریافت متن کامل نوشته)',
-                                'inputSchema' => [
-                                    'type'       => 'object',
-                                    'properties' => [
-                                        'id' => ['type' => 'integer', 'description' => 'Post ID'],
-                                    ],
-                                    'required'   => ['id'],
-                                ],
-                            ],
-                            [
-                                'name'        => 'get_site_summary',
-                                'title'       => 'Get Site Summary',
-                                'description' => 'Get site summary, topics, categories, and structure for AI models. (خلاصه سایت و موضوعات)',
-                                'inputSchema' => [
-                                    'type'       => 'object',
-                                    'properties' => new \stdClass(),
-                                    'required'   => [],
-                                ],
-                            ],
-                            [
-                                'name'        => 'get_content_ranking',
-                                'title'       => 'Get Content Ranking',
-                                'description' => 'Evaluate post readiness for AI engines (SEO, AEO, GEO) with improvement tips. (ارزیابی رتبه محتوا)',
-                                'inputSchema' => [
-                                    'type'       => 'object',
-                                    'properties' => [
-                                        'id' => ['type' => 'integer', 'description' => 'Post ID'],
-                                    ],
-                                    'required'   => ['id'],
-                                ],
-                            ],
-                            [
-                                'name'        => 'create_post',
-                                'title'       => 'Create or Publish Post',
-                                'description' => 'Create or publish a new article in WordPress following SEO/AEO publishing rules (English URL slug, complete image metadata with alt text, duplicate prevention, and AI ranking calculation).',
-                                'inputSchema' => [
-                                    'type'       => 'object',
-                                    'properties' => [
-                                        'title'             => ['type' => 'string', 'description' => 'Article title (عنوان مقاله)'],
-                                        'content'           => ['type' => 'string', 'description' => 'Full structured content with H2, H3 headings, paragraphs, and bullet points'],
-                                        'slug'              => ['type' => 'string', 'description' => 'Mandatory rule: English URL slug in kebab-case format (e.g. ai-agents-guide-2026). Must contain ONLY English lowercase letters, numbers, and hyphens.'],
-                                        'status'            => ['type' => 'string', 'enum' => ['draft', 'publish', 'pending'], 'description' => 'Publication status: draft or publish. Default: draft'],
-                                        'excerpt'           => ['type' => 'string', 'description' => 'Meta description / excerpt (120-160 characters for SEO search snippet)'],
-                                        'category_names'    => [
-                                            'type'        => 'array',
-                                            'items'       => [
-                                                'type' => 'string',
-                                                'enum' => [
-                                                    'تازه‌ها و ترندهای فناوری',
-                                                    'توسعه و برنامه‌نویسی',
-                                                    'ابزارها و بهره‌وری',
-                                                    'شبکه، وب و API',
-                                                    'داده و ساختار',
-                                                    'امنیت کاربردی',
-                                                ],
-                                            ],
-                                            'description' => 'Mandatory rule: Select from the 6 fixed canonical categories ONLY. No new categories are allowed: 1) تازه‌ها و ترندهای فناوری, 2) توسعه و برنامه‌نویسی, 3) ابزارها و بهره‌وری, 4) شبکه، وب و API, 5) داده و ساختار, 6) امنیت کاربردی.',
-                                        ],
-                                        'tags'              => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Relevant semantic tags (at least 3 recommended)'],
-                                        'image_base64'      => ['type' => 'string', 'description' => 'Optional Base64 encoded featured image string'],
-                                        'image_filename'    => ['type' => 'string', 'description' => 'Optional featured image filename in English (e.g. ai-trends.jpg)'],
-                                        'image_alt'         => ['type' => 'string', 'description' => 'Mandatory rule: Alternative text (Alt) for the featured image describing its visual content for SEO and accessibility (متن جایگزین تصویر)'],
-                                        'image_title'       => ['type' => 'string', 'description' => 'Media library title for the image'],
-                                        'image_caption'     => ['type' => 'string', 'description' => 'Caption text displayed beneath the image'],
-                                        'image_description' => ['type' => 'string', 'description' => 'Detailed description of the image in media library'],
-                                        'allow_duplicate'   => ['type' => 'boolean', 'description' => 'Set to true to bypass duplicate title and content checks. Default: false'],
-                                    ],
-                                    'required'   => ['title', 'content'],
-                                ],
-                            ],
-                            [
-                                'name'        => 'set_featured_image',
-                                'title'       => 'Set Featured Image',
-                                'description' => 'Upload image from Base64 and assign as featured image to a post with complete metadata (Alt text, title, caption, and description).',
-                                'inputSchema' => [
-                                    'type'       => 'object',
-                                    'properties' => [
-                                        'post_id'           => ['type' => 'integer', 'description' => 'Target Post ID'],
-                                        'image_base64'      => ['type' => 'string', 'description' => 'Base64 image data string'],
-                                        'filename'          => ['type' => 'string', 'description' => 'English filename like ai-header.jpg'],
-                                        'image_alt'         => ['type' => 'string', 'description' => 'Mandatory rule: Image Alt text for SEO and accessibility (متن جایگزین تصویر)'],
-                                        'image_title'       => ['type' => 'string', 'description' => 'Image Title in WordPress media library'],
-                                        'image_caption'     => ['type' => 'string', 'description' => 'Image Caption'],
-                                        'image_description' => ['type' => 'string', 'description' => 'Detailed description in media library'],
-                                    ],
-                                    'required'   => ['post_id', 'image_base64'],
-                                ],
-                            ],
-                            [
-                                'name'        => 'sync_categories',
-                                'title'       => 'Sync & Clean Categories',
-                                'description' => 'تثبیت ۶ دسته‌بندی اصلی و استاندارد وبلاگ، انتقال نوشته‌ها و حذف دسته‌های قدیمی و نامعتبر.',
-                                'inputSchema' => [
-                                    'type'       => 'object',
-                                    'properties' => new \stdClass(),
-                                ],
-                            ],
-                        ],
-                    ],
-                ];
-
-            case 'tools/call':
-                $tool_name = $params['name'] ?? '';
-                $tool_args = $params['arguments'] ?? [];
-                $result_text = $this->execute_mcp_tool($tool_name, $tool_args);
-
-                return [
-                    'jsonrpc' => '2.0',
-                    'id'      => $id,
-                    'result'  => [
-                        'content' => [
-                            [
-                                'type' => 'text',
-                                'text' => $result_text,
-                            ],
-                        ],
-                    ],
-                ];
-
-            case 'resources/list':
-                return [
-                    'jsonrpc' => '2.0',
-                    'id'      => $id,
-                    'result'  => [
-                        'resources' => [
-                            [
-                                'uri'         => 'omni://llms.txt',
-                                'name'        => 'LLMS.txt Site Summary',
-                                'mimeType'    => 'text/markdown',
-                                'description' => 'استاندارد خلاصه سایت برای مدل‌های زبانی',
-                            ],
-                            [
-                                'uri'         => 'omni://llms-full.txt',
-                                'name'        => 'LLMS-Full.txt Full Content',
-                                'mimeType'    => 'text/markdown',
-                                'description' => 'محتوای کامل متنی مقالات اخیر برای هوش مصنوعی',
-                            ],
-                        ],
-                    ],
-                ];
-
-            case 'resources/templates/list':
-                return [
-                    'jsonrpc' => '2.0',
-                    'id'      => $id,
-                    'result'  => [
-                        'resourceTemplates' => [],
-                    ],
-                ];
-
-            case 'resources/read':
-                $uri  = $params['uri'] ?? '';
-                $text = '';
-                if ($uri === 'omni://llms.txt') {
-                    $text = $this->generate_llms_content(false);
-                } elseif ($uri === 'omni://llms-full.txt') {
-                    $text = $this->generate_llms_content(true);
-                } else {
-                    return [
-                        'jsonrpc' => '2.0',
-                        'id'      => $id,
-                        'error'   => ['code' => -32602, 'message' => 'Resource URI not found.'],
-                    ];
-                }
-
-                return [
-                    'jsonrpc' => '2.0',
-                    'id'      => $id,
-                    'result'  => [
-                        'contents' => [
-                            [
-                                'uri'      => $uri,
-                                'mimeType' => 'text/markdown',
-                                'text'     => $text,
-                            ],
-                        ],
-                    ],
-                ];
-
-            default:
-                if (!empty($method) && strpos($method, 'notifications/') === 0) {
-                    return [
-                        'jsonrpc' => '2.0',
-                        'result'  => new \stdClass(),
-                    ];
-                }
-
-                return [
-                    'jsonrpc' => '2.0',
-                    'id'      => $id,
-                    'error'   => ['code' => -32601, 'message' => "Method '{$method}' not supported."],
-                ];
-        }
-    }
-
-    private function execute_mcp_tool(string $name, array $args): string {
-        switch ($name) {
-            case 'search_posts':
-                $query = sanitize_text_field($args['query'] ?? '');
-                $limit = max(1, min(20, (int) ($args['limit'] ?? 5)));
-                $posts = get_posts([
-                    'post_type'      => 'post',
-                    'post_status'    => 'publish',
-                    's'              => $query,
-                    'posts_per_page' => $limit,
-                ]);
-
-                if (empty($posts)) {
-                    return "هیچ نوشته‌ای مرتبط با عبارت «{$query}» یافت نشد.";
-                }
-
-                $res = "نتایج جستجو برای «{$query}» (تعداد: " . count($posts) . "):\n\n";
-                foreach ($posts as $p) {
-                    $res .= "• [شناسه: #{$p->ID}] {$p->post_title}\n";
-                    $res .= "  نشانی: " . get_permalink($p->ID) . "\n";
-                    $clean = wp_strip_all_tags($p->post_content);
-                    $res .= "  خلاصه: " . mb_substr($clean, 0, 140, 'UTF-8') . "...\n\n";
-                }
-                return trim($res);
-
-            case 'get_post':
-                $post_id = (int) ($args['id'] ?? 0);
-                $post = get_post($post_id);
-                if (!$post || $post->post_status !== 'publish') {
-                    return "خطا: نوشته با شناسه #{$post_id} یافت نشد یا منتشر نشده است.";
-                }
-
-                $clean_body = wp_strip_all_tags($post->post_content);
-                $clean_body = preg_replace("/[\r\n]{3,}/", "\n\n", trim($clean_body));
-                $cats = wp_get_post_categories($post_id, ['fields' => 'names']);
-
-                $out = "# {$post->post_title}\n\n";
-                $out .= "- شناسه: #{$post->ID}\n";
-                $out .= "- نشانی: " . get_permalink($post->ID) . "\n";
-                $out .= "- تاریخ انتشار: " . get_the_date('Y-m-d', $post->ID) . "\n";
-                if (!empty($cats)) {
-                    $out .= "- موضوعات: " . implode(', ', $cats) . "\n";
-                }
-                $out .= "\n## متن مقاله:\n\n" . $clean_body;
-                return $out;
-
-            case 'get_site_summary':
-                return $this->generate_llms_content(false);
-
-            case 'get_content_ranking':
-                $post_id = (int) ($args['id'] ?? 0);
-                $post = get_post($post_id);
-                if (!$post) {
-                    return "نوشته یافت نشد.";
-                }
-                $r = $this->get_post_ranking($post_id);
-                $out = "ارزیابی رتبه‌بندی محتوا برای: «{$post->post_title}»\n";
-                $out .= "• میانگین کل آمادگی هوش مصنوعی: " . ($r['avg_score'] ?? 0) . "%\n";
-                $out .= "• سئو ارگانیک: " . ($r['seo']['score'] ?? 0) . "%\n";
-                $out .= "• موتور پاسخگو (AEO): " . ($r['aeo']['score'] ?? 0) . "%\n";
-                $out .= "• مدل‌های هوش مصنوعی (GEO): " . ($r['geo']['score'] ?? 0) . "%\n\n";
-
-                if (!empty($r['aeo']['recommendations'])) {
-                    $out .= "توصیه‌های AEO:\n- " . implode("\n- ", $r['aeo']['recommendations']) . "\n\n";
-                }
-                if (!empty($r['geo']['recommendations'])) {
-                    $out .= "توصیه‌های GEO:\n- " . implode("\n- ", $r['geo']['recommendations']) . "\n";
-                }
-                return trim($out);
-
-            case 'create_post':
-                global $wpdb;
-                $title     = sanitize_text_field($args['title'] ?? '');
-                $content   = $args['content'] ?? '';
-                $status    = in_array($args['status'] ?? 'draft', ['draft', 'publish', 'pending'], true) ? $args['status'] : 'draft';
-                $excerpt   = sanitize_textarea_field($args['excerpt'] ?? '');
-                $allow_dup = !empty($args['allow_duplicate']);
-
-                if (empty($title) || empty($content)) {
-                    return "خطای اعتبارسنجی: عنوان و متن محتوای مقاله الزامی هستند.";
-                }
-
-                // ۱. قانون بررسی تکراری نبودن مقاله (Duplicate Prevention)
-                if (!$allow_dup) {
-                    // الف: بررسی تکراری بودن عنوان دقیق
-                    $existing_title = $wpdb->get_row($wpdb->prepare(
-                        "SELECT ID, post_title, post_status FROM {$wpdb->posts} WHERE post_title = %s AND post_type = 'post' AND post_status IN ('publish', 'draft', 'pending') LIMIT 1",
-                        $title
-                    ));
-                    if ($existing_title) {
-                        $link = get_permalink($existing_title->ID);
-                        return "⚠️ خطای اعتبارسنجی سئو (Duplicate Title Detected):\n" .
-                               "مقاله‌ای با این عنوان دقیقاً از قبل در وردپرس وجود دارد:\n" .
-                               "• شناسه: #{$existing_title->ID}\n" .
-                               "• عنوان: «{$existing_title->post_title}» (وضعیت: {$existing_title->post_status})\n" .
-                               "• پیوند نوشته موجود: {$link}\n\n" .
-                               "قانون سئو: برای جلوگیری از افت رتبه به دلیل محتوای تکراری (Cannibalization / Duplicate Content)، ایجاد مقاله با عنوان تکراری متوقف شد. لطفاً عنوان دیگری انتخاب کنید یا شناسه فعلی را ویرایش نمایید.";
-                    }
-
-                    // ب: بررسی تکراری بودن لید یا پاراگراف ابتدایی مقاله
-                    $clean_lead = mb_substr(trim(wp_strip_all_tags($content)), 0, 140, 'UTF-8');
-                    if (mb_strlen($clean_lead) >= 60) {
-                        $lead_like = '%' . $wpdb->esc_like($clean_lead) . '%';
-                        $existing_body = $wpdb->get_row($wpdb->prepare(
-                            "SELECT ID, post_title FROM {$wpdb->posts} WHERE post_content LIKE %s AND post_type = 'post' AND post_status IN ('publish', 'draft', 'pending') LIMIT 1",
-                            $lead_like
-                        ));
-                        if ($existing_body) {
-                            return "⚠️ خطای اعتبارسنجی سئو (Duplicate Content Detected):\n" .
-                                   "بخش قابل توجهی از محتوای این مقاله عیناً در نوشته «{$existing_body->post_title}» (شناسه #{$existing_body->ID}) وجود دارد. لطفاً محتوای جدید، بازنویسی شده یا توسعه‌یافته ارسال کنید.";
-                        }
-                    }
-                }
-
-                // ۲. قانون نامک انگلیسی استاندارد (Mandatory English URL Slug)
-                $raw_slug   = $args['slug'] ?? '';
-                $clean_slug = '';
-                if (!empty($raw_slug)) {
-                    $clean_slug = preg_replace('/[^a-z0-9\-]/i', '', strtolower($raw_slug));
-                    $clean_slug = trim(preg_replace('/-+/', '-', $clean_slug), '-');
-                }
-                if (empty($clean_slug)) {
-                    // استخراج خودکار کلمات انگلیسی از عنوان در صورت وجود
-                    preg_match_all('/[a-z0-9]+/i', $title, $eng_words);
-                    if (!empty($eng_words[0])) {
-                        $clean_slug = strtolower(implode('-', array_slice($eng_words[0], 0, 6)));
-                    } else {
-                        // تولید نامک انگلیسی خوانا و معتبر بر اساس تاریخ و هش
-                        $clean_slug = 'article-' . gmdate('Ymd') . '-' . substr(md5($title), 0, 6);
-                    }
-                }
-
-                // ۳. قانون حداقل طول استاندارد محتوا و بهینه‌سازی متادیسکریپشن
-                $plain_text = wp_strip_all_tags($content);
-                $word_count = count(preg_split('/\s+/u', trim($plain_text), -1, PREG_SPLIT_NO_EMPTY));
-                if ($word_count < 80) {
-                    return "⚠️ خطای اعتبارسنجی (Thin Content Warning):\n" .
-                           "طول مقاله بسیار کم است ({$word_count} کلمه). طبق استانداردهای کیفی سئو و موتورهای پاسخگو (AEO)، مقالات باید حداقل شامل ۳۰۰ کلمه و تیترهای بخش‌بندی شده (H2) باشند.";
-                }
-
-                if (empty($excerpt)) {
-                    // تولید خودکار چکیده سئو استاندارد در بازه ۱۲۰ تا ۱۵۰ کاراکتر
-                    $excerpt = mb_substr(preg_replace('/\s+/', ' ', trim($plain_text)), 0, 150, 'UTF-8') . '...';
-                }
-
-                // ۴. اختصاص هوشمند دسته‌بندی‌ها (فقط از بین ۶ دسته مجاز و ثابت، بدون امکان ایجاد دسته جدید)
-                $cat_ids = [];
-                if (!empty($args['category_names']) && is_array($args['category_names'])) {
-                    foreach ($args['category_names'] as $cname) {
-                        $cname = sanitize_text_field((string) $cname);
-                        if (!empty($cname)) {
-                            $cat_ids[] = self::resolve_canonical_category($cname);
-                        }
-                    }
-                }
-                if (empty($cat_ids)) {
-                    // در صورت تعیین نشدن، به صورت خودکار به دسته ترندها و تازه‌های فناوری منتسب می‌شود
-                    $cat_ids[] = self::resolve_canonical_category('tech-trends');
-                }
-                $cat_ids = array_values(array_unique(array_filter($cat_ids)));
-
-                $post_data = [
-                    'post_title'   => $title,
-                    'post_name'    => $clean_slug,
-                    'post_content' => wp_kses_post($content),
-                    'post_excerpt' => $excerpt,
-                    'post_status'  => $status,
-                    'post_type'    => 'post',
-                    'post_author'  => get_current_user_id() ?: 1,
-                ];
-                if (!empty($cat_ids)) {
-                    $post_data['post_category'] = $cat_ids;
-                }
-                if (!empty($args['tags']) && is_array($args['tags'])) {
-                    $post_data['tags_input'] = array_map('sanitize_text_field', $args['tags']);
-                }
-
-                $post_id = wp_insert_post($post_data, true);
-                if (is_wp_error($post_id)) {
-                    return "خطا در ایجاد نوشته: " . $post_id->get_error_message();
-                }
-
-                // ذخیره متادیسکریپشن برای افزونه‌های سئو (Yoast و Rank Math)
-                update_post_meta($post_id, '_yoast_wpseo_metadesc', $excerpt);
-                update_post_meta($post_id, 'rank_math_description', $excerpt);
-
-                // ۵. آپلود تصویر شاخص با تکمیل ۱۰۰٪ متادیتا (Alt, Title, Caption, Description)
-                $image_msg = '';
-                if (!empty($args['image_base64'])) {
-                    $img_fn = !empty($args['image_filename']) ? sanitize_file_name($args['image_filename']) : ($clean_slug . '-featured.jpg');
-                    $img_meta = [
-                        'alt'         => !empty($args['image_alt']) ? sanitize_text_field($args['image_alt']) : ('تصویر شاخص مقاله: ' . $title),
-                        'title'       => !empty($args['image_title']) ? sanitize_text_field($args['image_title']) : $title,
-                        'caption'     => !empty($args['image_caption']) ? sanitize_textarea_field($args['image_caption']) : '',
-                        'description' => !empty($args['image_description']) ? sanitize_textarea_field($args['image_description']) : $excerpt,
-                    ];
-                    $img_res = $this->attach_image_to_post($post_id, $args['image_base64'], $img_fn, $img_meta);
-                    if ($img_res['success']) {
-                        $image_msg = "\n• تصویر شاخص: اختصاص یافت (" . $img_res['url'] . ")\n" .
-                                     "  - متن جایگزین سئو (Alt): " . $img_meta['alt'] . "\n" .
-                                     "  - عنوان رسانه: " . $img_meta['title'] . 
-                                     (!empty($img_meta['caption']) ? ("\n  - توضیح زیر تصویر (Caption): " . $img_meta['caption']) : '');
-                    }
-                }
-
-                // ۶. محاسبه و ارزیابی آنی امتیاز هوش مصنوعی و سئو (Omni AI Ranking)
-                $ratings = $this->analyze_and_save_post($post_id);
-                $seo_score = $ratings['seo']['score'] ?? 0;
-                $aeo_score = $ratings['aeo']['score'] ?? 0;
-                $geo_score = $ratings['geo']['score'] ?? 0;
-                $avg_score = $ratings['avg_score'] ?? 0;
-
-                $status_fa = ($status === 'publish') ? 'منتشر شد (Published)' : 'به صورت پیش‌نویس (Draft) ذخیره شد';
-                $edit_url  = admin_url("post.php?post={$post_id}&action=edit");
-                $view_url  = get_permalink($post_id);
-
-                return "✅ نوشته جدید با موفقیت {$status_fa}!\n" .
-                       "• شناسه نوشته: #{$post_id}\n" .
-                       "• عنوان: {$title}\n" .
-                       "• نامک انگلیسی (URL Slug): {$clean_slug}\n" .
-                       "• وضعیت: {$status}\n" .
-                       "• تعداد کلمات: {$word_count} کلمه\n" .
-                       "• متادیسکریپشن: {$excerpt}" .
-                       $image_msg . "\n" .
-                       "• ارزیابی آمادگی هوش مصنوعی (Omni AI Score):\n" .
-                       "  - سئو ارگانیک (SEO): {$seo_score}%\n" .
-                       "  - موتورهای پاسخگو (AEO): {$aeo_score}%\n" .
-                       "  - موتورهای مولد هوش مصنوعی (GEO): {$geo_score}%\n" .
-                       "  - میانگین کل: {$avg_score}%\n" .
-                       "• پیوند ویرایش در وردپرس: {$edit_url}\n" .
-                       "• پیوند مشاهده: {$view_url}";
-
-            case 'set_featured_image':
-                $post_id      = (int) ($args['post_id'] ?? 0);
-                $image_base64 = $args['image_base64'] ?? '';
-                $filename     = sanitize_file_name($args['filename'] ?? ('post-' . $post_id . '-featured.jpg'));
-
-                if (!$post_id || empty($image_base64)) {
-                    return "خطا: شناسه نوشته و داده تصویر (image_base64) الزامی هستند.";
-                }
-
-                $post = get_post($post_id);
-                if (!$post) {
-                    return "خطا: نوشته با شناسه #{$post_id} یافت نشد.";
-                }
-
-                $img_meta = [
-                    'alt'         => !empty($args['image_alt']) ? sanitize_text_field($args['image_alt']) : ('تصویر نوشته: ' . $post->post_title),
-                    'title'       => !empty($args['image_title']) ? sanitize_text_field($args['image_title']) : $post->post_title,
-                    'caption'     => !empty($args['image_caption']) ? sanitize_textarea_field($args['image_caption']) : '',
-                    'description' => !empty($args['image_description']) ? sanitize_textarea_field($args['image_description']) : $post->post_excerpt,
-                ];
-
-                $res = $this->attach_image_to_post($post_id, $image_base64, $filename, $img_meta);
-                if (!$res['success']) {
-                    return "خطا در تنظیم تصویر شاخص: " . $res['message'];
-                }
-
-                return "تصویر شاخص با موفقیت همراه با متادیتای کامل برای نوشته «{$post->post_title}» (شناسه #{$post_id}) تنظیم گردید!\n" .
-                       "• شناسه پیوست رسانه: #{$res['attach_id']}\n" .
-                       "• نشانی تصویر: {$res['url']}\n" .
-                       "• متن جایگزین سئو (Alt): {$img_meta['alt']}\n" .
-                       "• عنوان رسانه: {$img_meta['title']}" .
-                       (!empty($img_meta['caption']) ? ("\n• توضیح زیر تصویر (Caption): {$img_meta['caption']}") : '');
-
-            case 'sync_categories':
-                $sync_result = self::sync_canonical_categories();
-                $all_cats = get_categories(['hide_empty' => false]);
-                $cat_summary = [];
-                foreach ($all_cats as $c) {
-                    $cat_summary[] = "• {$c->name} (slug: {$c->slug}, شناسه: #{$c->term_id}, تعداد نوشته: {$c->count})";
-                }
-                return "✅ دسته‌بندی‌های وردپرس با موفقیت همگام‌سازی و تثبیت شدند:\n\n" .
-                       "📌 دسته‌های فعال و رسمی وبلاگ:\n" . implode("\n", $cat_summary) . "\n\n" .
-                       "📊 آمار عملیات:\n" .
-                       "• تعداد نوشته‌های انتقال‌یافته: " . $sync_result['migrated_posts'] . "\n" .
-                       "• دسته‌های اضافی حذف‌شده: " . (!empty($sync_result['deleted_terms']) ? implode(', ', $sync_result['deleted_terms']) : 'هیچ دسته اضافه‌ای یافت نشد');
-
-            default:
-                return "ابزار «{$name}» شناخته نشد.";
-        }
-    }
-
-    private function attach_image_to_post(int $post_id, string $image_base64, string $filename = 'featured-image.jpg', array $meta = []): array {
-        if (preg_match('/^data:image\/(\w+);base64,/', $image_base64, $matches)) {
-            $image_base64 = substr($image_base64, strpos($image_base64, ',') + 1);
-            if (empty($filename) || $filename === 'featured-image.jpg') {
-                $ext = $matches[1] === 'jpeg' ? 'jpg' : $matches[1];
-                $filename = 'post-' . $post_id . '-featured.' . $ext;
-            }
-        }
-
-        $image_data = base64_decode($image_base64);
-        if (!$image_data) {
-            return ['success' => false, 'message' => 'کد Base64 تصویر نامعتبر است.'];
-        }
-
-        $filename = sanitize_file_name($filename ?: ('post-' . $post_id . '.jpg'));
-        $upload = wp_upload_bits($filename, null, $image_data);
-        if (!empty($upload['error'])) {
-            return ['success' => false, 'message' => 'خطا در ذخیره فایل در هاست: ' . $upload['error']];
-        }
-
-        $file_path = $upload['file'];
-        $file_type = wp_check_filetype($filename, null);
-
-        $img_title   = !empty($meta['title']) ? sanitize_text_field($meta['title']) : preg_replace('/\.[^.]+$/', '', $filename);
-        $img_caption = !empty($meta['caption']) ? sanitize_textarea_field($meta['caption']) : '';
-        $img_desc    = !empty($meta['description']) ? sanitize_textarea_field($meta['description']) : '';
-        $img_alt     = !empty($meta['alt']) ? sanitize_text_field($meta['alt']) : $img_title;
-
-        $attachment = [
-            'post_mime_type' => $file_type['type'] ?: 'image/jpeg',
-            'post_title'     => $img_title,
-            'post_excerpt'   => $img_caption,
-            'post_content'   => $img_desc,
-            'post_status'    => 'inherit',
-        ];
-
-        if (!function_exists('wp_generate_attachment_metadata')) {
-            require_once ABSPATH . 'wp-admin/includes/image.php';
-            require_once ABSPATH . 'wp-admin/includes/file.php';
-            require_once ABSPATH . 'wp-admin/includes/media.php';
-        }
-
-        $attach_id = wp_insert_attachment($attachment, $file_path, $post_id);
-        if (is_wp_error($attach_id) || !$attach_id) {
-            return ['success' => false, 'message' => 'خطا در ثبت تصویر در رسانه‌های وردپرس.'];
-        }
-
-        // ذخیره متن جایگزین تصویر (Alt Text) برای سئو
-        update_post_meta($attach_id, '_wp_attachment_image_alt', $img_alt);
-
-        $attach_data = wp_generate_attachment_metadata($attach_id, $file_path);
-        if (!empty($attach_data)) {
-            wp_update_attachment_metadata($attach_id, $attach_data);
-        }
-
-        set_post_thumbnail($post_id, $attach_id);
-
-        return [
-            'success'   => true,
-            'attach_id' => $attach_id,
-            'url'       => wp_get_attachment_url($attach_id),
-            'alt'       => $img_alt,
-        ];
-    }
-
-    /* --- Rewrite Rules for llms.txt --- */
 
     public function register_llms_rewrite_rules(): void {
-        add_rewrite_rule('^llms\.txt$', 'index.php?omni_llms_feed=summary', 'top');
-        add_rewrite_rule('^llms-full\.txt$', 'index.php?omni_llms_feed=full', 'top');
+        (new Llms_Txt_Manager())->register_llms_rewrite_rules();
     }
 
     public function register_query_vars($vars = []): array {
-        $vars = is_array($vars) ? $vars : [];
-        $vars[] = 'omni_llms_feed';
-        return $vars;
+        return (new Llms_Txt_Manager())->register_query_vars($vars);
     }
 
     public function handle_llms_template_redirect(): void {
-        $feed = get_query_var('omni_llms_feed');
-        if (!empty($feed)) {
-            $is_full = ($feed === 'full');
-            if (!headers_sent()) {
-                header('Content-Type: text/plain; charset=utf-8');
-                header('X-Robots-Tag: all');
-            }
-            echo $this->generate_llms_content($is_full);
-            exit;
-        }
-
-        // بررسی مستقیم URI در صورتی که rewrite rules فلاش نشده باشد یا در ساب‌فولدر قرار داشته باشد
-        $req_uri = $_SERVER['REQUEST_URI'] ?? '';
-        $path    = strtolower(strtok($req_uri, '?'));
-        if (substr($path, -9) === '/llms.txt' || $path === '/llms.txt' || $path === 'llms.txt') {
-            if (!headers_sent()) {
-                header('Content-Type: text/plain; charset=utf-8');
-                header('X-Robots-Tag: all');
-            }
-            echo $this->generate_llms_content(false);
-            exit;
-        } elseif (substr($path, -14) === '/llms-full.txt' || $path === '/llms-full.txt' || $path === 'llms-full.txt') {
-            if (!headers_sent()) {
-                header('Content-Type: text/plain; charset=utf-8');
-                header('X-Robots-Tag: all');
-            }
-            echo $this->generate_llms_content(true);
-            exit;
-        }
+        (new Llms_Txt_Manager())->handle_llms_template_redirect();
     }
 
     public function get_effective_site_url(array $options = []): string {
-        if (empty($options)) {
-            $options = get_option('omni_ai_ranking_settings', []);
-        }
-        $saved = !empty($options['custom_site_url']) ? trim($options['custom_site_url']) : '';
-        if (!empty($saved)) {
-            return untrailingslashit($saved);
-        }
-
-        $admin_path = untrailingslashit(admin_url());
-        if (strpos($admin_path, '/blog-admin') !== false && strpos(site_url(), '/blog-admin') === false) {
-            return untrailingslashit(home_url('/blog-admin'));
-        }
-
-        $site = untrailingslashit(site_url());
-        if (!empty($site)) {
-            return $site;
-        }
-
-        return untrailingslashit(home_url());
+        return (new Llms_Txt_Manager())->get_effective_site_url($options);
     }
 
     public function generate_llms_content(bool $full = false): string {
-        $options   = get_option('omni_ai_ranking_settings', []);
-        $site_name = get_bloginfo('name');
-        $site_desc = !empty($options['llms_site_summary']) ? $options['llms_site_summary'] : get_bloginfo('description');
-        $site_url  = $this->get_effective_site_url($options);
-        $limit     = !empty($options['llms_post_limit']) ? (int) $options['llms_post_limit'] : 50;
-
-        $posts = get_posts([
-            'post_type'      => 'post',
-            'post_status'    => 'publish',
-            'posts_per_page' => $limit,
-            'orderby'        => 'date',
-            'order'          => 'DESC',
-        ]);
-
-        $output = "# {$site_name}\n\n";
-        if (!empty($site_desc)) {
-            $output .= "> {$site_desc}\n\n";
-        }
-        $output .= "آدرس وب‌سایت: {$site_url}\n\n";
-
-        if ($full) {
-            $output .= "## آرشیو کامل متنی مقالات برای مدل‌های هوش مصنوعی (Full Text Content)\n\n";
-            foreach ($posts as $p) {
-                $permalink = get_permalink($p->ID);
-                $clean_text = wp_strip_all_tags($p->post_content);
-                $clean_text = preg_replace("/[\r\n]{3,}/", "\n\n", trim($clean_text));
-
-                $output .= "### " . $p->post_title . "\n";
-                $output .= "- نشانی اینترنتی: " . $permalink . "\n";
-                $output .= "- تاریخ انتشار: " . get_the_date('Y/m/d', $p->ID) . "\n\n";
-                $output .= $clean_text . "\n\n";
-                $output .= "---\n\n";
-            }
-        } else {
-            $output .= "## راهنماها و مقالات کلیدی (Key Articles & Documentation)\n\n";
-            foreach ($posts as $p) {
-                $permalink = get_permalink($p->ID);
-                $ranking   = get_post_meta($p->ID, '_omni_content_ranking', true);
-
-                $excerpt = '';
-                if (!empty($p->post_excerpt)) {
-                    $excerpt = wp_strip_all_tags($p->post_excerpt);
-                } else {
-                    $clean = wp_strip_all_tags($p->post_content);
-                    $excerpt = mb_substr($clean, 0, 160, 'UTF-8');
-                }
-                $excerpt = str_replace(["\r", "\n"], ' ', trim($excerpt));
-
-                $score_badge = '';
-                if (!empty($ranking['avg_score'])) {
-                    $score_badge = " [امتیاز آمادگی هوش مصنوعی: " . $ranking['avg_score'] . "%]";
-                }
-
-                $output .= "- [" . $p->post_title . "](" . $permalink . "): " . $excerpt . $score_badge . "\n";
-            }
-
-            $cats = get_categories(['hide_empty' => true]);
-            if (!empty($cats)) {
-                $output .= "\n## موضوعات و دسته‌بندی‌ها (Topics & Categories)\n\n";
-                foreach ($cats as $cat) {
-                    $output .= "- [" . $cat->name . "](" . get_category_link($cat->term_id) . ")\n";
-                }
-            }
-        }
-
-        return $output;
+        return (new Llms_Txt_Manager())->generate_llms_content($full);
     }
 
-    /* --- Frontend Schema.org JSON-LD Output (AEO / GEO / Breadcrumbs / Rich Snippets) --- */
+    /* --- MCP (Model Context Protocol) Server (Delegated to Mcp_Server) --- */
+
+    public function handle_rest_mcp_logs(\WP_REST_Request $request): \WP_REST_Response {
+        return (new Mcp_Server())->handle_rest_mcp_logs($request);
+    }
+
+    public function handle_rest_mcp(\WP_REST_Request $request): \WP_REST_Response {
+        return (new Mcp_Server())->handle_rest_mcp($request);
+    }
+
+    public function attach_image_to_post(int $post_id, string $image_base64, string $filename = 'featured-image.jpg', array $meta = []): array {
+        return (new Mcp_Server())->attach_image_to_post($post_id, $image_base64, $filename, $meta);
+    }
+
+    /* --- Frontend Schema.org JSON-LD Output (Delegated to Schema_Injector) --- */
 
     public function output_frontend_schemas(): void {
-        $options = get_option('omni_ai_ranking_settings', []);
-        $enable_schemas = $options['enable_schemas'] ?? true;
-        if (!$enable_schemas) {
-            return;
-        }
-
-        $schemas = [];
-
-        // ۱. اسکیمای سازمان یا کسب‌وکار محلی (Organization / LocalBusiness) در صفحه اصلی
-        if ((is_front_page() || is_home()) && ($options['enable_org_schema'] ?? true)) {
-            $org_type = !empty($options['org_type']) ? sanitize_text_field($options['org_type']) : 'Organization';
-            $org_name = !empty($options['org_name']) ? sanitize_text_field($options['org_name']) : get_bloginfo('name');
-            $org_schema = [
-                '@context' => 'https://schema.org',
-                '@type'    => $org_type,
-                'name'     => $org_name,
-                'url'      => home_url('/'),
-            ];
-            if (!empty($options['org_logo'])) {
-                $org_schema['logo'] = esc_url($options['org_logo']);
-            }
-            if (!empty($options['org_phone'])) {
-                $org_schema['telephone'] = sanitize_text_field($options['org_phone']);
-            }
-            if (!empty($options['org_price_range'])) {
-                $org_schema['priceRange'] = sanitize_text_field($options['org_price_range']);
-            }
-            $schemas[] = $org_schema;
-        }
-
-        // ۲. اسکیمای مسیر راهنما (BreadcrumbList)
-        if (!is_front_page() && ($options['enable_breadcrumb_schema'] ?? true) && class_exists('\\OmniAI\\Modules\\Breadcrumbs')) {
-            $bc_schema = Breadcrumbs::get_schema();
-            if (!empty($bc_schema)) {
-                $schemas[] = $bc_schema;
-            }
-        }
-
-        // ۳. اسکیماهای اختصاصی صفحات تکی (مقاله‌ها، برگه‌ها و پست تایپ‌ها)
-        if (is_singular()) {
-            $post_id = get_the_ID();
-            if ($post_id) {
-                $content = get_post_field('post_content', $post_id);
-                $post = get_post($post_id);
-
-                // ۳-۱. اسکیمای Speakable (AEO - جستجوی صوتی)
-                if (($options['enable_speakable'] ?? true) && (strpos($content, 'omni-direct-answer') !== false || strpos($content, 'omni-direct-answer-box') !== false)) {
-                    $schemas[] = [
-                        '@context'   => 'https://schema.org',
-                        '@type'      => 'WebPage',
-                        'speakable'  => [
-                            '@type'       => 'SpeakableSpecification',
-                            'cssSelector' => ['.omni-direct-answer-box', '.omni-direct-answer-box p'],
-                        ],
-                        'url'        => get_permalink($post_id),
-                    ];
-                }
-
-                // ۳-۲. اسکیمای FAQPage ساختاریافته
-                if ($options['enable_faq_schema'] ?? true) {
-                    $faqs = $this->extract_faqs_for_schema($content);
-                    if (!empty($faqs)) {
-                        $main_entities = [];
-                        foreach ($faqs as $faq) {
-                            $main_entities[] = [
-                                '@type'          => 'Question',
-                                'name'           => $faq['q'],
-                                'acceptedAnswer' => [
-                                    '@type' => 'Answer',
-                                    'text'  => $faq['a'],
-                                ],
-                            ];
-                        }
-                        $schemas[] = [
-                            '@context'   => 'https://schema.org',
-                            '@type'      => 'FAQPage',
-                            'mainEntity' => $main_entities,
-                        ];
-                    }
-                }
-
-                // نوع اسکیمای انتخاب شده توسط کاربر در متاباکس
-                $schema_type = (string) get_post_meta($post_id, '_omni_ai_schema_type', true) ?: 'article';
-
-                // ۳-۳. اسکیمای HowTo (آموزش گام‌به‌گام)
-                if ($schema_type === 'howto' && ($options['enable_howto_schema'] ?? true)) {
-                    $howto_raw = get_post_meta($post_id, '_omni_ai_howto_data', true);
-                    $howto_data = is_array($howto_raw) ? $howto_raw : (json_decode((string) $howto_raw, true) ?: []);
-
-                    $howto_steps = [];
-                    if (!empty($howto_data['steps']) && is_array($howto_data['steps'])) {
-                        foreach ($howto_data['steps'] as $idx => $s) {
-                            $howto_steps[] = [
-                                '@type' => 'HowToStep',
-                                'position' => $idx + 1,
-                                'name'  => sanitize_text_field($s['title'] ?? ('مرحله ' . ($idx + 1))),
-                                'text'  => sanitize_textarea_field($s['text'] ?? ''),
-                            ];
-                        }
-                    }
-
-                    $schemas[] = [
-                        '@context'    => 'https://schema.org',
-                        '@type'       => 'HowTo',
-                        'name'        => !empty($howto_data['name']) ? sanitize_text_field($howto_data['name']) : $post->post_title,
-                        'description' => !empty($howto_data['description']) ? sanitize_textarea_field($howto_data['description']) : wp_trim_words($content, 35),
-                        'totalTime'   => !empty($howto_data['total_time']) ? sanitize_text_field($howto_data['total_time']) : 'PT15M',
-                        'step'        => $howto_steps,
-                    ];
-                }
-                // ۳-۴. اسکیمای Review (نقد و بررسی و امتیازدهی ستاره‌ای)
-                elseif ($schema_type === 'review' && ($options['enable_review_schema'] ?? true)) {
-                    $review_item = (string) get_post_meta($post_id, '_omni_ai_review_item', true) ?: $post->post_title;
-                    $review_rating = (float) (get_post_meta($post_id, '_omni_ai_review_rating', true) ?: 5.0);
-                    $author_name = get_the_author_meta('display_name', $post->post_author) ?: get_bloginfo('name');
-
-                    $schemas[] = [
-                        '@context'      => 'https://schema.org',
-                        '@type'         => 'Review',
-                        'itemReviewed'  => [
-                            '@type' => 'Thing',
-                            'name'  => sanitize_text_field($review_item),
-                        ],
-                        'reviewRating'  => [
-                            '@type'       => 'Rating',
-                            'ratingValue' => max(1.0, min(5.0, $review_rating)),
-                            'bestRating'  => 5,
-                            'worstRating' => 1,
-                        ],
-                        'author'        => [
-                            '@type' => 'Person',
-                            'name'  => $author_name,
-                        ],
-                        'reviewBody'    => wp_trim_words($content, 40),
-                    ];
-                }
-                // ۳-۵. اسکیمای استاندارد BlogPosting همراه با نهادها (Entities & Mentions برای GEO)
-                elseif ($schema_type === 'article' && ($options['enable_article_schema'] ?? true) && is_singular('post')) {
-                    if ($post) {
-                        $author_name = get_the_author_meta('display_name', $post->post_author) ?: get_bloginfo('name');
-                        $raw_tags = wp_get_post_tags($post_id, ['fields' => 'names']);
-                        $raw_cats = wp_get_post_categories($post_id, ['fields' => 'names']);
-                        $tags = (!is_wp_error($raw_tags) && is_array($raw_tags)) ? $raw_tags : [];
-                        $cats = (!is_wp_error($raw_cats) && is_array($raw_cats)) ? $raw_cats : [];
-                        $keywords = array_merge($cats, $tags);
-                        $thumb_id = get_post_thumbnail_id($post_id);
-                        $thumb_url = $thumb_id ? wp_get_attachment_url($thumb_id) : '';
-
-                        $about_entities = [];
-                        foreach (array_slice($keywords, 0, 8) as $kw) {
-                            if (is_string($kw) && trim($kw) !== '') {
-                                $about_entities[] = [
-                                    '@type' => 'Thing',
-                                    'name'  => sanitize_text_field($kw),
-                                ];
-                            }
-                        }
-
-                        $article_schema = [
-                            '@context'         => 'https://schema.org',
-                            '@type'            => 'BlogPosting',
-                            'mainEntityOfPage' => [
-                                '@type' => 'WebPage',
-                                '@id'   => get_permalink($post_id),
-                            ],
-                            'headline'         => $post->post_title,
-                            'datePublished'    => get_the_date('c', $post_id),
-                            'dateModified'     => get_the_modified_date('c', $post_id),
-                            'author'           => [
-                                '@type' => 'Person',
-                                'name'  => $author_name,
-                            ],
-                            'publisher'        => [
-                                '@type' => 'Organization',
-                                'name'  => get_bloginfo('name'),
-                                'url'   => home_url('/'),
-                            ],
-                        ];
-
-                        if (!empty($keywords)) {
-                            $article_schema['keywords'] = implode(', ', $keywords);
-                        }
-                        if (!empty($thumb_url)) {
-                            $article_schema['image'] = $thumb_url;
-                        }
-                        if (!empty($about_entities)) {
-                            $article_schema['about'] = $about_entities;
-                        }
-
-                        $schemas[] = $article_schema;
-                    }
-                }
-                // ۳-۶. اسکیمای Product برای ووکامرس و محصولات فروشگاهی
-                elseif (($schema_type === 'product' || is_singular('product') || ($post && $post->post_type === 'product')) && ($options['enable_product_schema'] ?? true)) {
-                    $prod_schema = [
-                        '@context'    => 'https://schema.org',
-                        '@type'       => 'Product',
-                        'name'        => $post ? $post->post_title : '',
-                        'description' => wp_strip_all_tags($meta_desc ?: wp_trim_words($content, 40)),
-                        'url'         => get_permalink($post_id),
-                    ];
-                    $thumb_id = get_post_thumbnail_id($post_id);
-                    if ($thumb_id) {
-                        $prod_schema['image'] = wp_get_attachment_url($thumb_id);
-                    }
-
-                    if (function_exists('wc_get_product')) {
-                        $wc_prod = wc_get_product($post_id);
-                        if ($wc_prod) {
-                            $prod_schema['name'] = $wc_prod->get_name();
-                            $prod_schema['sku']  = $wc_prod->get_sku() ?: ('PROD-' . $post_id);
-                            $currency = function_exists('get_woocommerce_currency') ? get_woocommerce_currency() : 'IRT';
-                            $prod_schema['offers'] = [
-                                '@type'         => 'Offer',
-                                'price'         => $wc_prod->get_price() ?: '0',
-                                'priceCurrency' => $currency,
-                                'availability'  => $wc_prod->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-                                'url'           => get_permalink($post_id),
-                            ];
-                            if ($wc_prod->get_rating_count() > 0) {
-                                $prod_schema['aggregateRating'] = [
-                                    '@type'       => 'AggregateRating',
-                                    'ratingValue' => $wc_prod->get_average_rating(),
-                                    'reviewCount' => $wc_prod->get_rating_count(),
-                                ];
-                            }
-                        }
-                    } else {
-                        $prod_schema['offers'] = [
-                            '@type'         => 'Offer',
-                            'price'         => '0',
-                            'priceCurrency' => 'IRT',
-                            'availability'  => 'https://schema.org/InStock',
-                            'url'           => get_permalink($post_id),
-                        ];
-                    }
-                    $schemas[] = $prod_schema;
-                }
-            }
-        }
-
-        if (!empty($schemas)) {
-            foreach ($schemas as $schema) {
-                echo "\n<!-- Omni AI Suite (Structured Schema) -->\n";
-                echo '<script type="application/ld+json">' . wp_json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "</script>\n";
-            }
-        }
+        (new Schema_Injector())->output_frontend_schemas();
     }
 
-    private function extract_faqs_for_schema(string $content): array {
-        $faqs = [];
-        if (preg_match('/<!-- omni-faq -->([\s\S]*?)<!-- \/omni-faq -->|<div class=[\'"]omni-faq-section[\'"][\s\S]*?<\/div>/iu', $content, $match)) {
-            $block = $match[0];
-            if (preg_match_all('/<h[3-4][^>]*>(.*?)<\/h[3-4]>\s*<p[^>]*>(.*?)<\/p>/iu', $block, $pairs, PREG_SET_ORDER)) {
-                foreach ($pairs as $p) {
-                    $q = trim(wp_strip_all_tags($p[1]));
-                    $a = trim(wp_strip_all_tags($p[2]));
-                    if (!empty($q) && !empty($a)) {
-                        $faqs[] = ['q' => $q, 'a' => $a];
-                    }
-                }
-            }
-        }
-        return $faqs;
+    public function extract_faqs_for_schema(string $content): array {
+        return (new Schema_Injector())->extract_faqs_for_schema($content);
     }
 }

@@ -69,13 +69,23 @@ class Bulk_Module implements Module_Interface {
             // Convert markdown to native Gutenberg blocks
             $parsed_content = \OmniAI\Api\Rest_Controller::parse_markdown_to_html($content);
 
-            // Create draft post
+            // Allowlist post_type and post_status, enforcing publish_posts capability
+            $raw_post_type = sanitize_text_field($options['post_type'] ?? 'post');
+            $post_type = in_array($raw_post_type, ['post', 'page'], true) ? $raw_post_type : 'post';
+
+            $raw_post_status = sanitize_text_field($options['post_status'] ?? 'draft');
+            $post_status = in_array($raw_post_status, ['draft', 'pending', 'publish'], true) ? $raw_post_status : 'draft';
+            if ($post_status === 'publish' && !user_can($user_id, 'publish_posts')) {
+                $post_status = 'pending';
+            }
+
+            // Create post
             $post_id = wp_insert_post([
                 'post_title'   => sanitize_text_field($title),
                 'post_content' => $parsed_content,
-                'post_status'  => sanitize_text_field($options['post_status'] ?? 'draft'),
+                'post_status'  => $post_status,
                 'post_author'  => $user_id,
-                'post_type'    => sanitize_text_field($options['post_type'] ?? 'post'),
+                'post_type'    => $post_type,
             ]);
 
             // Save log to custom table (zero CPT/meta bloat)

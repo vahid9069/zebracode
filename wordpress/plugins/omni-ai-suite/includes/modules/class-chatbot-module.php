@@ -35,6 +35,10 @@ class Chatbot_Module implements Module_Interface {
      * Render chatbot HTML and enqueue JS/CSS ONLY on pages where shortcode is used.
      */
     public function render_shortcode(array $atts = []): string {
+        if (!current_user_can('edit_posts')) {
+            return '';
+        }
+
         $atts = shortcode_atts([
             'title'       => __('AI Assistant', 'omni-ai-suite'),
             'placeholder' => __('Ask me anything...', 'omni-ai-suite'),

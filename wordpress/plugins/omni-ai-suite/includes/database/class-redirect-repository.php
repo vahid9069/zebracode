@@ -181,7 +181,6 @@ class Redirect_Repository {
      */
     public static function match_redirect(string $request_uri): ?array {
         global $wpdb;
-        self::maybe_create_tables();
 
         $normalized_uri = self::normalize_url_path($request_uri);
         $table = self::redirects_table();
@@ -257,7 +256,6 @@ class Redirect_Repository {
      */
     public static function log_404(string $url, string $referer = '', string $ip = '', string $ua = ''): void {
         global $wpdb;
-        self::maybe_create_tables();
 
         $url_clean = self::normalize_url_path($url);
         if (empty($url_clean)) {

@@ -2,21 +2,21 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import * as repository from '@/lib/repository';
-import { getAllPosts, getCategories, getPostBySlug, getPostSummaries, getPostsByCategory, getRelatedPosts } from '@/lib/repository';
+import { getAllPosts, getCategories, getPostBySlug, getPostSummaries, getPostsByCategory, getRelatedPosts, htmlToBlocks } from '@/lib/repository';
 import { filterPosts } from '@/lib/search';
 import { absoluteUrl, categoryPath, formatDate, getToolUrl, postPath } from '@/lib/site';
 import ArticleCatalog from '@/components/ArticleCatalog';
 import ArticleReader from '@/components/ArticleReader';
-import ArticlePage, { generateMetadata, generateStaticParams } from '@/app/articles/[slug]/page';
+import ArticlePage, { generateMetadata, generateStaticParams } from '@/app/[slug]/page';
 import { generateStaticParams as categoryParams } from '@/app/category/[slug]/page';
 import sitemap from '@/app/sitemap';
 
 describe('static Persian blog content', () => {
-    it('provides eight complete articles across five populated categories', async () => {
+    it('provides eight complete articles across six populated categories', async () => {
         const posts = await getAllPosts();
         const categories = await getCategories();
         expect(posts).toHaveLength(8);
-        expect(categories).toHaveLength(5);
+        expect(categories).toHaveLength(6);
         expect(new Set(posts.map(post => post.slug)).size).toBe(posts.length);
         expect(posts.some(post => post.featured)).toBe(true);
         for (const category of categories) expect(posts.some(post => post.category === category.slug)).toBe(true);
@@ -69,16 +69,43 @@ describe('static Persian blog content', () => {
         expect(filterPosts(posts, '', 'security').every(post => post.category === 'security')).toBe(true);
         expect(filterPosts(posts, 'عبارت-ناموجود-برای-تست')).toEqual([]);
     });
+
+    it('maps admin author to editorial branding and strips duplicate trailing FAQ', () => {
+        const rawPost = {
+            slug: 'test-admin-post',
+            title: 'مقاله تستی',
+            content: '<p>محتوای اصلی</p><h2>پرسش‌های متداول</h2><p>سوال ۱</p>',
+            author: { name: 'admin' },
+            faq: [{ question: 'سوال ۱', answer: 'پاسخ ۱' }],
+        };
+        const parsed = repository.toPost(rawPost);
+        expect(parsed).toBeDefined();
+        expect(parsed?.author.name).toBe('تحریریه زبراکد');
+        expect(parsed?.author.role).toBe('تیم فنی و تولید محتوا');
+        expect(parsed?.author.initials).toBe('ZC');
+        expect(parsed?.blocks.some((b) => b.type === 'heading' && b.title.includes('متداول'))).toBe(false);
+    });
+
+    it('renders all published articles in the standard post grid without missing posts', async () => {
+        const posts = (await getPostSummaries()).slice(0, 2);
+        const categories = await getCategories();
+        const html = renderToStaticMarkup(<ArticleCatalog initialPosts={posts} categories={categories} home featured={posts[0]} />);
+        expect(html).toContain('zc-post-grid');
+        expect(html).not.toContain('zc-post-grid-2');
+        for (const post of posts) {
+            expect(html).toContain(post.slug);
+        }
+    });
 });
 
 describe('blog routing and metadata', () => {
     it('generates every article/category with no API requests', async () => {
         expect(await generateStaticParams()).toHaveLength(8);
-        expect(await categoryParams()).toHaveLength(5);
-        expect(await sitemap()).toHaveLength(14);
-        expect(postPath('json-debugging')).toBe('/articles/json-debugging/');
+        expect(await categoryParams()).toHaveLength(6);
+        expect(await sitemap()).toHaveLength(15);
+        expect(postPath('json-debugging')).toBe('/json-debugging/');
         expect(categoryPath('data')).toBe('/category/data/');
-        expect(new URL(absoluteUrl(postPath('json-debugging'))).pathname).toBe('/blog/articles/json-debugging/');
+        expect(new URL(absoluteUrl(postPath('json-debugging'))).pathname).toBe('/blog/json-debugging/');
         expect(new URL(getToolUrl('json-format')).pathname).toBe('/json-format/');
         expect(formatDate('2026-10-17')).not.toContain('Invalid');
     });
@@ -129,7 +156,7 @@ describe('server-rendered Persian reading experience', () => {
         expect(html).toContain('role="search"');
         expect(html).toContain('aria-live="polite"');
         expect(html).toContain('aria-pressed="true"');
-        expect(html).toContain('کمتر جست‌وجو کن،');
+        expect(html).toContain('آخرین مقالات');
         for (const post of posts) expect(html).toContain(post.slug);
     });
 
@@ -162,5 +189,47 @@ describe('server-rendered Persian reading experience', () => {
         expect(html).toContain('&lt;img');
         expect(html).not.toContain('<img src=x');
         expect(html).not.toContain('<script>alert');
+    });
+
+    it('preserves boundary whitespace around inline strong and code tokens', async () => {
+        const post = (await getPostBySlug('json-debugging'))!;
+        post.blocks = htmlToBlocks('<p>پیاده‌سازی اصولی <strong>امنیت کاربردی وب</strong> نیازمند <code>Report-Only</code> است.</p>');
+        const html = renderToStaticMarkup(<ArticleReader post={post} categories={await getCategories()} related={[]} />);
+        expect(html).toContain('<span>پیاده‌سازی اصولی </span><strong>امنیت کاربردی وب</strong><span> نیازمند </span><code>Report-Only</code><span> است.</span>');
+    });
+
+    it('recovers fenced, stray-backtick, and collapsed Nginx/config code blocks trapped inside paragraphs', () => {
+        const blocks = htmlToBlocks(
+            '<p>```php<br />$user = ‘admin’;<br />echo “ok”;<br />```</p>' +
+            '<p>`sql SELECT * FROM users WHERE id = 1;`</p>' +
+            '<p>`nginx add_header X-Frame-Options “SAMEORIGIN” always; add_header X-Content-Type-Options “nosniff” always;</p>' +
+            '<p>add_header Referrer-Policy “strict-origin-when-cross-origin”; proxy_pass http://127.0.0.1:3000;</p>' +
+            '<p><code>const x = 1;\nconst y = 2;</code></p>' +
+            '<p>یک پاراگراف عادی با <code>SameSite</code> در متن.</p>'
+        );
+        expect(blocks).toEqual([
+            { type: 'code', language: 'php', code: "$user = 'admin';\necho \"ok\";" },
+            { type: 'code', language: 'sql', code: 'SELECT * FROM users WHERE id = 1;' },
+            {
+                type: 'code',
+                language: 'nginx',
+                code: 'add_header X-Frame-Options "SAMEORIGIN" always;\nadd_header X-Content-Type-Options "nosniff" always;',
+            },
+            {
+                type: 'code',
+                language: 'nginx',
+                code: 'add_header Referrer-Policy "strict-origin-when-cross-origin";\nproxy_pass http://127.0.0.1:3000;',
+            },
+            { type: 'code', language: 'text', code: 'const x = 1;\nconst y = 2;' },
+            {
+                type: 'paragraph',
+                text: 'یک پاراگراف عادی با SameSite در متن.',
+                tokens: [
+                    { type: 'text', text: 'یک پاراگراف عادی با ' },
+                    { type: 'code', text: 'SameSite' },
+                    { type: 'text', text: ' در متن.' },
+                ],
+            },
+        ]);
     });
 });

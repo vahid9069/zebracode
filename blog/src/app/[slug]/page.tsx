@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import ArticleReader from '@/components/ArticleReader';
-import { getAllPosts, getCategories, getPostBySlug, getRelatedPosts } from '@/lib/repository';
+import { getAllPosts, getCategories, getPostBySlug, getPostSummaries, getRelatedPosts } from '@/lib/repository';
 import { absoluteUrl, categoryPath, postPath, site } from '@/lib/site';
 import type { ArticleBlock } from '@/lib/types';
 
@@ -9,18 +9,43 @@ interface ArticlePageProps {
     params: Promise<{ slug: string }>;
 }
 
+const RESERVED_SLUGS = new Set(['category', 'preview']);
+
 export const dynamicParams = false;
 
 export async function generateStaticParams() {
     const posts = await getAllPosts();
-    return posts.map((post) => ({ slug: post.slug }));
+    const seen = new Set<string>();
+    const params: { slug: string }[] = [];
+    for (const post of posts) {
+        if (!post.slug) continue;
+        const decoded = decodeURIComponent(post.slug);
+        if (RESERVED_SLUGS.has(decoded.toLowerCase())) continue;
+        if (!seen.has(decoded)) {
+            seen.add(decoded);
+            params.push({ slug: decoded });
+        }
+        const encoded = encodeURIComponent(decoded);
+        if (encoded !== decoded && !seen.has(encoded)) {
+            seen.add(encoded);
+            params.push({ slug: encoded });
+        }
+    }
+    return params;
 }
 
 export async function generateMetadata({ params }: ArticlePageProps): Promise<Metadata> {
     const { slug } = await params;
-    const post = await getPostBySlug(slug);
+    let decodedSlug = slug;
+    try {
+        decodedSlug = decodeURIComponent(slug);
+    } catch {}
+    const post = (await getPostBySlug(decodedSlug)) || (await getPostBySlug(slug));
     if (!post) notFound();
-    const url = post.seo?.canonicalUrl || absoluteUrl(postPath(post.slug));
+    const rawCanonical = post.seo?.canonicalUrl;
+    const url = rawCanonical && !rawCanonical.includes('/blog-admin/')
+        ? rawCanonical
+        : absoluteUrl(postPath(post.slug));
     const title = post.seo?.title || post.title;
     const description = post.seo?.description ?? post.metaDescription ?? post.excerpt;
     const ogTitle = post.seo?.ogTitle || title;
@@ -30,8 +55,8 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
     const twitterDescription = post.seo?.twitterDescription || ogDescription;
     const twitterImage = post.seo?.twitterImage || ogImage;
 
-    const isNoindex = post.seo?.isNoindex;
-    const isNofollow = post.seo?.isNofollow;
+    const isNoindex = Boolean(post.seo?.isNoindex);
+    const isNofollow = Boolean(post.seo?.isNofollow);
 
     return {
         title,
@@ -39,9 +64,9 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
         alternates: { canonical: url },
         authors: [{ name: post.author.name }],
         keywords: post.seo?.focusKeyword ? [post.seo.focusKeyword, ...post.tags] : post.tags,
-        ...(isNoindex || isNofollow ? {
+        ...(isNoindex || isNofollow || !site.indexable ? {
             robots: {
-                index: !isNoindex,
+                index: site.indexable && !isNoindex,
                 follow: !isNofollow,
             },
         } : {}),
@@ -84,14 +109,26 @@ function blockText(block: ArticleBlock): string {
         case 'code': return [block.caption, block.code].filter(Boolean).join('\n');
         case 'callout': return `${block.title}\n${block.text}`;
         case 'table': return [block.headers, ...block.rows].map((row) => row.join(' | ')).join('\n');
+        case 'image': return block.caption ? `${block.alt} ${block.caption}` : block.alt;
     }
 }
 
 export default async function ArticlePage({ params }: ArticlePageProps) {
     const { slug } = await params;
-    const post = await getPostBySlug(slug);
+    let decodedSlug = slug;
+    try {
+        decodedSlug = decodeURIComponent(slug);
+    } catch {}
+    const post = (await getPostBySlug(decodedSlug)) || (await getPostBySlug(slug));
     if (!post) notFound();
-    const [categories, related] = await Promise.all([getCategories(), getRelatedPosts(post, 3)]);
+    const [categories, related, allSummaries] = await Promise.all([
+        getCategories(),
+        getRelatedPosts(post, 3),
+        getPostSummaries(),
+    ]);
+    const currentIdx = allSummaries.findIndex((item) => item.slug === post.slug);
+    const nextPost = currentIdx > 0 ? allSummaries[currentIdx - 1] : undefined;
+    const prevPost = currentIdx >= 0 && currentIdx < allSummaries.length - 1 ? allSummaries[currentIdx + 1] : undefined;
     const category = categories.find((item) => item.slug === post.category);
     const url = absoluteUrl(postPath(post.slug));
     const breadcrumbItems = [
@@ -119,7 +156,13 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                 publisher: { '@type': 'Organization', name: site.name, url: absoluteUrl('/') },
                 ...(category ? { articleSection: category.name } : {}),
                 keywords: post.tags.join('، '),
+                speakable: {
+                    '@type': 'SpeakableSpecification',
+                    cssSelector: ['#article-title', '.article-deck', '.article-callout'],
+                },
                 articleBody: post.blocks.map(blockText).join('\n\n'),
+                ...(post.comments && post.comments.length > 0 ? { commentCount: post.comments.length } : {}),
+                ...(post.audioUrl ? { audio: { '@type': 'AudioObject', contentUrl: post.audioUrl } } : {}),
             },
             {
                 '@type': 'BreadcrumbList',
@@ -138,9 +181,21 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         ],
     };
 
+    const commentsApiBase =
+        process.env.NEXT_PUBLIC_WORDPRESS_BLOG_API_URL?.trim() ||
+        process.env.WORDPRESS_BLOG_API_URL?.trim() ||
+        'https://test.zebracode.ir/blog-admin/wp-json/omni-ai/v1';
+
     return (
         <>
-            <ArticleReader post={post} categories={categories} related={related} />
+            <ArticleReader
+                post={post}
+                categories={categories}
+                related={related}
+                commentsApiBase={commentsApiBase}
+                prevPost={prevPost}
+                nextPost={nextPost}
+            />
             <script type="application/ld+json">{JSON.stringify(structuredData).replace(/</g, '\\u003c')}</script>
         </>
     );

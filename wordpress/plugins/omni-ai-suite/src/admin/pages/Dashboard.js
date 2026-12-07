@@ -134,23 +134,25 @@ export default function Dashboard({ onNavigate }) {
         </Card>
         */}
 
-        <Card>
-          <CardHeader>
-            <strong>{__('🧩 Modular Architecture', 'omni-ai-suite')}</strong>
-          </CardHeader>
-          <CardBody>
-            <p style={{ color: '#646970', fontSize: '13px' }}>
-              {__('Enable or disable Gutenberg, Elementor, WooCommerce, and Chatbot modules. Inactive modules load 0 assets.', 'omni-ai-suite')}
-            </p>
-            <Button
-              variant="secondary"
-              onClick={() => onNavigate('modules')}
-              style={{ marginTop: '10px' }}
-            >
-              {__('Manage Modules', 'omni-ai-suite')}
-            </Button>
-          </CardBody>
-        </Card>
+        {Boolean(window.omniAiData?.currentUser?.canManage) && (
+          <Card>
+            <CardHeader>
+              <strong>{__('🧩 Modular Architecture', 'omni-ai-suite')}</strong>
+            </CardHeader>
+            <CardBody>
+              <p style={{ color: '#646970', fontSize: '13px' }}>
+                {__('Enable or disable Gutenberg, Elementor, WooCommerce, and Chatbot modules. Inactive modules load 0 assets.', 'omni-ai-suite')}
+              </p>
+              <Button
+                variant="secondary"
+                onClick={() => onNavigate('modules')}
+                style={{ marginTop: '10px' }}
+              >
+                {__('Manage Modules', 'omni-ai-suite')}
+              </Button>
+            </CardBody>
+          </Card>
+        )}
       </div>
 
       {/* Recent Generations */}

@@ -36,11 +36,24 @@ class Plugin {
         // Register REST API endpoints
         add_action('rest_api_init', [$this->rest_controller, 'register_routes']);
 
+        // Register Headless Preview hooks (preview_post_link filter)
+        (new \OmniAI\Api\Headless_Controller())->register_preview_hooks();
+
+        // Schedule & hook daily missing-article reminder
+        add_action('omni_ai_daily_article_reminder_hook', ['OmniAI\\Modules\\Social_Broadcast', 'maybe_send_daily_reminder']);
+        if (!wp_next_scheduled('omni_ai_daily_article_reminder_hook')) {
+            wp_schedule_event(time(), 'hourly', 'omni_ai_daily_article_reminder_hook');
+        }
+
         // Initialize Admin UI
         if (is_admin()) {
             $this->admin->init();
-            // Ensure table creation schema runs during admin initialization
-            add_action('admin_init', ['OmniAI\\Database\\Log_Repository', 'maybe_create_table']);
+            // Run schema creation/migration only when DB version is outdated
+            add_action('admin_init', function () {
+                if (get_option('omni_ai_db_version') !== OMNI_AI_VERSION) {
+                    Activator::create_custom_tables();
+                }
+            });
         }
 
         // Initialize active modules (inactive modules never load hooks or assets)
