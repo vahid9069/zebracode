@@ -59,7 +59,7 @@ jobs:
           username: ${{ secrets.FTP_USER_MAIN_BLOG }}
           password: ${{ secrets.FTP_PASS_MAIN_BLOG }}
           local-dir: ./blog/out/
-          server-dir: ${{ vars.FTP_DIR_BLOG_MAIN || 'blog' }}
+          server-dir: ${{ vars.FTP_DIR_BLOG_MAIN || '/blog/' }}
           dangerous-clean-slate: false
 
       - name: 📢 Broadcast newly published articles to Telegram & Bale
