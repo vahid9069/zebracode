@@ -33,6 +33,7 @@ jobs:
       WORDPRESS_BLOG_API_URL: ${{ vars.WORDPRESS_BLOG_API_URL || 'https://api.zebracode.ir/blog/wp-json/omni-ai/v1' }}
       NEXT_PUBLIC_WORDPRESS_BLOG_API_URL: ${{ vars.WORDPRESS_BLOG_API_URL || 'https://api.zebracode.ir/blog/wp-json/omni-ai/v1' }}
       NEXT_PUBLIC_WORDPRESS_URL: ${{ vars.NEXT_PUBLIC_WORDPRESS_URL || 'https://api.zebracode.ir/blog' }}
+      OMNI_SOCIAL_WEBHOOK_SECRET: ${{ secrets.OMNI_SOCIAL_WEBHOOK_SECRET }}
 
     steps:
       - name: 📥 Checkout repository
@@ -62,9 +63,9 @@ jobs:
           dangerous-clean-slate: false
 
       - name: 📢 Broadcast newly published articles to Telegram & Bale
-        if: success() && secrets.OMNI_SOCIAL_WEBHOOK_SECRET != ''
+        if: success() && env.OMNI_SOCIAL_WEBHOOK_SECRET != ''
         run: |
           curl -sS -X POST "${{ vars.WORDPRESS_BLOG_API_URL || 'https://api.zebracode.ir/blog/wp-json/omni-ai/v1' }}/social-broadcast/webhook" \
             -H "Content-Type: application/json" \
-            -H "X-Omni-Webhook-Secret: ${{ secrets.OMNI_SOCIAL_WEBHOOK_SECRET }}" \
+            -H "X-Omni-Webhook-Secret: ${{ env.OMNI_SOCIAL_WEBHOOK_SECRET }}" \
             -d '{"source":"github-actions-main"}' || true
