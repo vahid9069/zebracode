@@ -1,7 +1,13 @@
 // src/app/(fa)/not-found.tsx
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Home, Search } from 'lucide-react';
 import { getDictionary } from '@/i18n/getDictionary';
+
+export const metadata: Metadata = {
+    title: 'صفحه پیدا نشد (۴۰۴) | ZebraCode',
+    robots: { index: false, follow: true },
+};
 
 export default async function NotFoundPage() {
     const dict = await getDictionary('fa');

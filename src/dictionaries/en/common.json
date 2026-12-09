@@ -60,7 +60,7 @@
     "quickstart": "Read the result in your project",
     "faqTitle": "Frequently asked questions",
     "reduce": "Size change",
-    "spec": "TOML compliant",
+    "spec": "Output spec",
     "error": "Input conversion failed",
     "confirmClear": "Clear the input and output?",
     "settings": "Converter settings",

@@ -626,17 +626,25 @@ export async function convertScssToCss(scss: string): Promise<string> {
     return new Promise((resolve, reject) => {
         // اگر worker نداریم، بساز
         if (!worker) {
-            worker = new Worker('/main/workers/scssToCss.worker.js');
+            worker = new Worker('/workers/scssToCss.worker.js');
 
             // مدیریت خطای worker
             worker.onerror = (error) => {
                 console.error('Worker error:', error);
+                if (worker) {
+                    worker.terminate();
+                    worker = null;
+                }
                 reject(new Error('Worker failed to load'));
             };
         }
 
         // timeout برای جلوگیری از hang
         const timeout = setTimeout(() => {
+            if (worker) {
+                worker.terminate();
+                worker = null;
+            }
             reject(new Error('SCSS compilation timeout'));
         }, 10000);
 
@@ -668,16 +676,16 @@ export function terminateScssToCssWorker() {
 
 
 
-interface CssNode {
+interface ParsedCssTreeNode {
     rules: Record<string, string>;
-    children: Record<string, CssNode>;
+    children: Record<string, ParsedCssTreeNode>;
 }
 
 /**
  * پارس کردن کد CSS و تبدیل آن به یک درخت جاوااسکریپتی
  */
-function parseCSS(css: string): Record<string, CssNode> {
-    const tree: Record<string, CssNode> = {};
+function parseCSS(css: string): Record<string, ParsedCssTreeNode> {
+    const tree: Record<string, ParsedCssTreeNode> = {};
 
     // حذف کامنت‌های CSS
     const cleanCss = css.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -730,7 +738,7 @@ function parseCSS(css: string): Record<string, CssNode> {
 /**
  * تبدیل درخت ساخته شده به متن فرمت‌بندی شده‌ی SCSS
  */
-function exportObject(tree: Record<string, CssNode>, indentLevel = 0): string {
+function exportObject(tree: Record<string, ParsedCssTreeNode>, indentLevel = 0): string {
     let result = '';
     const indent = '  '.repeat(indentLevel);
     const childIndent = '  '.repeat(indentLevel + 1);
@@ -895,7 +903,7 @@ export async function cssToScss(cssCode: string): Promise<string> {
                 if (!scopes.has(scopeKey)) scopes.set(scopeKey, { root: makeNode('ROOT'), declsAll: [] });
                 const scope = scopes.get(scopeKey)!;
 
-                for (const inner of (node as Atrule).block.children) {
+                for (const inner of (node as Atrule).block?.children ?? []) {
                     if (inner.type === 'Rule') {
                         const selectors = selectorListToArray((inner as Rule).prelude);
                         const decls: { prop: string; val: string }[] = [];

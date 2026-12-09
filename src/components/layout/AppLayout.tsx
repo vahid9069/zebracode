@@ -280,24 +280,44 @@ export default function AppLayout({ children, locale, dict }: { children: React.
         : `/en${cleanPath === '/' ? '/' : cleanPath + '/'}`;
 
     // Both navigation surfaces use the same routes, labels, and active state.
-    const primaryLinks = [
-        { href: locale === 'en' ? '/en/' : '/', label: dict.layout.home, active: isHomeActive },
-        { href: locale === 'en' ? '/en/about/' : '/about/', label: dict.layout.about, active: isAboutActive },
-    ].map(item => (
-        <Link
-            key={item.href}
-            href={item.href}
-            aria-current={item.active ? 'page' : undefined}
-            onClick={() => setIsMobileNavigationOpen(false)}
-            className={`flex min-h-11 items-center rounded-lg px-4 py-2 text-sm transition-colors ${
-                item.active
-                    ? 'bg-action-soft font-bold text-action dark:text-focus ring-1 ring-focus/30'
-                    : 'font-semibold text-text-muted hover:bg-action-soft hover:text-text'
-            } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface`}
-        >
-            {item.label}
-        </Link>
-    ));
+    const primaryLinks = (
+        <>
+            {[
+                { href: locale === 'en' ? '/en/' : '/', label: dict.layout.home, active: isHomeActive },
+                { href: locale === 'en' ? '/en/about/' : '/about/', label: dict.layout.about, active: isAboutActive },
+            ].map(item => (
+                <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={item.active ? 'page' : undefined}
+                    onClick={() => setIsMobileNavigationOpen(false)}
+                    className={`flex min-h-11 items-center rounded-lg px-4 py-2 text-sm transition-colors ${
+                        item.active
+                            ? 'bg-action-soft font-bold text-action dark:text-focus ring-1 ring-focus/30'
+                            : 'font-semibold text-text-muted hover:bg-action-soft hover:text-text'
+                    } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface`}
+                >
+                    {item.label}
+                </Link>
+            ))}
+            <a
+                href={locale === 'en' ? 'https://kit.zebracode.ir/en/' : 'https://kit.zebracode.ir/'}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-11 items-center rounded-lg px-4 py-2 text-sm font-semibold text-text-muted hover:bg-action-soft hover:text-text transition-colors"
+            >
+                {locale === 'en' ? 'General Tools' : 'ابزارهای عمومی'}
+            </a>
+            <a
+                href="https://blog.zebracode.ir/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-11 items-center rounded-lg px-4 py-2 text-sm font-semibold text-text-muted hover:bg-action-soft hover:text-text transition-colors"
+            >
+                {locale === 'en' ? 'Blog' : 'وبلاگ'}
+            </a>
+        </>
+    );
 
     const renderPreferences = (compact: boolean) => (
         <>

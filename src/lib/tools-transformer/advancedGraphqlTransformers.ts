@@ -51,7 +51,7 @@ export async function advancedGraphqlTransform(gql: string, target: GraphqlTarge
                     if (name.startsWith('__')) continue;
 
                     if (type instanceof GraphQLInterfaceType || type instanceof GraphQLUnionType) {
-                        let possibleTypes: GraphQLObjectType[] = [];
+                        let possibleTypes: readonly GraphQLObjectType[] = [];
 
                         if (type instanceof GraphQLInterfaceType) {
                             possibleTypes = schemaFM.getPossibleTypes(type);

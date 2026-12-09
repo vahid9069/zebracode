@@ -20,11 +20,14 @@ const urls = [...faUrls, ...enUrls];
 const location = (path) => `${BASE_URL}/${path ? `${path}/` : ''}`;
 const escapeXml = (value) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&apos;');
 
+const today = new Date().toISOString().split('T')[0];
+
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${urls.map(u => `  <url>
     <loc>${escapeXml(location(u.path))}</loc>
+    <lastmod>${today}</lastmod>
     <priority>${u.priority}</priority>
     ${(() => {
         const isEnglish = u.path === 'en' || u.path.startsWith('en/');
@@ -36,6 +39,7 @@ ${urls.map(u => `  <url>
 </urlset>`;
 
 writeFileSync('out/sitemap.xml', sitemap, 'utf8');
+writeFileSync('public/sitemap.xml', sitemap, 'utf8');
 writeFileSync('out/robots.txt', `User-agent: *
 Allow: /
 

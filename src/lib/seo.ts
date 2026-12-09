@@ -39,7 +39,12 @@ export function generateToolMetadata(
     }
 
     const localizedTitle = localizedCopy?.seoTitle || localizedCopy?.title || tool.title;
-    const title = `${localizedTitle} – ${locale === 'fa' ? 'ابزار آنلاین رایگان' : 'Free Online Tool'} | ZebraCode`;
+    const hasBrandSuffix = /zebracode/i.test(localizedTitle);
+    const hasOnlineWord = locale === 'fa' ? localizedTitle.includes('آنلاین') : /\bonline\b/i.test(localizedTitle);
+    const suffix = locale === 'fa'
+        ? (hasOnlineWord ? 'ZebraCode' : 'ابزار آنلاین رایگان | ZebraCode')
+        : (hasOnlineWord ? 'ZebraCode' : 'Free Online Tool | ZebraCode');
+    const title = hasBrandSuffix ? localizedTitle : `${localizedTitle} | ${suffix}`;
     const description = localizedCopy?.metaDescription || localizedCopy?.shortDescription || localizedCopy?.description || tool.shortDescription || tool.description;
     const path = getLocalizedToolPath(toolType, locale) || '/';
     const url = getLocalizedUrl(path);
@@ -65,11 +70,14 @@ export function generateToolMetadata(
             siteName: 'ZebraCode',
             type: 'website',
             locale: locale === 'fa' ? 'fa_IR' : 'en_US',
+            alternateLocale: locale === 'fa' ? ['en_US'] : ['fa_IR'],
+            images: [{ url: '/og-image.png', width: 1200, height: 630, alt: title }],
         },
         twitter: {
             card: 'summary_large_image',
             title,
             description,
+            images: ['/og-image.png'],
         },
     };
 }

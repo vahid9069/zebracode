@@ -6,9 +6,24 @@ import { getLocalizedUrl } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'زبرا کد | ابزارهای آنلاین برنامه‌نویسی',
-  description: 'مجموعه‌ای رایگان از ابزارهای آنلاین برنامه‌نویسی با پردازش محلی در مرورگر برای تبدیل داده.',
-  alternates: { canonical: getLocalizedUrl('/') , languages: { 'fa-IR': getLocalizedUrl('/'), en: getLocalizedUrl('/en'), 'x-default': getLocalizedUrl('/') } },
-  openGraph: { title: 'زبرا کد | ابزارهای آنلاین برنامه‌نویسی', description: 'ابزارهای رایگان توسعه‌دهندگان', url: getLocalizedUrl('/'), siteName: 'ZebraCode', locale: 'fa_IR', type: 'website' },
+  description: 'مجموعه‌ای رایگان از ۱۰۰+ ابزار آنلاین برنامه‌نویسی با پردازش محلی در مرورگر برای تبدیل، فرمت و اعتبارسنجی داده بدون ارسال به سرور.',
+  alternates: { canonical: getLocalizedUrl('/'), languages: { 'fa-IR': getLocalizedUrl('/'), en: getLocalizedUrl('/en'), 'x-default': getLocalizedUrl('/') } },
+  openGraph: {
+    title: 'زبرا کد | ابزارهای آنلاین برنامه‌نویسی',
+    description: 'مجموعه‌ای رایگان از ۱۰۰+ ابزار آنلاین برنامه‌نویسی با پردازش ۱۰۰٪ محلی در مرورگر بدون ارسال داده به سرور.',
+    url: getLocalizedUrl('/'),
+    siteName: 'ZebraCode',
+    locale: 'fa_IR',
+    alternateLocale: ['en_US'],
+    type: 'website',
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'ZebraCode — Browser-First Developer Tools' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'زبرا کد | ابزارهای آنلاین برنامه‌نویسی',
+    description: 'مجموعه‌ای رایگان از ۱۰۰+ ابزار آنلاین برنامه‌نویسی با پردازش محلی در مرورگر.',
+    images: ['/og-image.png'],
+  },
 };
 
 export default async function FaHomePage() {

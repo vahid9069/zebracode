@@ -3,8 +3,12 @@ import { AllToolsList } from "@/lib/registry/tools";
 import { samples } from "@/lib/registry/samples";
 
 export function getToolConfig(toolType: string): ToolMeta | undefined {
-    // AllToolsList باید یک Record<string, ToolMeta> باشد
-    const meta = (AllToolsList as Record<string, ToolMeta>)[toolType];
+    const toolsMap = AllToolsList as Record<string, ToolMeta>;
+    const meta =
+        toolsMap[toolType] ??
+        Object.values(toolsMap).find(
+            (t) => t.href?.split('/').filter(Boolean).pop() === toolType
+        );
     if (!meta) return undefined;
 
     // نمونه‌های پیش‌فرض بر اساس زبان ورودی (json, css, graphql, ...)

@@ -19,10 +19,10 @@ jobs:
 
     steps:
       - name: 📥 Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: 🟢 Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: 'npm'
@@ -33,12 +33,23 @@ jobs:
       - name: 🏗️ Build static export
         run: npm run build
 
-      - name: 🚀 Deploy to server via FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.4
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USER_MAIN }}
-          password: ${{ secrets.FTP_PASS_MAIN }}
-          local-dir: ./out/
-          server-dir: ./
-          dangerous-clean-slate: false
+      - name: 🚀 Deploy to server via FTP (lftp)
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USER: ${{ secrets.FTP_USER_MAIN }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASS_MAIN }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lftp
+          lftp -u "$FTP_USER" --env-password "$FTP_SERVER" -e "
+            set cmd:fail-exit true;
+            set ssl:verify-certificate false;
+            set ftp:ssl-allow true;
+            set ftp:ssl-force false;
+            set ftp:passive-mode true;
+            set net:timeout 30;
+            set net:max-retries 5;
+            set net:reconnect-interval-base 5;
+            mirror --reverse --verbose --no-perms --parallel=2 ./out/ /;
+            bye
+          "

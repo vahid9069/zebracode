@@ -15,11 +15,13 @@ export default function ToolStructuredData({ toolType, locale, title, descriptio
     if (!tool) return null;
 
     const path = getLocalizedToolPath(toolType, locale) || '/';
+    const slug = tool.href.split('/').filter(Boolean).pop() || toolType;
     const url = getLocalizedUrl(path);
     const websiteUrl = getLocalizedUrl(locale === 'en' ? '/en' : '/');
+    const faqAnchor = `${url}#${slug}-faq`;
 
     const parts: { "@id": string }[] = [];
-    if (content?.faq?.length) parts.push({ "@id": `${url}#${toolType}-faq` });
+    if (content?.faq?.length) parts.push({ "@id": faqAnchor });
     if (content?.steps?.length) parts.push({ "@id": `${url}#howto` });
 
     const graph: Record<string, unknown>[] = [
@@ -28,6 +30,12 @@ export default function ToolStructuredData({ toolType, locale, title, descriptio
             "@id": `${getLocalizedUrl('/')}#organization`,
             "name": "ZebraCode",
             "url": getLocalizedUrl('/'),
+            "logo": `${getLocalizedUrl('/')}logo-dark.png`,
+            "sameAs": [
+                "https://github.com/vahid9069/zebracode",
+                "https://kit.zebracode.ir/",
+                "https://blog.zebracode.ir/",
+            ],
         },
         {
             "@type": "WebSite",
@@ -62,6 +70,9 @@ export default function ToolStructuredData({ toolType, locale, title, descriptio
             "applicationCategory": "DeveloperApplication",
             "operatingSystem": "All",
             "browserRequirements": "Requires JavaScript. Requires HTML5.",
+            "isAccessibleForFree": true,
+            "image": `${getLocalizedUrl('/')}og-image.png`,
+            "publisher": { "@id": `${getLocalizedUrl('/')}#organization` },
             "url": url,
             "inLanguage": locale === 'fa' ? 'fa-IR' : 'en-US',
             "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
@@ -107,8 +118,8 @@ export default function ToolStructuredData({ toolType, locale, title, descriptio
     if (content?.faq?.length) {
         graph.push({
             "@type": "FAQPage",
-            "@id": `${url}#${toolType}-faq`,
-            "url": `${url}#${toolType}-faq`,
+            "@id": faqAnchor,
+            "url": faqAnchor,
             "inLanguage": locale === 'fa' ? 'fa-IR' : 'en-US',
             "isPartOf": { "@id": `${url}#webpage` },
             "mainEntity": content.faq.map(item => ({

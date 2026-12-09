@@ -1,0 +1,1636 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://zebracode.ir/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>1</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/about/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/about/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/about/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/about/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/json-format/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-format/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-format/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-format/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/json-to-big-query/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-big-query/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-big-query/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-big-query/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/json-to-flow/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-flow/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-flow/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-flow/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/json-to-go/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-go/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-go/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-go/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/json-to-go-bson/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-go-bson/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-go-bson/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-go-bson/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/json-to-graphql/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-graphql/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-graphql/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-graphql/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/json-to-io-ts/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-io-ts/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-io-ts/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-io-ts/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/json-to-java/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-java/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-java/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-java/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/json-to-jsdoc/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-jsdoc/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-jsdoc/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-jsdoc/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/json-to-json-schema/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-json-schema/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-json-schema/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-json-schema/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/json-to-kotlin/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-kotlin/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-kotlin/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-kotlin/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/json-to-mobx-state-tree/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-mobx-state-tree/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-mobx-state-tree/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-mobx-state-tree/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/json-to-mongoose/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-mongoose/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-mongoose/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-mongoose/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/json-to-mysql/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-mysql/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-mysql/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-mysql/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/json-to-proptypes/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-proptypes/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-proptypes/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-proptypes/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/json-to-rust-serde/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-rust-serde/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-rust-serde/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-rust-serde/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/json-to-sarcastic/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-sarcastic/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-sarcastic/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-sarcastic/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/json-to-scala-case-class/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-scala-case-class/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-scala-case-class/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-scala-case-class/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/json-to-toml/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-toml/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-toml/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-toml/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/json-to-typescript/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-typescript/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-typescript/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-typescript/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/json-to-yaml/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-yaml/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-yaml/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-yaml/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/json-to-zod/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-zod/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-zod/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-zod/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/es5-to-es6/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/es5-to-es6/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/es5-to-es6/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/es5-to-es6/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/es6-to-es5/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/es6-to-es5/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/es6-to-es5/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/es6-to-es5/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/js-to-json/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/js-to-json/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/js-to-json/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/js-to-json/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/js-to-typescript/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/js-to-typescript/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/js-to-typescript/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/js-to-typescript/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/css-to-js/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/css-to-js/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/css-to-js/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/css-to-js/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/css-to-scss/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/css-to-scss/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/css-to-scss/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/css-to-scss/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/css-to-tailwind/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/css-to-tailwind/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/css-to-tailwind/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/css-to-tailwind/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/scss-to-css/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/scss-to-css/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/scss-to-css/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/scss-to-css/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/html-to-jsx/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/html-to-jsx/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/html-to-jsx/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/html-to-jsx/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/html-to-pug/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/html-to-pug/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/html-to-pug/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/html-to-pug/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/graphql-to-flow/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/graphql-to-flow/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/graphql-to-flow/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/graphql-to-flow/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/graphql-to-typescript/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/graphql-to-typescript/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/graphql-to-typescript/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/graphql-to-typescript/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/graphql-to-java/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/graphql-to-java/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/graphql-to-java/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/graphql-to-java/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/graphql-to-typescript-mongodb/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/graphql-to-typescript-mongodb/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/graphql-to-typescript-mongodb/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/graphql-to-typescript-mongodb/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/graphql-to-schema-ast/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/graphql-to-schema-ast/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/graphql-to-schema-ast/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/graphql-to-schema-ast/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/graphql-to-resolvers-signature/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/graphql-to-resolvers-signature/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/graphql-to-resolvers-signature/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/graphql-to-resolvers-signature/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/graphql-to-introspection-json/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/graphql-to-introspection-json/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/graphql-to-introspection-json/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/graphql-to-introspection-json/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/graphql-to-fragment-matcher/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/graphql-to-fragment-matcher/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/graphql-to-fragment-matcher/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/graphql-to-fragment-matcher/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/graphql-to-components/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/graphql-to-components/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/graphql-to-components/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/graphql-to-components/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/jsonld-to-compacted/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/jsonld-to-compacted/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/jsonld-to-compacted/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/jsonld-to-compacted/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/jsonld-to-flattened/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/jsonld-to-flattened/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/jsonld-to-flattened/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/jsonld-to-flattened/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/jsonld-to-framed/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/jsonld-to-framed/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/jsonld-to-framed/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/jsonld-to-framed/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/jsonld-to-normalized/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/jsonld-to-normalized/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/jsonld-to-normalized/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/jsonld-to-normalized/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/jsonld-to-nquads/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/jsonld-to-nquads/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/jsonld-to-nquads/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/jsonld-to-nquads/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/json-schema-to-openapi-schema/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-schema-to-openapi-schema/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-schema-to-openapi-schema/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-schema-to-openapi-schema/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/json-schema-to-typescript/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-schema-to-typescript/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-schema-to-typescript/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-schema-to-typescript/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/json-schema-to-zod/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-schema-to-zod/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-schema-to-zod/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-schema-to-zod/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/json-schema-to-protobuf/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-schema-to-protobuf/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-schema-to-protobuf/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-schema-to-protobuf/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/typescript-to-flow/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/typescript-to-flow/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/typescript-to-flow/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/typescript-to-flow/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/typescript-to-javascript/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/typescript-to-javascript/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/typescript-to-javascript/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/typescript-to-javascript/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/typescript-to-json-schema/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/typescript-to-json-schema/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/typescript-to-json-schema/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/typescript-to-json-schema/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/typescript-to-typescript-declaration/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/typescript-to-typescript-declaration/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/typescript-to-typescript-declaration/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/typescript-to-typescript-declaration/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/typescript-to-zod/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/typescript-to-zod/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/typescript-to-zod/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/typescript-to-zod/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/svg-to-jsx/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/svg-to-jsx/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/svg-to-jsx/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/svg-to-jsx/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/svg-to-react-native/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/svg-to-react-native/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/svg-to-react-native/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/svg-to-react-native/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/cadence-to-go/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/cadence-to-go/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/cadence-to-go/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/cadence-to-go/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/markdown-to-html/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/markdown-to-html/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/markdown-to-html/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/markdown-to-html/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/toml-to-json/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/toml-to-json/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/toml-to-json/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/toml-to-json/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/xml-to-json/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/xml-to-json/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/xml-to-json/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/xml-to-json/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/yaml-to-json/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/yaml-to-json/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/yaml-to-json/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/yaml-to-json/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/yaml-to-toml/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/yaml-to-toml/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/yaml-to-toml/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/yaml-to-toml/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/toml-to-yaml/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/toml-to-yaml/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/toml-to-yaml/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/toml-to-yaml/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/base64-decode/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/base64-decode/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/base64-decode/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/base64-decode/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/base64-encode/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/base64-encode/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/base64-encode/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/base64-encode/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/jwt-decoder/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/jwt-decoder/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/jwt-decoder/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/jwt-decoder/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/flow-to-javascript/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/flow-to-javascript/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/flow-to-javascript/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/flow-to-javascript/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/flow-to-typescript/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/flow-to-typescript/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/flow-to-typescript/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/flow-to-typescript/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/flow-to-typescript-declaration/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/flow-to-typescript-declaration/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/flow-to-typescript-declaration/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/flow-to-typescript-declaration/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/timestamp/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/timestamp/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/timestamp/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/timestamp/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/date-diff/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/date-diff/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/date-diff/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/date-diff/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/password-generator/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/password-generator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/password-generator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/password-generator/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/lorem-generator/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/lorem-generator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/lorem-generator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/lorem-generator/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/text-diff/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/text-diff/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/text-diff/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/text-diff/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/uuid-generator/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/uuid-generator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/uuid-generator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/uuid-generator/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/hash-generator/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/hash-generator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/hash-generator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/hash-generator/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/case-converter/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/case-converter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/case-converter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/case-converter/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/slug-generator/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/slug-generator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/slug-generator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/slug-generator/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/line-ending-converter/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/line-ending-converter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/line-ending-converter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/line-ending-converter/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/whitespace-inspector/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/whitespace-inspector/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/whitespace-inspector/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/whitespace-inspector/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/http-status-lookup/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/http-status-lookup/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/http-status-lookup/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/http-status-lookup/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/mime-type-lookup/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/mime-type-lookup/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/mime-type-lookup/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/mime-type-lookup/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/regex-tester/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/regex-tester/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/regex-tester/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/regex-tester/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/jsonpath-tester/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/jsonpath-tester/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/jsonpath-tester/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/jsonpath-tester/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/sql-formatter/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/sql-formatter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/sql-formatter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/sql-formatter/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/yaml-formatter/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/yaml-formatter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/yaml-formatter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/yaml-formatter/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/env-parser/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/env-parser/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/env-parser/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/env-parser/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/query-string-parser/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/query-string-parser/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/query-string-parser/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/query-string-parser/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/url-parser/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/url-parser/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/url-parser/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/url-parser/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/curl-to-fetch/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/curl-to-fetch/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/curl-to-fetch/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/curl-to-fetch/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/openapi-validator/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/openapi-validator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/openapi-validator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/openapi-validator/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/json-schema-validator/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-schema-validator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-schema-validator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-schema-validator/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/docker-compose-validator/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/docker-compose-validator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/docker-compose-validator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/docker-compose-validator/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/cidr-calculator/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/cidr-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/cidr-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/cidr-calculator/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/html-accessibility-checker/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/html-accessibility-checker/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/html-accessibility-checker/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/html-accessibility-checker/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/svg-optimizer/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/svg-optimizer/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/svg-optimizer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/svg-optimizer/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/jwt-encoder-verifier/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/jwt-encoder-verifier/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/jwt-encoder-verifier/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/jwt-encoder-verifier/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/image-compressor/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/image-compressor/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/image-compressor/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/image-compressor/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/image-converter/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/image-converter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/image-converter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/image-converter/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>1</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/about/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/about/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/about/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/about/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/json-format/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-format/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-format/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-format/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/json-to-big-query/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-big-query/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-big-query/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-big-query/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/json-to-flow/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-flow/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-flow/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-flow/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/json-to-go/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-go/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-go/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-go/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/json-to-go-bson/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-go-bson/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-go-bson/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-go-bson/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/json-to-graphql/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-graphql/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-graphql/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-graphql/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/json-to-io-ts/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-io-ts/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-io-ts/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-io-ts/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/json-to-java/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-java/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-java/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-java/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/json-to-jsdoc/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-jsdoc/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-jsdoc/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-jsdoc/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/json-to-json-schema/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-json-schema/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-json-schema/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-json-schema/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/json-to-kotlin/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-kotlin/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-kotlin/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-kotlin/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/json-to-mobx-state-tree/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-mobx-state-tree/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-mobx-state-tree/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-mobx-state-tree/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/json-to-mongoose/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-mongoose/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-mongoose/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-mongoose/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/json-to-mysql/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-mysql/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-mysql/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-mysql/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/json-to-proptypes/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-proptypes/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-proptypes/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-proptypes/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/json-to-rust-serde/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-rust-serde/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-rust-serde/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-rust-serde/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/json-to-sarcastic/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-sarcastic/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-sarcastic/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-sarcastic/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/json-to-scala-case-class/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-scala-case-class/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-scala-case-class/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-scala-case-class/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/json-to-toml/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-toml/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-toml/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-toml/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/json-to-typescript/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-typescript/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-typescript/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-typescript/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/json-to-yaml/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-yaml/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-yaml/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-yaml/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/json-to-zod/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-to-zod/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-to-zod/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-to-zod/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/es5-to-es6/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/es5-to-es6/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/es5-to-es6/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/es5-to-es6/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/es6-to-es5/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/es6-to-es5/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/es6-to-es5/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/es6-to-es5/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/js-to-json/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/js-to-json/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/js-to-json/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/js-to-json/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/js-to-typescript/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/js-to-typescript/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/js-to-typescript/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/js-to-typescript/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/css-to-js/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/css-to-js/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/css-to-js/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/css-to-js/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/css-to-scss/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/css-to-scss/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/css-to-scss/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/css-to-scss/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/css-to-tailwind/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/css-to-tailwind/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/css-to-tailwind/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/css-to-tailwind/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/scss-to-css/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/scss-to-css/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/scss-to-css/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/scss-to-css/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/html-to-jsx/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/html-to-jsx/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/html-to-jsx/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/html-to-jsx/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/html-to-pug/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/html-to-pug/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/html-to-pug/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/html-to-pug/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/graphql-to-flow/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/graphql-to-flow/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/graphql-to-flow/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/graphql-to-flow/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/graphql-to-typescript/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/graphql-to-typescript/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/graphql-to-typescript/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/graphql-to-typescript/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/graphql-to-java/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/graphql-to-java/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/graphql-to-java/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/graphql-to-java/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/graphql-to-typescript-mongodb/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/graphql-to-typescript-mongodb/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/graphql-to-typescript-mongodb/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/graphql-to-typescript-mongodb/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/graphql-to-schema-ast/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/graphql-to-schema-ast/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/graphql-to-schema-ast/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/graphql-to-schema-ast/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/graphql-to-resolvers-signature/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/graphql-to-resolvers-signature/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/graphql-to-resolvers-signature/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/graphql-to-resolvers-signature/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/graphql-to-introspection-json/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/graphql-to-introspection-json/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/graphql-to-introspection-json/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/graphql-to-introspection-json/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/graphql-to-fragment-matcher/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/graphql-to-fragment-matcher/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/graphql-to-fragment-matcher/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/graphql-to-fragment-matcher/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/graphql-to-components/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/graphql-to-components/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/graphql-to-components/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/graphql-to-components/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/jsonld-to-compacted/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/jsonld-to-compacted/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/jsonld-to-compacted/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/jsonld-to-compacted/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/jsonld-to-flattened/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/jsonld-to-flattened/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/jsonld-to-flattened/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/jsonld-to-flattened/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/jsonld-to-framed/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/jsonld-to-framed/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/jsonld-to-framed/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/jsonld-to-framed/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/jsonld-to-normalized/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/jsonld-to-normalized/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/jsonld-to-normalized/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/jsonld-to-normalized/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/jsonld-to-nquads/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/jsonld-to-nquads/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/jsonld-to-nquads/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/jsonld-to-nquads/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/json-schema-to-openapi-schema/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-schema-to-openapi-schema/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-schema-to-openapi-schema/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-schema-to-openapi-schema/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/json-schema-to-typescript/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-schema-to-typescript/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-schema-to-typescript/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-schema-to-typescript/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/json-schema-to-zod/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-schema-to-zod/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-schema-to-zod/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-schema-to-zod/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/json-schema-to-protobuf/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-schema-to-protobuf/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-schema-to-protobuf/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-schema-to-protobuf/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/typescript-to-flow/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/typescript-to-flow/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/typescript-to-flow/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/typescript-to-flow/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/typescript-to-javascript/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/typescript-to-javascript/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/typescript-to-javascript/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/typescript-to-javascript/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/typescript-to-json-schema/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/typescript-to-json-schema/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/typescript-to-json-schema/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/typescript-to-json-schema/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/typescript-to-typescript-declaration/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/typescript-to-typescript-declaration/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/typescript-to-typescript-declaration/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/typescript-to-typescript-declaration/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/typescript-to-zod/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/typescript-to-zod/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/typescript-to-zod/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/typescript-to-zod/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/svg-to-jsx/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/svg-to-jsx/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/svg-to-jsx/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/svg-to-jsx/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/svg-to-react-native/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/svg-to-react-native/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/svg-to-react-native/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/svg-to-react-native/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/cadence-to-go/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/cadence-to-go/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/cadence-to-go/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/cadence-to-go/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/markdown-to-html/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/markdown-to-html/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/markdown-to-html/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/markdown-to-html/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/toml-to-json/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/toml-to-json/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/toml-to-json/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/toml-to-json/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/xml-to-json/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/xml-to-json/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/xml-to-json/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/xml-to-json/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/yaml-to-json/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/yaml-to-json/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/yaml-to-json/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/yaml-to-json/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/yaml-to-toml/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/yaml-to-toml/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/yaml-to-toml/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/yaml-to-toml/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/toml-to-yaml/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/toml-to-yaml/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/toml-to-yaml/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/toml-to-yaml/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/base64-decode/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/base64-decode/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/base64-decode/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/base64-decode/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/base64-encode/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/base64-encode/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/base64-encode/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/base64-encode/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/jwt-decoder/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/jwt-decoder/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/jwt-decoder/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/jwt-decoder/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/flow-to-javascript/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/flow-to-javascript/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/flow-to-javascript/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/flow-to-javascript/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/flow-to-typescript/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/flow-to-typescript/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/flow-to-typescript/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/flow-to-typescript/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/flow-to-typescript-declaration/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/flow-to-typescript-declaration/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/flow-to-typescript-declaration/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/flow-to-typescript-declaration/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/timestamp/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/timestamp/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/timestamp/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/timestamp/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/date-diff/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/date-diff/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/date-diff/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/date-diff/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/password-generator/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/password-generator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/password-generator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/password-generator/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/lorem-generator/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/lorem-generator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/lorem-generator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/lorem-generator/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/text-diff/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/text-diff/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/text-diff/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/text-diff/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/uuid-generator/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/uuid-generator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/uuid-generator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/uuid-generator/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/hash-generator/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/hash-generator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/hash-generator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/hash-generator/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/case-converter/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/case-converter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/case-converter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/case-converter/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/slug-generator/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/slug-generator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/slug-generator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/slug-generator/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/line-ending-converter/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/line-ending-converter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/line-ending-converter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/line-ending-converter/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/whitespace-inspector/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/whitespace-inspector/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/whitespace-inspector/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/whitespace-inspector/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/http-status-lookup/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/http-status-lookup/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/http-status-lookup/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/http-status-lookup/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/mime-type-lookup/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/mime-type-lookup/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/mime-type-lookup/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/mime-type-lookup/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/regex-tester/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/regex-tester/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/regex-tester/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/regex-tester/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/jsonpath-tester/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/jsonpath-tester/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/jsonpath-tester/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/jsonpath-tester/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/sql-formatter/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/sql-formatter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/sql-formatter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/sql-formatter/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/yaml-formatter/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/yaml-formatter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/yaml-formatter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/yaml-formatter/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/env-parser/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/env-parser/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/env-parser/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/env-parser/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/query-string-parser/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/query-string-parser/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/query-string-parser/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/query-string-parser/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/url-parser/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/url-parser/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/url-parser/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/url-parser/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/curl-to-fetch/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/curl-to-fetch/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/curl-to-fetch/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/curl-to-fetch/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/openapi-validator/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/openapi-validator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/openapi-validator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/openapi-validator/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/json-schema-validator/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/json-schema-validator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/json-schema-validator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/json-schema-validator/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/docker-compose-validator/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/docker-compose-validator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/docker-compose-validator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/docker-compose-validator/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/cidr-calculator/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/cidr-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/cidr-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/cidr-calculator/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/html-accessibility-checker/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/html-accessibility-checker/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/html-accessibility-checker/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/html-accessibility-checker/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/svg-optimizer/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/svg-optimizer/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/svg-optimizer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/svg-optimizer/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/jwt-encoder-verifier/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/jwt-encoder-verifier/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/jwt-encoder-verifier/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/jwt-encoder-verifier/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/image-compressor/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/image-compressor/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/image-compressor/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/image-compressor/" />
+  </url>
+  <url>
+    <loc>https://zebracode.ir/en/image-converter/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://zebracode.ir/image-converter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://zebracode.ir/en/image-converter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zebracode.ir/image-converter/" />
+  </url>
+</urlset>
