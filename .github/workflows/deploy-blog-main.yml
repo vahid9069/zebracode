@@ -26,8 +26,8 @@ jobs:
     environment:
       name: production
     env:
-      NODE_ENV: production
-      NEXT_PUBLIC_BLOG_URL: ${{ vars.NEXT_PUBLIC_BLOG_URL || 'https://blog.zebracode.ir/' }}
+      NEXT_PUBLIC_BLOG_URL: ${{ vars.NEXT_PUBLIC_BLOG_URL || 'https://blog.zebracode.ir' }}
+      NEXT_PUBLIC_BLOG_BASE_PATH: ${{ vars.NEXT_PUBLIC_BLOG_BASE_PATH || '/' }}
       NEXT_PUBLIC_TOOLS_URL: ${{ vars.NEXT_PUBLIC_BASE_URL || 'https://zebracode.ir' }}
       NEXT_PUBLIC_BLOG_INDEXABLE: 'true'
       WORDPRESS_BLOG_API_URL: ${{ vars.WORDPRESS_BLOG_API_URL || 'https://api.zebracode.ir/blog/wp-json/omni-ai/v1' }}
@@ -52,15 +52,27 @@ jobs:
       - name: 🏗️ Build static export
         run: npm --prefix blog run build
 
-      - name: 🚀 Deploy blog to server via FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.4
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USER_MAIN_BLOG }}
-          password: ${{ secrets.FTP_PASS_MAIN_BLOG }}
-          local-dir: ./blog/out/
-          server-dir: ${{ vars.FTP_DIR_BLOG_MAIN || '/blog/' }}
-          dangerous-clean-slate: false
+      - name: 🚀 Deploy blog to server via FTP (lftp)
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USER: ${{ secrets.FTP_USER_MAIN_BLOG }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASS_MAIN_BLOG }}
+          FTP_DIR: ${{ vars.FTP_DIR_BLOG_MAIN || '/' }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lftp
+          lftp -u "$FTP_USER" --env-password "$FTP_SERVER" -e "
+            set cmd:fail-exit true;
+            set ssl:verify-certificate false;
+            set ftp:ssl-allow true;
+            set ftp:ssl-force false;
+            set ftp:passive-mode true;
+            set net:timeout 30;
+            set net:max-retries 5;
+            set net:reconnect-interval-base 5;
+            mirror --reverse --verbose --no-perms --parallel=2 ./blog/out/ \"$FTP_DIR\";
+            bye
+          "
 
       - name: 📢 Broadcast newly published articles to Telegram & Bale
         if: success() && env.OMNI_SOCIAL_WEBHOOK_SECRET != ''

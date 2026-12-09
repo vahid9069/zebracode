@@ -1,4 +1,11 @@
-export const BLOG_BASE_PATH = '/blog';
+const normalizeBasePath = (value: string | undefined): string => {
+    if (value === undefined) return '/blog';
+    const trimmed = value.trim().replace(/\/+$/, '');
+    if (!trimmed || trimmed === '/') return '';
+    return trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+};
+
+export const BLOG_BASE_PATH = normalizeBasePath(process.env.NEXT_PUBLIC_BLOG_BASE_PATH);
 export const site = {
     name: 'وبلاگ زبراکد',
     description: 'راهنماهای کاربردی برنامه‌نویسی، ابزارهای توسعه و بهره‌وری؛ از مسئله تا راه‌حل، با مثال‌های قابل استفاده.',
