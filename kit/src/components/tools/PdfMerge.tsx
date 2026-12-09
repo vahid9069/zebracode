@@ -125,7 +125,7 @@ export function PdfMerge({ locale = 'fa', dict }: PdfMergeProps) {
       }
 
       const mergedPdfBytes = await mergedPdf.save();
-      const blob = new Blob([mergedPdfBytes], { type: 'application/pdf' });
+      const blob = new Blob([new Uint8Array(mergedPdfBytes)], { type: 'application/pdf' });
       setMergedPageCount(totalPages);
       setMergedBlobUrl(URL.createObjectURL(blob));
     } catch (err: any) {

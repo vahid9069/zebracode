@@ -1,4 +1,10 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
+
+export const metadata: Metadata = {
+  title: 'Page Not Found (404) | ZebraCode Kit',
+  robots: { index: false, follow: true },
+};
 
 export default function EnNotFound() {
   return (

@@ -54,7 +54,7 @@ ${urls
     <changefreq>${u.changefreq}</changefreq>
     <priority>${u.priority}</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="${u.faLoc}" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="${u.enLoc}" />
+    <xhtml:link rel="alternate" hreflang="en" href="${u.enLoc}" />
     <xhtml:link rel="alternate" hreflang="x-default" href="${u.faLoc}" />
   </url>`
   )

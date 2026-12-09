@@ -69,15 +69,15 @@ export default function SiteFooter({ logoUrl, socialLinks }: { logoUrl?: string;
                             <img
                                 src={`${BLOG_BASE_PATH}/logo-light.png`}
                                 alt="ZebraCode"
-                                width={110}
-                                height={38}
+                                width={128}
+                                height={44}
                                 className="zc-brand-logo-img zc-brand-logo-light"
                             />
                             <img
                                 src={`${BLOG_BASE_PATH}/logo-dark.png`}
                                 alt="ZebraCode"
-                                width={110}
-                                height={38}
+                                width={128}
+                                height={44}
                                 className="zc-brand-logo-img zc-brand-logo-dark"
                             />
                         </>

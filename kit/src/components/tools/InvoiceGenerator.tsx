@@ -1354,9 +1354,9 @@ export function InvoiceGenerator({ locale = 'fa' }: InvoiceGeneratorProps) {
                 </div>
               )}
               <div>
-                <h1 className="text-lg font-black text-slate-900 leading-tight">
+                <h2 className="text-lg font-black text-slate-900 leading-tight">
                   {invoice.sellerName}
-                </h1>
+                </h2>
                 <p className="text-xs text-slate-500 mt-1">
                   {invoice.sellerAddress}
                 </p>

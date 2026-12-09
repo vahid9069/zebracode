@@ -27,26 +27,40 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const url = `https://kit.zebracode.ir/en/${tool.slug}/`;
-  const faUrl = `https://kit.zebracode.ir/${tool.slug}/`;
+  const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL || 'https://kit.zebracode.ir').replace(/\/+$/, '');
+  const url = `${baseUrl}/en/${tool.slug}/`;
+  const faUrl = `${baseUrl}/${tool.slug}/`;
+  const titleWithOnline = /\bonline\b/i.test(tool.title) ? tool.title : `${tool.title} Online`;
+  const fullDescription = tool.shortDescription.length < 110
+    ? `${tool.shortDescription} Free, instant, and 100% private client-side processing in your browser.`
+    : tool.shortDescription;
 
   return {
-    title: `${tool.title} Online | ZebraCode Kit`,
-    description: tool.shortDescription,
+    title: `${titleWithOnline} | ZebraCode Kit`,
+    description: fullDescription,
     alternates: {
       canonical: url,
       languages: {
         'fa-IR': faUrl,
-        'en-US': url,
+        en: url,
         'x-default': faUrl,
       },
     },
     openGraph: {
-      title: `${tool.title} Online & Free | ZebraCode Kit`,
-      description: tool.shortDescription,
+      title: `${titleWithOnline} & Free | ZebraCode Kit`,
+      description: fullDescription,
       url,
+      siteName: 'ZebraCode Kit',
       type: 'website',
       locale: 'en_US',
+      alternateLocale: ['fa_IR'],
+      images: [{ url: '/og-image.png', width: 1200, height: 630, alt: `${titleWithOnline} — ZebraCode Kit` }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${titleWithOnline} | ZebraCode Kit`,
+      description: fullDescription,
+      images: ['/og-image.png'],
     },
   };
 }

@@ -1,1022 +1,512 @@
-# ZebraCode Kit — مستندات جامع ابزارهای عمومی برای هوش مصنوعی (LLMs)
-> این فایل منبع رسمی و کامل مشخصات فنی، سناریوهای کاربری و سوالات متداول ۵۰ ابزار آنلاین زبراکد کیت است.
+# ZebraCode Kit — Complete Bilingual AI Reference (llms-full.txt)
+> Official machine-readable directory of all 51 client-side tools on ZebraCode Kit (https://kit.zebracode.ir/), part of the ZebraCode ecosystem (https://zebracode.ir/ and https://blog.zebracode.ir/).
 
-## فشرده‌ساز آنلاین عکس
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/image-compressor
-- شناسه ابزار: `image-compressor`
-- دسته‌بندی: image
-- خلاصه: کاهش حجم تصاویر JPG و PNG بدون افت کیفیت و با پردازش سریع مرورگر
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار فشرده‌ساز آنلاین عکس رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Online Image Compressor (فشرده‌ساز آنلاین عکس)
+- Slug: `image-compressor`
+- Category: Image & Graphics (image)
+- Persian URL: https://kit.zebracode.ir/image-compressor/
+- English URL: https://kit.zebracode.ir/en/image-compressor/
+- Summary (EN): Compress JPG, PNG, and WebP images locally with high quality and zero server uploads.
+- Summary (FA): کاهش حجم تصاویر JPG و PNG بدون افت کیفیت و با پردازش سریع مرورگر
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## تغییر سایز و ابعاد عکس
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/image-resizer
-- شناسه ابزار: `image-resizer`
-- دسته‌بندی: image
-- خلاصه: تغییر اندازه پیکسلی یا درصدی تصاویر با حفظ تناسب و وضوح
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار تغییر سایز و ابعاد عکس رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Image Resizer (تغییر سایز و ابعاد عکس)
+- Slug: `image-resizer`
+- Category: Image & Graphics (image)
+- Persian URL: https://kit.zebracode.ir/image-resizer/
+- English URL: https://kit.zebracode.ir/en/image-resizer/
+- Summary (EN): Resize images by pixels or percentage while maintaining aspect ratio and sharpness.
+- Summary (FA): تغییر اندازه پیکسلی یا درصدی تصاویر با حفظ تناسب و وضوح
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## برش دایره‌ای عکس پروفایل
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/circle-avatar
-- شناسه ابزار: `circle-avatar`
-- دسته‌بندی: image
-- خلاصه: ساخت عکس گرد برای آواتار اینستاگرام، تلگرام و رزومه با پس‌زمینه شفاف
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار برش دایره‌ای عکس پروفایل رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Circular Avatar Cropper (برش دایره‌ای عکس پروفایل)
+- Slug: `circle-avatar`
+- Category: Image & Graphics (image)
+- Persian URL: https://kit.zebracode.ir/circle-avatar/
+- English URL: https://kit.zebracode.ir/en/circle-avatar/
+- Summary (EN): Crop profile photos into circles with transparent backgrounds for Instagram, Telegram, and resumes.
+- Summary (FA): ساخت عکس گرد برای آواتار اینستاگرام، تلگرام و رزومه با پس‌زمینه شفاف
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## تبدیل فرمت عکس
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/image-converter
-- شناسه ابزار: `image-converter`
-- دسته‌بندی: image
-- خلاصه: تبدیل فرمت تصاویر بین JPG، PNG و WebP بدون آپلود به سرور
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار تبدیل فرمت عکس رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Image Format Converter (تبدیل فرمت عکس)
+- Slug: `image-converter`
+- Category: Image & Graphics (image)
+- Persian URL: https://kit.zebracode.ir/image-converter/
+- English URL: https://kit.zebracode.ir/en/image-converter/
+- Summary (EN): Convert images between JPG, PNG, WebP, AVIF, and ICO locally in your browser.
+- Summary (FA): تبدیل فرمت تصاویر بین JPG، PNG و WebP بدون آپلود به سرور
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## مات‌کردن و سانسور عکس
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/image-blur
-- شناسه ابزار: `image-blur`
-- دسته‌بندی: image
-- خلاصه: شطرنجی و محو کردن بخش‌های حساس اسکرین‌شات‌ها و عکس‌ها
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار مات‌کردن و سانسور عکس رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Blur & Pixelate Image (مات‌کردن و سانسور عکس)
+- Slug: `image-blur`
+- Category: Image & Graphics (image)
+- Persian URL: https://kit.zebracode.ir/image-blur/
+- English URL: https://kit.zebracode.ir/en/image-blur/
+- Summary (EN): Censor sensitive information or blur faces in photos and screenshots privately.
+- Summary (FA): شطرنجی و محو کردن بخش‌های حساس اسکرین‌شات‌ها و عکس‌ها
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## محاسبه اقساط و سود وام
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/loan-calculator
-- شناسه ابزار: `loan-calculator`
-- دسته‌بندی: calc
-- خلاصه: محاسبه مبلغ قسط ماهانه، کل سود و کل بازپرداخت وام‌های بانکی
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار محاسبه اقساط و سود وام رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Loan Payment Calculator (محاسبه اقساط و سود وام)
+- Slug: `loan-calculator`
+- Category: Calculators & Finance (calc)
+- Persian URL: https://kit.zebracode.ir/loan-calculator/
+- English URL: https://kit.zebracode.ir/en/loan-calculator/
+- Summary (EN): Calculate monthly loan installments, total interest, and total repayment schedule.
+- Summary (FA): محاسبه مبلغ قسط ماهانه، کل سود و کل بازپرداخت وام‌های بانکی
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## محاسبه قیمت طلا و حباب سکه
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/gold-calculator
-- شناسه ابزار: `gold-calculator`
-- دسته‌بندی: calc
-- خلاصه: تفکیک اجرت، سود و مالیات قانونی فاکتور طلا و تعیین حباب انواع سکه
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار محاسبه قیمت طلا و حباب سکه رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Gold Price Calculator (محاسبه قیمت طلا و حباب سکه)
+- Slug: `gold-calculator`
+- Category: Calculators & Finance (calc)
+- Persian URL: https://kit.zebracode.ir/gold-calculator/
+- English URL: https://kit.zebracode.ir/en/gold-calculator/
+- Summary (EN): Calculate gold jewelry manufacturing fees, profit margin, and coin price premiums.
+- Summary (FA): تفکیک اجرت، سود و مالیات قانونی فاکتور طلا و تعیین حباب انواع سکه
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## تبدیل عدد به حروف فارسی
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/number-to-words
-- شناسه ابزار: `number-to-words`
-- دسته‌بندی: calc
-- خلاصه: تبدیل مبالغ عددی به حروف فارسی (تومان و ریال) برای چک، سفته و قراردادها
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار تبدیل عدد به حروف فارسی رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Number to Words Converter (تبدیل عدد به حروف فارسی)
+- Slug: `number-to-words`
+- Category: Calculators & Finance (calc)
+- Persian URL: https://kit.zebracode.ir/number-to-words/
+- English URL: https://kit.zebracode.ir/en/number-to-words/
+- Summary (EN): Convert numbers and currency amounts into written words for invoices and checks.
+- Summary (FA): تبدیل مبالغ عددی به حروف فارسی (تومان و ریال) برای چک، سفته و قراردادها
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## محاسبه سود سپرده بانکی
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/bank-deposit-interest
-- شناسه ابزار: `bank-deposit-interest`
-- دسته‌بندی: calc
-- خلاصه: محاسبه سود ماهانه و سالانه سپرده‌های کوتاه‌مدت و بلندمدت بانکی
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار محاسبه سود سپرده بانکی رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Bank Deposit Interest Calculator (محاسبه سود سپرده بانکی)
+- Slug: `bank-deposit-interest`
+- Category: Calculators & Finance (calc)
+- Persian URL: https://kit.zebracode.ir/bank-deposit-interest/
+- English URL: https://kit.zebracode.ir/en/bank-deposit-interest/
+- Summary (EN): Calculate monthly and annual returns on short-term and long-term savings deposits.
+- Summary (FA): محاسبه سود ماهانه و سالانه سپرده‌های کوتاه‌مدت و بلندمدت بانکی
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## محاسبه عیدی، پاداش و سنوات
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/severance-calculator
-- شناسه ابزار: `severance-calculator`
-- دسته‌بندی: calc
-- خلاصه: محاسبه رسمی عیدی و سنوات کارگری طبق آخرین مصوبات قانون کار
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار محاسبه عیدی، پاداش و سنوات رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Severance & Bonus Calculator (محاسبه عیدی، پاداش و سنوات)
+- Slug: `severance-calculator`
+- Category: Calculators & Finance (calc)
+- Persian URL: https://kit.zebracode.ir/severance-calculator/
+- English URL: https://kit.zebracode.ir/en/severance-calculator/
+- Summary (EN): Calculate legal end-of-service benefits, bonuses, and severance pay based on labor laws.
+- Summary (FA): محاسبه رسمی عیدی و سنوات کارگری طبق آخرین مصوبات قانون کار
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## محاسبه مالیات حقوق
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/salary-tax-calculator
-- شناسه ابزار: `salary-tax-calculator`
-- دسته‌بندی: calc
-- خلاصه: محاسبه پله‌های معافیت و کسورات مالیات بر درآمد حقوق‌بگیران
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار محاسبه مالیات حقوق رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Salary Tax Calculator (محاسبه مالیات حقوق)
+- Slug: `salary-tax-calculator`
+- Category: Calculators & Finance (calc)
+- Persian URL: https://kit.zebracode.ir/salary-tax-calculator/
+- English URL: https://kit.zebracode.ir/en/salary-tax-calculator/
+- Summary (EN): Calculate employee monthly income tax deductions according to legal tax brackets.
+- Summary (FA): محاسبه پله‌های معافیت و کسورات مالیات بر درآمد حقوق‌بگیران
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## محاسبه درصد و تخفیف
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/percentage-calculator
-- شناسه ابزار: `percentage-calculator`
-- دسته‌بندی: calc
-- خلاصه: محاسبه سریع درصد سود، تخفیف فاکتور و افزایش/کاهش قیمت
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار محاسبه درصد و تخفیف رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Percentage Calculator (محاسبه درصد و تخفیف)
+- Slug: `percentage-calculator`
+- Category: Calculators & Finance (calc)
+- Persian URL: https://kit.zebracode.ir/percentage-calculator/
+- English URL: https://kit.zebracode.ir/en/percentage-calculator/
+- Summary (EN): Quickly calculate percentage increase, discount rates, and portion of a whole.
+- Summary (FA): محاسبه سریع درصد سود، تخفیف فاکتور و افزایش/کاهش قیمت
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## فاکتور ساز آنلاین کسب‌وکار
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/invoice-generator
-- شناسه ابزار: `invoice-generator`
-- دسته‌بندی: calc
-- خلاصه: صدور، محاسبه و چاپ فاکتور رسمی و پیش‌فاکتور با لوگو، مالیات بر ارزش افزوده و خروجی PDF
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار فاکتور ساز آنلاین کسب‌وکار رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Online Business Invoice Generator (فاکتور ساز آنلاین کسب‌وکار)
+- Slug: `invoice-generator`
+- Category: Calculators & Finance (calc)
+- Persian URL: https://kit.zebracode.ir/invoice-generator/
+- English URL: https://kit.zebracode.ir/en/invoice-generator/
+- Summary (EN): Generate, calculate, and print professional commercial & tax invoices with logo, VAT, and PDF export.
+- Summary (FA): صدور، محاسبه و چاپ فاکتور رسمی و پیش‌فاکتور با لوگو، مالیات بر ارزش افزوده و خروجی PDF
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## محاسبه سن دقیق
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/age-calculator
-- شناسه ابزار: `age-calculator`
-- دسته‌بندی: datetime
-- خلاصه: محاسبه سن بر حسب سال، ماه، روز و زمان مانده تا تولد بعدی
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار محاسبه سن دقیق رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Exact Age Calculator (محاسبه سن دقیق)
+- Slug: `age-calculator`
+- Category: Date & Time (datetime)
+- Persian URL: https://kit.zebracode.ir/age-calculator/
+- English URL: https://kit.zebracode.ir/en/age-calculator/
+- Summary (EN): Calculate your exact age in years, months, days, hours, and find out your next birthday countdown.
+- Summary (FA): محاسبه سن بر حسب سال، ماه، روز و زمان مانده تا تولد بعدی
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## تبدیل تاریخ سه‌گانه
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/date-converter
-- شناسه ابزار: `date-converter`
-- دسته‌بندی: datetime
-- خلاصه: تبدیل تاریخ‌های شمسی و میلادی با نمایش روز هفته و سال کبیسه
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار تبدیل تاریخ سه‌گانه رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Calendar & Date Converter (تبدیل تاریخ سه‌گانه)
+- Slug: `date-converter`
+- Category: Date & Time (datetime)
+- Persian URL: https://kit.zebracode.ir/date-converter/
+- English URL: https://kit.zebracode.ir/en/date-converter/
+- Summary (EN): Convert dates between Gregorian, Solar Hijri (Jalali), and Islamic Lunar calendars.
+- Summary (FA): تبدیل تاریخ‌های شمسی و میلادی با نمایش روز هفته و سال کبیسه
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## محاسبه اختلاف دو تاریخ شمسی
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/date-diff
-- شناسه ابزار: `date-diff`
-- دسته‌بندی: datetime
-- خلاصه: محاسبه فاصله زمانی دقیق بین دو تاریخ به روز، هفته و تفکیک روزهای کاری
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار محاسبه اختلاف دو تاریخ شمسی رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Date Difference Calculator (محاسبه اختلاف دو تاریخ شمسی)
+- Slug: `date-diff`
+- Category: Date & Time (datetime)
+- Persian URL: https://kit.zebracode.ir/date-diff/
+- English URL: https://kit.zebracode.ir/en/date-diff/
+- Summary (EN): Calculate exact days, weeks, and months between two calendar dates.
+- Summary (FA): محاسبه فاصله زمانی دقیق بین دو تاریخ به روز، هفته و تفکیک روزهای کاری
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## محاسبه سن بارداری و زایمان
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/pregnancy-calculator
-- شناسه ابزار: `pregnancy-calculator`
-- دسته‌بندی: datetime
-- خلاصه: تعیین هفته‌های بارداری و زمان تقریبی زایمان بر اساس تقویم شمسی
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار محاسبه سن بارداری و زایمان رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Pregnancy Due Date Calculator (محاسبه سن بارداری و زایمان)
+- Slug: `pregnancy-calculator`
+- Category: Date & Time (datetime)
+- Persian URL: https://kit.zebracode.ir/pregnancy-calculator/
+- English URL: https://kit.zebracode.ir/en/pregnancy-calculator/
+- Summary (EN): Calculate estimated due date, gestational age, and fetal development milestones.
+- Summary (FA): تعیین هفته‌های بارداری و زمان تقریبی زایمان بر اساس تقویم شمسی
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## ویراستار و اصلاح نیم‌فاصله
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/persian-editor
-- شناسه ابزار: `persian-editor`
-- دسته‌بندی: text
-- خلاصه: اصلاح خودکار نیم‌فاصله‌ها، «ي» و «ك» عربی و علائم نگارشی فارسی
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار ویراستار و اصلاح نیم‌فاصله رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Persian Text Editor & Cleaner (ویراستار و اصلاح نیم‌فاصله)
+- Slug: `persian-editor`
+- Category: Text & Writing (text)
+- Persian URL: https://kit.zebracode.ir/persian-editor/
+- English URL: https://kit.zebracode.ir/en/persian-editor/
+- Summary (EN): Clean up Persian typography, normalize half-spaces (ZWNJ), and fix Arabic characters.
+- Summary (FA): اصلاح خودکار نیم‌فاصله‌ها، «ي» و «ك» عربی و علائم نگارشی فارسی
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## شمارنده کلمات و حروف متن
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/word-counter
-- شناسه ابزار: `word-counter`
-- دسته‌بندی: text
-- خلاصه: شمارش تعداد کلمات مقاله، حروف با فاصله و تخمین زمان مطالعه
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار شمارنده کلمات و حروف متن رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Word & Character Counter (شمارنده کلمات و حروف متن)
+- Slug: `word-counter`
+- Category: Text & Writing (text)
+- Persian URL: https://kit.zebracode.ir/word-counter/
+- English URL: https://kit.zebracode.ir/en/word-counter/
+- Summary (EN): Count words, characters, sentences, paragraphs, and estimate reading time.
+- Summary (FA): شمارش تعداد کلمات مقاله، حروف با فاصله و تخمین زمان مطالعه
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## حذف خطوط تکراری متن
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/remove-duplicate-lines
-- شناسه ابزار: `remove-duplicate-lines`
-- دسته‌بندی: text
-- خلاصه: پاک‌سازی موارد و ردیف‌های تکراری از لیست‌ها، ایمیل‌ها و شماره‌ها
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار حذف خطوط تکراری متن رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Remove Duplicate Lines (حذف خطوط تکراری متن)
+- Slug: `remove-duplicate-lines`
+- Category: Text & Writing (text)
+- Persian URL: https://kit.zebracode.ir/remove-duplicate-lines/
+- English URL: https://kit.zebracode.ir/en/remove-duplicate-lines/
+- Summary (EN): Filter out duplicate lines, sort text alphabetically, and clean lists instantly.
+- Summary (FA): پاک‌سازی موارد و ردیف‌های تکراری از لیست‌ها، ایمیل‌ها و شماره‌ها
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## مرتب‌سازی الفبایی متن
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/alphabetical-sort
-- شناسه ابزار: `alphabetical-sort`
-- دسته‌بندی: text
-- خلاصه: سورت کردن خطوط متن به ترتیب حروف الفبای فارسی و انگلیسی (A-Z و Z-A)
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار مرتب‌سازی الفبایی متن رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Alphabetical Text Sorter (مرتب‌سازی الفبایی متن)
+- Slug: `alphabetical-sort`
+- Category: Text & Writing (text)
+- Persian URL: https://kit.zebracode.ir/alphabetical-sort/
+- English URL: https://kit.zebracode.ir/en/alphabetical-sort/
+- Summary (EN): Sort text lines alphabetically (A-Z or Z-A) with numeric and case-sensitive options.
+- Summary (FA): سورت کردن خطوط متن به ترتیب حروف الفبای فارسی و انگلیسی (A-Z و Z-A)
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## حذف فاصله‌ها و خطوط خالی
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/clean-text-lines
-- شناسه ابزار: `clean-text-lines`
-- دسته‌بندی: text
-- خلاصه: پاک‌سازی شکستگی‌های خطوط و فاصله‌های اضافه کپی‌شده از PDF و وب
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار حذف فاصله‌ها و خطوط خالی رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Text Line Cleaner (حذف فاصله‌ها و خطوط خالی)
+- Slug: `clean-text-lines`
+- Category: Text & Writing (text)
+- Persian URL: https://kit.zebracode.ir/clean-text-lines/
+- English URL: https://kit.zebracode.ir/en/clean-text-lines/
+- Summary (EN): Remove empty lines, trim leading/trailing whitespace, and join paragraphs cleanly.
+- Summary (FA): پاک‌سازی شکستگی‌های خطوط و فاصله‌های اضافه کپی‌شده از PDF و وب
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## تبدیل فینگلیش به فارسی
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/finglish-converter
-- شناسه ابزار: `finglish-converter`
-- دسته‌بندی: text
-- خلاصه: تبدیل هوشمند متون نوشته‌شده با حروف انگلیسی (Finglish) به خط فارسی
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار تبدیل فینگلیش به فارسی رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Finglish to Persian Converter (تبدیل فینگلیش به فارسی)
+- Slug: `finglish-converter`
+- Category: Text & Writing (text)
+- Persian URL: https://kit.zebracode.ir/finglish-converter/
+- English URL: https://kit.zebracode.ir/en/finglish-converter/
+- Summary (EN): Convert Latin Finglish (Pinglish) writing into proper Persian script.
+- Summary (FA): تبدیل هوشمند متون نوشته‌شده با حروف انگلیسی (Finglish) به خط فارسی
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## ادغام فایل‌های PDF
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/pdf-merge
-- شناسه ابزار: `pdf-merge`
-- دسته‌بندی: pdf
-- خلاصه: ترکیب و چسباندن چند فایل PDF به یک سند واحد به صورت آفلاین در مرورگر
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار ادغام فایل‌های PDF رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Merge PDF Files (ادغام فایل‌های PDF)
+- Slug: `pdf-merge`
+- Category: Documents & PDF (pdf)
+- Persian URL: https://kit.zebracode.ir/pdf-merge/
+- English URL: https://kit.zebracode.ir/en/pdf-merge/
+- Summary (EN): Combine multiple PDF documents into one single file with drag-and-drop page sorting.
+- Summary (FA): ترکیب و چسباندن چند فایل PDF به یک سند واحد به صورت آفلاین در مرورگر
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## تبدیل عکس به PDF
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/images-to-pdf
-- شناسه ابزار: `images-to-pdf`
-- دسته‌بندی: pdf
-- خلاصه: تبدیل یک یا چند تصویر JPG و PNG به یک فایل PDF منسجم برای چاپ و ارسال
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار تبدیل عکس به PDF رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Images to PDF Converter (تبدیل عکس به PDF)
+- Slug: `images-to-pdf`
+- Category: Documents & PDF (pdf)
+- Persian URL: https://kit.zebracode.ir/images-to-pdf/
+- English URL: https://kit.zebracode.ir/en/images-to-pdf/
+- Summary (EN): Convert multiple JPG and PNG images into a clean, unified PDF document.
+- Summary (FA): تبدیل یک یا چند تصویر JPG و PNG به یک فایل PDF منسجم برای چاپ و ارسال
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## ساخت بارکد QR آنلاین
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/qr-generator
-- شناسه ابزار: `qr-generator`
-- دسته‌بندی: daily
-- خلاصه: تولید رایگان QR Code برای لینک، وای‌فای، شماره تماس و متن دلخواه
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار ساخت بارکد QR آنلاین رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## QR Code Generator (ساخت بارکد QR آنلاین)
+- Slug: `qr-generator`
+- Category: Daily & Lifestyle (daily)
+- Persian URL: https://kit.zebracode.ir/qr-generator/
+- English URL: https://kit.zebracode.ir/en/qr-generator/
+- Summary (EN): Create custom QR codes for URLs, WiFi passwords, vCards, text, and WhatsApp with colors.
+- Summary (FA): تولید رایگان QR Code برای لینک، وای‌فای، شماره تماس و متن دلخواه
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## تولید بارکد میله‌ای (Barcode)
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/barcode-generator
-- شناسه ابزار: `barcode-generator`
-- دسته‌بندی: daily
-- خلاصه: ساخت بارکدهای استاندارد فروشگاهی Code 128 و EAN-13 با امکان دانلود SVG
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار تولید بارکد میله‌ای (Barcode) رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Barcode Generator (تولید بارکد میله‌ای (Barcode))
+- Slug: `barcode-generator`
+- Category: Daily & Lifestyle (daily)
+- Persian URL: https://kit.zebracode.ir/barcode-generator/
+- English URL: https://kit.zebracode.ir/en/barcode-generator/
+- Summary (EN): Generate standard Code128, EAN-13, UPC, and Code39 barcodes for products and labels.
+- Summary (FA): ساخت بارکدهای استاندارد فروشگاهی Code 128 و EAN-13 با امکان دانلود SVG
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## ساخت لینک چت مستقیم واتساپ
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/whatsapp-link-generator
-- شناسه ابزار: `whatsapp-link-generator`
-- دسته‌بندی: daily
-- خلاصه: ایجاد لینک شروع گفتگو در واتساپ بدون نیاز به ذخیره شماره در مخاطبین
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار ساخت لینک چت مستقیم واتساپ رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## WhatsApp Direct Chat Link (ساخت لینک چت مستقیم واتساپ)
+- Slug: `whatsapp-link-generator`
+- Category: Daily & Lifestyle (daily)
+- Persian URL: https://kit.zebracode.ir/whatsapp-link-generator/
+- English URL: https://kit.zebracode.ir/en/whatsapp-link-generator/
+- Summary (EN): Create instant WhatsApp chat links with pre-filled messages without saving contacts.
+- Summary (FA): ایجاد لینک شروع گفتگو در واتساپ بدون نیاز به ذخیره شماره در مخاطبین
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## شمارنده بیو و کپشن شبکه‌های اجتماعی
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/social-counter
-- شناسه ابزار: `social-counter`
-- دسته‌بندی: daily
-- خلاصه: بررسی محدودیت طول کاراکتر بیو و کپشن اینستاگرام، توییتر و تلگرام
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار شمارنده بیو و کپشن شبکه‌های اجتماعی رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Social Media Character Counter (شمارنده بیو و کپشن شبکه‌های اجتماعی)
+- Slug: `social-counter`
+- Category: Daily & Lifestyle (daily)
+- Persian URL: https://kit.zebracode.ir/social-counter/
+- English URL: https://kit.zebracode.ir/en/social-counter/
+- Summary (EN): Check character limits for X (Twitter), Instagram captions, LinkedIn, and SMS.
+- Summary (FA): بررسی محدودیت طول کاراکتر بیو و کپشن اینستاگرام، توییتر و تلگرام
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## محاسبه شاخص توده بدنی (BMI)
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/bmi-calculator
-- شناسه ابزار: `bmi-calculator`
-- دسته‌بندی: daily
-- خلاصه: بررسی وضعیت تناسب اندام، کمبود یا اضافه وزن و وزن ایده‌آل
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار محاسبه شاخص توده بدنی (BMI) رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## BMI Body Mass Index Calculator (محاسبه شاخص توده بدنی (BMI))
+- Slug: `bmi-calculator`
+- Category: Daily & Lifestyle (daily)
+- Persian URL: https://kit.zebracode.ir/bmi-calculator/
+- English URL: https://kit.zebracode.ir/en/bmi-calculator/
+- Summary (EN): Calculate Body Mass Index (BMI), ideal weight range, and nutritional status categories.
+- Summary (FA): بررسی وضعیت تناسب اندام، کمبود یا اضافه وزن و وزن ایده‌آل
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## محاسبه کالری روزانه (BMR / TDEE)
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/calorie-calculator
-- شناسه ابزار: `calorie-calculator`
-- دسته‌بندی: daily
-- خلاصه: محاسبه کالری مصرفی بر اساس وزن، قد و میزان تحرک برای لاغری یا تثبیت
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار محاسبه کالری روزانه (BMR / TDEE) رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Daily Calorie & BMR Calculator (محاسبه کالری روزانه (BMR / TDEE))
+- Slug: `calorie-calculator`
+- Category: Daily & Lifestyle (daily)
+- Persian URL: https://kit.zebracode.ir/calorie-calculator/
+- English URL: https://kit.zebracode.ir/en/calorie-calculator/
+- Summary (EN): Calculate Basal Metabolic Rate (BMR) and daily calorie intake for weight loss or gain.
+- Summary (FA): محاسبه کالری مصرفی بر اساس وزن، قد و میزان تحرک برای لاغری یا تثبیت
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## ساخت رمز عبور قوی آنلاین
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/password-generator
-- شناسه ابزار: `password-generator`
-- دسته‌بندی: daily
-- خلاصه: تولید کلمه عبور غیرقابل حدس و مطمئن برای اینستاگرام، ایمیل و اکانت‌ها
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار ساخت رمز عبور قوی آنلاین رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Secure Password Generator (ساخت رمز عبور قوی آنلاین)
+- Slug: `password-generator`
+- Category: Daily & Lifestyle (daily)
+- Persian URL: https://kit.zebracode.ir/password-generator/
+- English URL: https://kit.zebracode.ir/en/password-generator/
+- Summary (EN): Generate strong, uncrackable random passwords with symbols, numbers, and custom length.
+- Summary (FA): تولید کلمه عبور غیرقابل حدس و مطمئن برای اینستاگرام، ایمیل و اکانت‌ها
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## بررسی صحت کد ملی و کارت بانکی
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/national-code
-- شناسه ابزار: `national-code`
-- دسته‌بندی: daily
-- خلاصه: اعتبارسنجی الگوریتمی کد ملی، تشخیص شهر و بررسی کارت شتاب با فرمول Luhn
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار بررسی صحت کد ملی و کارت بانکی رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## National ID Validator & Generator (بررسی صحت کد ملی و کارت بانکی)
+- Slug: `national-code`
+- Category: Daily & Lifestyle (daily)
+- Persian URL: https://kit.zebracode.ir/national-code/
+- English URL: https://kit.zebracode.ir/en/national-code/
+- Summary (EN): Validate and check checksum algorithms for Iranian National ID numbers.
+- Summary (FA): اعتبارسنجی الگوریتمی کد ملی، تشخیص شهر و بررسی کارت شتاب با فرمول Luhn
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## قرعه‌کشی و انتخاب تصادفی
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/random-picker
-- شناسه ابزار: `random-picker`
-- دسته‌بندی: daily
-- خلاصه: انتخاب رندوم برنده از بین لیست اسامی، شماره‌ها و شرکت‌کنندگان مسابقه
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار قرعه‌کشی و انتخاب تصادفی رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Random Item Picker & Raffle (قرعه‌کشی و انتخاب تصادفی)
+- Slug: `random-picker`
+- Category: Daily & Lifestyle (daily)
+- Persian URL: https://kit.zebracode.ir/random-picker/
+- English URL: https://kit.zebracode.ir/en/random-picker/
+- Summary (EN): Pick a random winner from a list of names, items, or raffle entries fairly.
+- Summary (FA): انتخاب رندوم برنده از بین لیست اسامی، شماره‌ها و شرکت‌کنندگان مسابقه
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## شیر یا خط و پرتاب تاس آنلاین
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/coin-dice
-- شناسه ابزار: `coin-dice`
-- دسته‌بندی: daily
-- خلاصه: ابزار شبیه‌ساز پرتاب سکه و تاس تصادفی برای بازی و تصمیم‌گیری سریع
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار شیر یا خط و پرتاب تاس آنلاین رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Coin Flipper & Dice Roller (شیر یا خط و پرتاب تاس آنلاین)
+- Slug: `coin-dice`
+- Category: Daily & Lifestyle (daily)
+- Persian URL: https://kit.zebracode.ir/coin-dice/
+- English URL: https://kit.zebracode.ir/en/coin-dice/
+- Summary (EN): Flip virtual coins (Heads or Tails) and roll 6-sided dice with sound and physics.
+- Summary (FA): ابزار شبیه‌ساز پرتاب سکه و تاس تصادفی برای بازی و تصمیم‌گیری سریع
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## جدول‌ساز آنلاین و بصری
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/table-builder
-- شناسه ابزار: `table-builder`
-- دسته‌بندی: table
-- خلاصه: ساخت و ویرایش آسان جدول بدون نیاز به اکسل با خروجی کپی برای Word و CSV
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار جدول‌ساز آنلاین و بصری رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Online Table Generator (جدول‌ساز آنلاین و بصری)
+- Slug: `table-builder`
+- Category: Table & Data (table)
+- Persian URL: https://kit.zebracode.ir/table-builder/
+- English URL: https://kit.zebracode.ir/en/table-builder/
+- Summary (EN): Create, design, and export interactive data tables with custom rows, columns, and styles.
+- Summary (FA): ساخت و ویرایش آسان جدول بدون نیاز به اکسل با خروجی کپی برای Word و CSV
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## تبدیل جدول وب به اکسل
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/html-table-to-excel
-- شناسه ابزار: `html-table-to-excel`
-- دسته‌بندی: table
-- خلاصه: استخراج جداول کپی‌شده از سایت‌ها و تبدیل مستقیم به فایل اکسل و CSV
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار تبدیل جدول وب به اکسل رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## HTML Table to Excel Converter (تبدیل جدول وب به اکسل)
+- Slug: `html-table-to-excel`
+- Category: Table & Data (table)
+- Persian URL: https://kit.zebracode.ir/html-table-to-excel/
+- English URL: https://kit.zebracode.ir/en/html-table-to-excel/
+- Summary (EN): Extract tables from web HTML and convert them into downloadable Excel (.xlsx) spreadsheets.
+- Summary (FA): استخراج جداول کپی‌شده از سایت‌ها و تبدیل مستقیم به فایل اکسل و CSV
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## نمایشگر و اصلاح فایل CSV
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/csv-viewer
-- شناسه ابزار: `csv-viewer`
-- دسته‌بندی: table
-- خلاصه: باز کردن فایل‌های CSV، اصلاح به‌هم‌ریختگی حروف فارسی UTF-8 و خروجی تمیز اکسل
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار نمایشگر و اصلاح فایل CSV رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## CSV File Viewer & Editor (نمایشگر و اصلاح فایل CSV)
+- Slug: `csv-viewer`
+- Category: Table & Data (table)
+- Persian URL: https://kit.zebracode.ir/csv-viewer/
+- English URL: https://kit.zebracode.ir/en/csv-viewer/
+- Summary (EN): Open, inspect, filter, search, and edit CSV spreadsheet files locally in your browser.
+- Summary (FA): باز کردن فایل‌های CSV، اصلاح به‌هم‌ریختگی حروف فارسی UTF-8 و خروجی تمیز اکسل
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## جدول‌ساز مارک‌داون (Markdown)
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/markdown-table
-- شناسه ابزار: `markdown-table`
-- دسته‌بندی: table
-- خلاصه: طراحی بصری جدول و تولید خودکار کد Markdown برای وردپرس، گیت‌هاب و نوت‌ها
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار جدول‌ساز مارک‌داون (Markdown) رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Markdown Table Generator (جدول‌ساز مارک‌داون (Markdown))
+- Slug: `markdown-table`
+- Category: Table & Data (table)
+- Persian URL: https://kit.zebracode.ir/markdown-table/
+- English URL: https://kit.zebracode.ir/en/markdown-table/
+- Summary (EN): Build, align, and copy clean Markdown tables for GitHub, README files, and documentation.
+- Summary (FA): طراحی بصری جدول و تولید خودکار کد Markdown برای وردپرس، گیت‌هاب و نوت‌ها
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## تبدیل جدول به متن تمیز (ASCII)
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/text-table
-- شناسه ابزار: `text-table`
-- دسته‌بندی: table
-- خلاصه: ساخت جداول متنی خط‌کشی‌شده با کاراکترهای منظم برای ارسال در تلگرام و واتساپ
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار تبدیل جدول به متن تمیز (ASCII) رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Plain Text Table Generator (تبدیل جدول به متن تمیز (ASCII))
+- Slug: `text-table`
+- Category: Table & Data (table)
+- Persian URL: https://kit.zebracode.ir/text-table/
+- English URL: https://kit.zebracode.ir/en/text-table/
+- Summary (EN): Generate ASCII plain text tables with borders for terminal output, emails, and notes.
+- Summary (FA): ساخت جداول متنی خط‌کشی‌شده با کاراکترهای منظم برای ارسال در تلگرام و واتساپ
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## مبدل جامع واحدها
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/unit-converter
-- شناسه ابزار: `unit-converter`
-- دسته‌بندی: calc
-- خلاصه: تبدیل واحدهای وزن (مثقال، گرم، اونس)، طول (اینچ، متر)، دما، مساحت و حجم
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار مبدل جامع واحدها رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Comprehensive Unit Converter (مبدل جامع واحدها)
+- Slug: `unit-converter`
+- Category: Calculators & Finance (calc)
+- Persian URL: https://kit.zebracode.ir/unit-converter/
+- English URL: https://kit.zebracode.ir/en/unit-converter/
+- Summary (EN): Convert length, weight, temperature, area, volume, and data storage units instantly.
+- Summary (FA): تبدیل واحدهای وزن (مثقال، گرم، اونس)، طول (اینچ، متر)، دما، مساحت و حجم
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## تبدیل تومان به ریال و برعکس
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/toman-rial-converter
-- شناسه ابزار: `toman-rial-converter`
-- دسته‌بندی: calc
-- خلاصه: تبدیل آسان مبالغ بین تومان و ریال با حذف/افزودن صفر و نمایش حروف برای چک و فاکتور
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار تبدیل تومان به ریال و برعکس رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Toman to Rial Converter (تبدیل تومان به ریال و برعکس)
+- Slug: `toman-rial-converter`
+- Category: Calculators & Finance (calc)
+- Persian URL: https://kit.zebracode.ir/toman-rial-converter/
+- English URL: https://kit.zebracode.ir/en/toman-rial-converter/
+- Summary (EN): Quickly convert between Iranian Toman and Rial currency amounts with digit formatting.
+- Summary (FA): تبدیل آسان مبالغ بین تومان و ریال با حذف/افزودن صفر و نمایش حروف برای چک و فاکتور
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## محاسبه وام قرض‌الحسنه ۴٪
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/gharzolhasaneh-loan
-- شناسه ابزار: `gharzolhasaneh-loan`
-- دسته‌بندی: calc
-- خلاصه: محاسبه اقساط و کارمزد سالانه وام‌های قرض‌الحسنه بانک مهر ایران و رسالت
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار محاسبه وام قرض‌الحسنه ۴٪ رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Interest-Free Loan Calculator (محاسبه وام قرض‌الحسنه ۴٪)
+- Slug: `gharzolhasaneh-loan`
+- Category: Calculators & Finance (calc)
+- Persian URL: https://kit.zebracode.ir/gharzolhasaneh-loan/
+- English URL: https://kit.zebracode.ir/en/gharzolhasaneh-loan/
+- Summary (EN): Calculate annual 4% administrative fee installments for interest-free loans.
+- Summary (FA): محاسبه اقساط و کارمزد سالانه وام‌های قرض‌الحسنه بانک مهر ایران و رسالت
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## تایمر، کرونومتر و پومودورو
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/timer-stopwatch
-- شناسه ابزار: `timer-stopwatch`
-- دسته‌بندی: datetime
-- خلاصه: زمان‌سنج دقیق، شمارش معکوس و زمان‌بندی تکنیک پومودورو برای مطالعه و کار
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار تایمر، کرونومتر و پومودورو رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Online Stopwatch & Interval Timer (تایمر، کرونومتر و پومودورو)
+- Slug: `timer-stopwatch`
+- Category: Date & Time (datetime)
+- Persian URL: https://kit.zebracode.ir/timer-stopwatch/
+- English URL: https://kit.zebracode.ir/en/timer-stopwatch/
+- Summary (EN): Digital stopwatch with lap times, countdown timer, and audible alert sounds.
+- Summary (FA): زمان‌سنج دقیق، شمارش معکوس و زمان‌بندی تکنیک پومودورو برای مطالعه و کار
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## ساعت جهانی و اختلاف زمان
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/world-clock
-- شناسه ابزار: `world-clock`
-- دسته‌بندی: datetime
-- خلاصه: مشاهده ساعت رسمی و اختلاف زمانی تهران با استانبول، دبی، تورنتو، لندن و فرانکفورت
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار ساعت جهانی و اختلاف زمان رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## World Clock & Time Zone Converter (ساعت جهانی و اختلاف زمان)
+- Slug: `world-clock`
+- Category: Date & Time (datetime)
+- Persian URL: https://kit.zebracode.ir/world-clock/
+- English URL: https://kit.zebracode.ir/en/world-clock/
+- Summary (EN): Compare live times across global cities, UTC, Tehran, London, New York, and Tokyo.
+- Summary (FA): مشاهده ساعت رسمی و اختلاف زمانی تهران با استانبول، دبی، تورنتو، لندن و فرانکفورت
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## تولیدکننده لورم ایپسوم فارسی
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/lorem-generator
-- شناسه ابزار: `lorem-generator`
-- دسته‌بندی: text
-- خلاصه: تولید متن ساختگی و آزمایشی فارسی و انگلیسی برای طراحان وب و گرافیست‌ها
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار تولیدکننده لورم ایپسوم فارسی رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Lorem Ipsum Dummy Text Generator (تولیدکننده لورم ایپسوم فارسی)
+- Slug: `lorem-generator`
+- Category: Text & Writing (text)
+- Persian URL: https://kit.zebracode.ir/lorem-generator/
+- English URL: https://kit.zebracode.ir/en/lorem-generator/
+- Summary (EN): Generate placeholder text in Persian and English by paragraphs, words, or sentences.
+- Summary (FA): تولید متن ساختگی و آزمایشی فارسی و انگلیسی برای طراحان وب و گرافیست‌ها
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## تغییر حروف انگلیسی (Case)
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/case-converter
-- شناسه ابزار: `case-converter`
-- دسته‌بندی: text
-- خلاصه: تبدیل سریع حروف متن به حروف بزرگ (UPPERCASE)، کوچک (lowercase) و Title Case
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار تغییر حروف انگلیسی (Case) رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Text Case Converter (تغییر حروف انگلیسی (Case))
+- Slug: `case-converter`
+- Category: Text & Writing (text)
+- Persian URL: https://kit.zebracode.ir/case-converter/
+- English URL: https://kit.zebracode.ir/en/case-converter/
+- Summary (EN): Convert text between UPPERCASE, lowercase, Title Case, Sentence case, and camelCase.
+- Summary (FA): تبدیل سریع حروف متن به حروف بزرگ (UPPERCASE)، کوچک (lowercase) و Title Case
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## محاسبه آب مصرفی روزانه بدن
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/water-intake
-- شناسه ابزار: `water-intake`
-- دسته‌بندی: daily
-- خلاصه: محاسبه لیتر و لیوان آب مورد نیاز روزانه بر اساس وزن، قد و میزان فعالیت ورزشی
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار محاسبه آب مصرفی روزانه بدن رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Daily Water Intake Calculator (محاسبه آب مصرفی روزانه بدن)
+- Slug: `water-intake`
+- Category: Daily & Lifestyle (daily)
+- Persian URL: https://kit.zebracode.ir/water-intake/
+- English URL: https://kit.zebracode.ir/en/water-intake/
+- Summary (EN): Calculate recommended daily water intake based on body weight and activity levels.
+- Summary (FA): محاسبه لیتر و لیوان آب مورد نیاز روزانه بر اساس وزن، قد و میزان فعالیت ورزشی
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## سازگاری گروه‌های خونی
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/blood-type
-- شناسه ابزار: `blood-type`
-- دسته‌بندی: daily
-- خلاصه: بررسی علمی سازگاری اهدا و دریافت خون و فاکتور Rh بین تمامی گروه‌ها
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار سازگاری گروه‌های خونی رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Blood Type Compatibility Checker (سازگاری گروه‌های خونی)
+- Slug: `blood-type`
+- Category: Daily & Lifestyle (daily)
+- Persian URL: https://kit.zebracode.ir/blood-type/
+- English URL: https://kit.zebracode.ir/en/blood-type/
+- Summary (EN): Check blood type compatibility for blood donations, transfusions, and inheritance.
+- Summary (FA): بررسی علمی سازگاری اهدا و دریافت خون و فاکتور Rh بین تمامی گروه‌ها
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## تولید عدد تصادفی آنلاین
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/random-number
-- شناسه ابزار: `random-number`
-- دسته‌بندی: daily
-- خلاصه: تولید سریع اعداد رندوم در بازه دلخواه بدون تکرار برای قرعه‌کشی و بازی
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار تولید عدد تصادفی آنلاین رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Random Number Generator (تولید عدد تصادفی آنلاین)
+- Slug: `random-number`
+- Category: Daily & Lifestyle (daily)
+- Persian URL: https://kit.zebracode.ir/random-number/
+- English URL: https://kit.zebracode.ir/en/random-number/
+- Summary (EN): Generate cryptographically random numbers within a custom minimum and maximum range.
+- Summary (FA): تولید سریع اعداد رندوم در بازه دلخواه بدون تکرار برای قرعه‌کشی و بازی
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
 
-## استخراج رنگ و پالت از عکس
-- آدرس دسترسی آنلاین: https://kit.zebracode.ir/color-picker-image
-- شناسه ابزار: `color-picker-image`
-- دسته‌بندی: image
-- خلاصه: قطره‌چکان آنلاین و شناسایی کدهای رنگی HEX و RGB از هر نقطه تصویر
-
-### راهنما و ویژگی‌ها:
-- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.
-- بدون نیاز به ثبت‌نام و کاملاً رایگان.
-- سازگار با مرورگرهای موبایل و دسکتاپ.
-
-### سوالات متداول (FAQ):
-**س: آیا استفاده از ابزار استخراج رنگ و پالت از عکس رایگان است؟**
-پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.
-
-**س: آیا داده‌های من به سرور ارسال می‌شود؟**
-پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.
-
+## Image Color Picker & Eyedropper (استخراج رنگ و پالت از عکس)
+- Slug: `color-picker-image`
+- Category: Image & Graphics (image)
+- Persian URL: https://kit.zebracode.ir/color-picker-image/
+- English URL: https://kit.zebracode.ir/en/color-picker-image/
+- Summary (EN): Extract HEX and RGB color codes from any uploaded photo using an interactive eyedropper.
+- Summary (FA): قطره‌چکان آنلاین و شناسایی کدهای رنگی HEX و RGB از هر نقطه تصویر
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---

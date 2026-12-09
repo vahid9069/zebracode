@@ -1,16 +1,11 @@
 name: Build and Deploy Developer Tools (Staging)
 
 on:
-  push:
-    branches: [ develop ]
-    paths-ignore:
-      - 'kit/**'
-      - 'blog/**'
-      - 'wordpress/**'
+  workflow_call:
   workflow_dispatch:
 
 concurrency:
-  group: ftp-deploy-staging
+  group: ftp-deploy-main-staging
   cancel-in-progress: false
 
 jobs:

@@ -29,6 +29,8 @@ kit/out/
 
 # production
 /build
+wordpress/plugins/omni-ai-suite/dist/
+wordpress/plugins/*/dist/
 
 # misc
 .DS_Store

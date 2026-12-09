@@ -1,11 +1,7 @@
 name: Build and Deploy Blog (Production)
 
 on:
-  push:
-    branches: [ main ]
-    paths:
-      - 'blog/**'
-      - '.github/workflows/deploy-blog-main.yml'
+  workflow_call:
   workflow_dispatch:
     inputs:
       reason:
@@ -16,7 +12,7 @@ on:
     types: [ deploy-blog-production ]
 
 concurrency:
-  group: ftp-deploy-production
+  group: ftp-deploy-blog-production
   cancel-in-progress: false
 
 jobs:

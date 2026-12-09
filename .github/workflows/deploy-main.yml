@@ -1,16 +1,11 @@
 name: Build and Deploy Developer Tools (Production)
 
 on:
-  push:
-    branches: [ main ]
-    paths-ignore:
-      - 'kit/**'
-      - 'blog/**'
-      - 'wordpress/**'
+  workflow_call:
   workflow_dispatch:
 
 concurrency:
-  group: ftp-deploy-production
+  group: ftp-deploy-main-production
   cancel-in-progress: false
 
 jobs:

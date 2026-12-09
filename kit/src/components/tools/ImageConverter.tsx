@@ -68,7 +68,7 @@ export function ImageConverter({ locale = 'fa', dict }: ImageConverterProps) {
       try {
         const itemSettings: ConverterTransformOptions = {
           ...activeSettings,
-          ...(item.customSettings || {}),
+          ...(item.customOptions || {}),
         };
 
         const result = await convertImage(item.file, itemSettings);
@@ -83,7 +83,7 @@ export function ImageConverter({ locale = 'fa', dict }: ImageConverterProps) {
               convertedSize: result.size,
               convertedWidth: result.width,
               convertedHeight: result.height,
-              convertedMimeType: result.mimeType,
+              convertedFormat: result.format,
               convertedPreviewUrl: result.previewUrl,
               durationMs: result.durationMs,
             };
@@ -136,7 +136,8 @@ export function ImageConverter({ locale = 'fa', dict }: ImageConverterProps) {
             originalSize: file.size,
             originalWidth: meta.width,
             originalHeight: meta.height,
-            originalMimeType: meta.mimeType,
+            originalType: file.type || 'image/jpeg',
+            isSvg: meta.isSvg,
             originalPreviewUrl: previewUrl,
             status: 'idle',
           });
@@ -149,7 +150,8 @@ export function ImageConverter({ locale = 'fa', dict }: ImageConverterProps) {
             originalSize: file.size,
             originalWidth: 0,
             originalHeight: 0,
-            originalMimeType: file.type || 'image/jpeg',
+            originalType: file.type || 'image/jpeg',
+            isSvg: /\.svg$/i.test(file.name),
             originalPreviewUrl: previewUrl,
             status: 'idle',
           });
@@ -215,7 +217,7 @@ export function ImageConverter({ locale = 'fa', dict }: ImageConverterProps) {
   };
 
   const handleLoadSample = async () => {
-    const sample = await createConverterSample();
+    const sample = await createConverterSample('photo');
     handleAddFiles([sample]);
   };
 

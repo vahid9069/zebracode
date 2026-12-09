@@ -41,7 +41,8 @@
   },
   "severance-calculator": {
     "title": "Severance & Bonus Calculator",
-    "shortDescription": "Calculate legal end-of-service benefits, bonuses, and severance pay based on labor laws."
+    "shortDescription": "Calculate legal end-of-service benefits, bonuses, and severance pay based on labor laws.",
+    "badge": "Labor Law"
   },
   "salary-tax-calculator": {
     "title": "Salary Tax Calculator",
@@ -71,11 +72,13 @@
   },
   "pregnancy-calculator": {
     "title": "Pregnancy Due Date Calculator",
-    "shortDescription": "Calculate estimated due date, gestational age, and fetal development milestones."
+    "shortDescription": "Calculate estimated due date, gestational age, and fetal development milestones.",
+    "badge": "Health"
   },
   "persian-editor": {
     "title": "Persian Text Editor & Cleaner",
-    "shortDescription": "Clean up Persian typography, normalize half-spaces (ZWNJ), and fix Arabic characters."
+    "shortDescription": "Clean up Persian typography, normalize half-spaces (ZWNJ), and fix Arabic characters.",
+    "badge": "Featured"
   },
   "word-counter": {
     "title": "Word & Character Counter",
@@ -150,7 +153,8 @@
   },
   "table-builder": {
     "title": "Online Table Generator",
-    "shortDescription": "Create, design, and export interactive data tables with custom rows, columns, and styles."
+    "shortDescription": "Create, design, and export interactive data tables with custom rows, columns, and styles.",
+    "badge": "Utility"
   },
   "html-table-to-excel": {
     "title": "HTML Table to Excel Converter",
@@ -158,7 +162,8 @@
   },
   "csv-viewer": {
     "title": "CSV File Viewer & Editor",
-    "shortDescription": "Open, inspect, filter, search, and edit CSV spreadsheet files locally in your browser."
+    "shortDescription": "Open, inspect, filter, search, and edit CSV spreadsheet files locally in your browser.",
+    "badge": "UTF-8 Fix"
   },
   "markdown-table": {
     "title": "Markdown Table Generator",
@@ -170,19 +175,22 @@
   },
   "unit-converter": {
     "title": "Comprehensive Unit Converter",
-    "shortDescription": "Convert length, weight, temperature, area, volume, and data storage units instantly."
+    "shortDescription": "Convert length, weight, temperature, area, volume, and data storage units instantly.",
+    "badge": "All-in-One"
   },
   "toman-rial-converter": {
     "title": "Toman to Rial Converter",
-    "shortDescription": "Quickly convert between Iranian Toman and Rial currency amounts with digit formatting."
+    "shortDescription": "Quickly convert between Iranian Toman and Rial currency amounts with digit formatting.",
+    "badge": "Popular"
   },
   "gharzolhasaneh-loan": {
-    "title": "Gharzolhasaneh Interest-Free Loan Calculator",
+    "title": "Interest-Free Loan Calculator",
     "shortDescription": "Calculate annual 4% administrative fee installments for interest-free loans."
   },
   "timer-stopwatch": {
     "title": "Online Stopwatch & Interval Timer",
-    "shortDescription": "Digital stopwatch with lap times, countdown timer, and audible alert sounds."
+    "shortDescription": "Digital stopwatch with lap times, countdown timer, and audible alert sounds.",
+    "badge": "Focus"
   },
   "world-clock": {
     "title": "World Clock & Time Zone Converter",
@@ -198,7 +206,8 @@
   },
   "water-intake": {
     "title": "Daily Water Intake Calculator",
-    "shortDescription": "Calculate recommended daily water intake based on body weight and activity levels."
+    "shortDescription": "Calculate recommended daily water intake based on body weight and activity levels.",
+    "badge": "Health"
   },
   "blood-type": {
     "title": "Blood Type Compatibility Checker",

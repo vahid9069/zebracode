@@ -27,26 +27,40 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const url = `https://kit.zebracode.ir/${tool.slug}/`;
-  const enUrl = `https://kit.zebracode.ir/en/${tool.slug}/`;
+  const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL || 'https://kit.zebracode.ir').replace(/\/+$/, '');
+  const url = `${baseUrl}/${tool.slug}/`;
+  const enUrl = `${baseUrl}/en/${tool.slug}/`;
+  const titleWithOnline = tool.title.includes('آنلاین') ? tool.title : `${tool.title} آنلاین`;
+  const fullDescription = tool.shortDescription.length < 110
+    ? `${tool.shortDescription} اجرای کاملاً رایگان، سریع و امن در مرورگر بدون نیاز به آپلود فایل روی سرور.`
+    : tool.shortDescription;
 
   return {
-    title: `${tool.title} آنلاین | زبراکد کیت`,
-    description: tool.shortDescription,
+    title: `${titleWithOnline} | زبراکد کیت`,
+    description: fullDescription,
     alternates: {
       canonical: url,
       languages: {
         'fa-IR': url,
-        'en-US': enUrl,
+        en: enUrl,
         'x-default': url,
       },
     },
     openGraph: {
-      title: `${tool.title} آنلاین و رایگان | زبراکد کیت`,
-      description: tool.shortDescription,
+      title: `${titleWithOnline} و رایگان | زبراکد کیت`,
+      description: fullDescription,
       url,
+      siteName: 'زبراکد کیت | ZebraCode Kit',
       type: 'website',
       locale: 'fa_IR',
+      alternateLocale: ['en_US'],
+      images: [{ url: '/og-image.png', width: 1200, height: 630, alt: `${titleWithOnline} — زبراکد کیت` }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${titleWithOnline} | زبراکد کیت`,
+      description: fullDescription,
+      images: ['/og-image.png'],
     },
   };
 }

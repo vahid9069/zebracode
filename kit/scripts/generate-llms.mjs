@@ -1,4 +1,4 @@
-import { writeFileSync, mkdirSync } from 'fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 
@@ -8,59 +8,79 @@ const __dirname = dirname(__filename);
 const toolsModule = await import('../src/lib/tools.ts');
 const { TOOLS, CATEGORIES } = toolsModule;
 
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://kit.zebracode.ir';
+const enTools = JSON.parse(readFileSync(join(__dirname, '../src/dictionaries/en/tools.json'), 'utf8'));
+const enCategories = JSON.parse(readFileSync(join(__dirname, '../src/dictionaries/en/categories.json'), 'utf8'));
 
-// ۱. تولید فایل استاندارد llms.txt
+const envBase = process.env.NEXT_PUBLIC_BASE_URL || 'https://kit.zebracode.ir';
+const baseUrl = (envBase.includes('localhost') ? 'https://kit.zebracode.ir' : envBase).replace(/\/+$/, '');
+const toolCount = TOOLS.length;
+
+// 1. Standard llms.txt (Bilingual FA + EN + ZebraCode Ecosystem)
 const llmsContent = [
   '# ZebraCode Kit — جعبه ابزار آنلاین عمومی زبراکد',
-  '> مجموعه‌ای از ۵۰ ابزار کاربردی و روزمره آنلاین با پردازش ۱۰۰٪ محلی در مرورگر (Local-First) بدون نیاز به ارسال داده‌ها به سرور.',
+  `> A privacy-first collection of ${toolCount} free online daily, image, PDF, financial, text, and table utilities that run 100% locally in the browser with zero server uploads. Available in Persian (fa-IR) and English (en).`,
   '',
-  '## راهنمای تفصیلی ابزارها',
-  `- [مستندات کامل ابزارهای عمومی](${baseUrl}/llms-full.txt): توضیحات جامع، کاربردها، پرسش و پاسخ‌های متداول (FAQ) و روش استفاده از تمامی ۵۰ ابزار.`,
+  '## ZebraCode Ecosystem',
+  `- [ZebraCode Kit (Public & Daily Tools — FA)](${baseUrl}/): ${toolCount} client-side utilities in Persian.`,
+  `- [ZebraCode Kit (Public & Daily Tools — EN)](${baseUrl}/en/): ${toolCount} client-side utilities in English.`,
+  '- [ZebraCode Developer Tools](https://zebracode.ir/): Browser-first toolkit for software engineers (JSON, JWT, SQL, Regex, CSS, Docker, etc.).',
+  '- [ZebraCode Technical Blog](https://blog.zebracode.ir/): Practical engineering guides, tutorials, and tool walkthroughs.',
+  `- [Full Tool Reference (llms-full.txt)](${baseUrl}/llms-full.txt): Complete bilingual specifications, URLs, and FAQs for all ${toolCount} tools.`,
   '',
-  '## دسته‌بندی‌ها و ابزارها',
+  '## Persian Tools (فارسی)',
   ...CATEGORIES.flatMap((cat) => {
     const catTools = TOOLS.filter((t) => t.category === cat.id);
     return [
       `### ${cat.title}`,
       `> ${cat.description}`,
-      ...catTools.map((t) => `- [${t.title}](${baseUrl}/${t.slug}): ${t.shortDescription}`),
+      ...catTools.map((t) => `- [${t.title}](${baseUrl}/${t.slug}/): ${t.shortDescription}`),
+      '',
+    ];
+  }),
+  '## English Tools',
+  ...CATEGORIES.flatMap((cat) => {
+    const catEn = enCategories[cat.id] || cat;
+    const catTools = TOOLS.filter((t) => t.category === cat.id);
+    return [
+      `### ${catEn.title}`,
+      `> ${catEn.description}`,
+      ...catTools.map((t) => {
+        const tEn = enTools[t.slug] || t;
+        return `- [${tEn.title}](${baseUrl}/en/${t.slug}/): ${tEn.shortDescription}`;
+      }),
       '',
     ];
   }),
 ].join('\n');
 
-// ۲. تولید فایل جامع llms-full.txt
+// 2. Comprehensive llms-full.txt (Bilingual FA + EN)
 const fullContent = [
-  '# ZebraCode Kit — مستندات جامع ابزارهای عمومی برای هوش مصنوعی (LLMs)',
-  '> این فایل منبع رسمی و کامل مشخصات فنی، سناریوهای کاربری و سوالات متداول ۵۰ ابزار آنلاین زبراکد کیت است.',
+  '# ZebraCode Kit — Complete Bilingual AI Reference (llms-full.txt)',
+  `> Official machine-readable directory of all ${toolCount} client-side tools on ZebraCode Kit (${baseUrl}/), part of the ZebraCode ecosystem (https://zebracode.ir/ and https://blog.zebracode.ir/).`,
   '',
-  ...TOOLS.flatMap((tool) => [
-    `## ${tool.title}`,
-    `- آدرس دسترسی آنلاین: ${baseUrl}/${tool.slug}`,
-    `- شناسه ابزار: \`${tool.slug}\``,
-    `- دسته‌بندی: ${tool.category}`,
-    `- خلاصه: ${tool.shortDescription}`,
-    '',
-    '### راهنما و ویژگی‌ها:',
-    `- پردازش امن و ۱۰۰٪ سمت کلاینت (Client-side) در مرورگر بدون ذخیره‌سازی داده.`,
-    `- بدون نیاز به ثبت‌نام و کاملاً رایگان.`,
-    `- سازگار با مرورگرهای موبایل و دسکتاپ.`,
-    '',
-    '### سوالات متداول (FAQ):',
-    ...(tool.faq && tool.faq.length > 0
-      ? tool.faq.flatMap((f) => [`**س: ${f.question}**`, `پ: ${f.answer}`, ''])
-      : [
-          `**س: آیا استفاده از ابزار ${tool.title} رایگان است؟**`,
-          `پ: بله، این ابزار به‌صورت کاملاً رایگان و نامحدود در دسترس است.`,
-          '',
-          `**س: آیا داده‌های من به سرور ارسال می‌شود؟**`,
-          `پ: خیر، تمام پردازش‌ها در مرورگر دستگاه کاربر انجام می‌شود و هیچ اطلاعاتی ارسال نمی‌شود.`,
-          '',
-        ]),
-    '---',
-    '',
-  ]),
+  ...TOOLS.flatMap((tool) => {
+    const tEn = enTools[tool.slug] || {};
+    const catEn = enCategories[tool.category]?.title || tool.category;
+    return [
+      `## ${tEn.title || tool.title} (${tool.title})`,
+      `- Slug: \`${tool.slug}\``,
+      `- Category: ${catEn} (${tool.category})`,
+      `- Persian URL: ${baseUrl}/${tool.slug}/`,
+      `- English URL: ${baseUrl}/en/${tool.slug}/`,
+      `- Summary (EN): ${tEn.shortDescription || tool.shortDescription}`,
+      `- Summary (FA): ${tool.shortDescription}`,
+      '- Execution: 100% client-side in browser, free, no signup, zero server uploads.',
+      ...(tool.formula ? [`- Formula / Standard: ${tool.formula}`] : []),
+      ...(tool.howTo && tool.howTo.length > 0
+        ? ['', '### How to use:', ...tool.howTo.map((step, i) => `${i + 1}. ${step}`)]
+        : []),
+      ...(tool.faq && tool.faq.length > 0
+        ? ['', '### FAQ:', ...tool.faq.flatMap((f) => [`**Q: ${f.question}**`, `A: ${f.answer}`, ''])]
+        : []),
+      '---',
+      '',
+    ];
+  }),
 ].join('\n');
 
 const outPublicDir = join(__dirname, '../public');
@@ -77,4 +97,4 @@ try {
   // out directory might not exist yet before build
 }
 
-console.log('✓ kit/public/llms.txt and kit/public/llms-full.txt generated successfully.');
+console.log(`✓ kit/public/llms.txt and llms-full.txt generated (${toolCount} tools, bilingual FA & EN).`);

@@ -2,70 +2,104 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { getToolBySlug } from '@/lib/tools';
+import dynamic from 'next/dynamic';
+import { getLocalizedTools, getToolBySlug } from '@/lib/tools';
 import { DynamicIcon } from '@/components/DynamicIcon';
 import { CrossLinkBanner } from '@/components/CrossLinkBanner';
 import { ToolAeoGuide } from '@/components/seo/ToolAeoGuide';
 import { ArrowRight, ArrowLeft, ShieldCheck } from 'lucide-react';
 
-// Tool components
-import { AgeCalculator } from '@/components/tools/AgeCalculator';
-import { DateConverter } from '@/components/tools/DateConverter';
-import { DateDiff } from '@/components/tools/DateDiff';
-import { PregnancyCalculator } from '@/components/tools/PregnancyCalculator';
-import { TimerStopwatch } from '@/components/tools/TimerStopwatch';
-import { WorldClock } from '@/components/tools/WorldClock';
+interface ToolComponentProps {
+  locale?: 'fa' | 'en';
+  dict?: any;
+}
 
-import { LoanCalculator } from '@/components/tools/LoanCalculator';
-import { GoldCalculator } from '@/components/tools/GoldCalculator';
-import { PercentageCalculator } from '@/components/tools/PercentageCalculator';
-import { InvoiceGenerator } from '@/components/tools/InvoiceGenerator';
-import { NumberToWords } from '@/components/tools/NumberToWords';
-import { BankDepositInterest } from '@/components/tools/BankDepositInterest';
-import { SeveranceCalculator } from '@/components/tools/SeveranceCalculator';
-import { SalaryTaxCalculator } from '@/components/tools/SalaryTaxCalculator';
-import { UnitConverter } from '@/components/tools/UnitConverter';
-import { TomanRialConverter } from '@/components/tools/TomanRialConverter';
-import { GharzolhasanehLoan } from '@/components/tools/GharzolhasanehLoan';
+function ToolLoadingSkeleton() {
+  return (
+    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 animate-pulse space-y-4">
+      <div className="h-6 w-48 bg-slate-200 dark:bg-slate-800 rounded-lg" />
+      <div className="h-32 w-full bg-slate-100 dark:bg-slate-800/70 rounded-2xl" />
+      <div className="h-10 w-36 bg-slate-200 dark:bg-slate-800 rounded-xl" />
+    </div>
+  );
+}
 
-import { ImageCompressor } from '@/components/tools/ImageCompressor';
-import { ImageResizer } from '@/components/tools/ImageResizer';
-import { CircleAvatar } from '@/components/tools/CircleAvatar';
-import { ImageConverter } from '@/components/tools/ImageConverter';
-import { ImageBlur } from '@/components/tools/ImageBlur';
-import { ColorPickerImage } from '@/components/tools/ColorPickerImage';
+const dyn = <T extends Record<string, any>>(
+  loader: () => Promise<T>,
+  exportName: keyof T
+) =>
+  dynamic<ToolComponentProps>(
+    () => loader().then((m) => m[exportName] as React.ComponentType<ToolComponentProps>),
+    { ssr: false, loading: () => <ToolLoadingSkeleton /> }
+  );
 
-import { PersianEditor } from '@/components/tools/PersianEditor';
-import { WordCounter } from '@/components/tools/WordCounter';
-import { RemoveDuplicateLines } from '@/components/tools/RemoveDuplicateLines';
-import { AlphabeticalSort } from '@/components/tools/AlphabeticalSort';
-import { CleanTextLines } from '@/components/tools/CleanTextLines';
-import { FinglishConverter } from '@/components/tools/FinglishConverter';
-import { LoremGenerator } from '@/components/tools/LoremGenerator';
-import { CaseConverter } from '@/components/tools/CaseConverter';
+// Lazy-loaded tool components (code-split per tool to keep First Load JS minimal)
+const TOOL_COMPONENTS: Record<string, React.ComponentType<ToolComponentProps>> = {
+  // زمان و تاریخ
+  'age-calculator': dyn(() => import('@/components/tools/AgeCalculator'), 'AgeCalculator'),
+  'date-converter': dyn(() => import('@/components/tools/DateConverter'), 'DateConverter'),
+  'date-diff': dyn(() => import('@/components/tools/DateDiff'), 'DateDiff'),
+  'pregnancy-calculator': dyn(() => import('@/components/tools/PregnancyCalculator'), 'PregnancyCalculator'),
+  'timer-stopwatch': dyn(() => import('@/components/tools/TimerStopwatch'), 'TimerStopwatch'),
+  'world-clock': dyn(() => import('@/components/tools/WorldClock'), 'WorldClock'),
 
-import { PdfMerge } from '@/components/tools/PdfMerge';
-import { ImagesToPdf } from '@/components/tools/ImagesToPdf';
+  // مالی و محاسبات
+  'loan-calculator': dyn(() => import('@/components/tools/LoanCalculator'), 'LoanCalculator'),
+  'gold-calculator': dyn(() => import('@/components/tools/GoldCalculator'), 'GoldCalculator'),
+  'number-to-words': dyn(() => import('@/components/tools/NumberToWords'), 'NumberToWords'),
+  'bank-deposit-interest': dyn(() => import('@/components/tools/BankDepositInterest'), 'BankDepositInterest'),
+  'severance-calculator': dyn(() => import('@/components/tools/SeveranceCalculator'), 'SeveranceCalculator'),
+  'salary-tax-calculator': dyn(() => import('@/components/tools/SalaryTaxCalculator'), 'SalaryTaxCalculator'),
+  'percentage-calculator': dyn(() => import('@/components/tools/PercentageCalculator'), 'PercentageCalculator'),
+  'invoice-generator': dyn(() => import('@/components/tools/InvoiceGenerator'), 'InvoiceGenerator'),
+  'unit-converter': dyn(() => import('@/components/tools/UnitConverter'), 'UnitConverter'),
+  'toman-rial-converter': dyn(() => import('@/components/tools/TomanRialConverter'), 'TomanRialConverter'),
+  'gharzolhasaneh-loan': dyn(() => import('@/components/tools/GharzolhasanehLoan'), 'GharzolhasanehLoan'),
 
-import { QrGenerator } from '@/components/tools/QrGenerator';
-import { BarcodeGenerator } from '@/components/tools/BarcodeGenerator';
-import { WhatsappLinkGenerator } from '@/components/tools/WhatsappLinkGenerator';
-import { SocialCounter } from '@/components/tools/SocialCounter';
-import { BmiCalculator } from '@/components/tools/BmiCalculator';
-import { CalorieCalculator } from '@/components/tools/CalorieCalculator';
-import { WaterIntake } from '@/components/tools/WaterIntake';
-import { BloodType } from '@/components/tools/BloodType';
-import { PasswordGenerator } from '@/components/tools/PasswordGenerator';
-import { NationalCode } from '@/components/tools/NationalCode';
-import { RandomPicker } from '@/components/tools/RandomPicker';
-import { RandomNumber } from '@/components/tools/RandomNumber';
-import { CoinDice } from '@/components/tools/CoinDice';
+  // تصویر و گرافیک
+  'image-compressor': dyn(() => import('@/components/tools/ImageCompressor'), 'ImageCompressor'),
+  'image-resizer': dyn(() => import('@/components/tools/ImageResizer'), 'ImageResizer'),
+  'circle-avatar': dyn(() => import('@/components/tools/CircleAvatar'), 'CircleAvatar'),
+  'image-converter': dyn(() => import('@/components/tools/ImageConverter'), 'ImageConverter'),
+  'image-blur': dyn(() => import('@/components/tools/ImageBlur'), 'ImageBlur'),
+  'color-picker-image': dyn(() => import('@/components/tools/ColorPickerImage'), 'ColorPickerImage'),
 
-import { TableBuilder } from '@/components/tools/TableBuilder';
-import { HtmlTableToExcel } from '@/components/tools/HtmlTableToExcel';
-import { CsvViewer } from '@/components/tools/CsvViewer';
-import { MarkdownTable } from '@/components/tools/MarkdownTable';
-import { TextTable } from '@/components/tools/TextTable';
+  // متن و نگارش
+  'persian-editor': dyn(() => import('@/components/tools/PersianEditor'), 'PersianEditor'),
+  'word-counter': dyn(() => import('@/components/tools/WordCounter'), 'WordCounter'),
+  'remove-duplicate-lines': dyn(() => import('@/components/tools/RemoveDuplicateLines'), 'RemoveDuplicateLines'),
+  'alphabetical-sort': dyn(() => import('@/components/tools/AlphabeticalSort'), 'AlphabeticalSort'),
+  'clean-text-lines': dyn(() => import('@/components/tools/CleanTextLines'), 'CleanTextLines'),
+  'finglish-converter': dyn(() => import('@/components/tools/FinglishConverter'), 'FinglishConverter'),
+  'lorem-generator': dyn(() => import('@/components/tools/LoremGenerator'), 'LoremGenerator'),
+  'case-converter': dyn(() => import('@/components/tools/CaseConverter'), 'CaseConverter'),
+
+  // اسناد و PDF
+  'pdf-merge': dyn(() => import('@/components/tools/PdfMerge'), 'PdfMerge'),
+  'images-to-pdf': dyn(() => import('@/components/tools/ImagesToPdf'), 'ImagesToPdf'),
+
+  // کاربردی و روزمره
+  'qr-generator': dyn(() => import('@/components/tools/QrGenerator'), 'QrGenerator'),
+  'barcode-generator': dyn(() => import('@/components/tools/BarcodeGenerator'), 'BarcodeGenerator'),
+  'whatsapp-link-generator': dyn(() => import('@/components/tools/WhatsappLinkGenerator'), 'WhatsappLinkGenerator'),
+  'social-counter': dyn(() => import('@/components/tools/SocialCounter'), 'SocialCounter'),
+  'bmi-calculator': dyn(() => import('@/components/tools/BmiCalculator'), 'BmiCalculator'),
+  'calorie-calculator': dyn(() => import('@/components/tools/CalorieCalculator'), 'CalorieCalculator'),
+  'water-intake': dyn(() => import('@/components/tools/WaterIntake'), 'WaterIntake'),
+  'blood-type': dyn(() => import('@/components/tools/BloodType'), 'BloodType'),
+  'password-generator': dyn(() => import('@/components/tools/PasswordGenerator'), 'PasswordGenerator'),
+  'national-code': dyn(() => import('@/components/tools/NationalCode'), 'NationalCode'),
+  'random-picker': dyn(() => import('@/components/tools/RandomPicker'), 'RandomPicker'),
+  'random-number': dyn(() => import('@/components/tools/RandomNumber'), 'RandomNumber'),
+  'coin-dice': dyn(() => import('@/components/tools/CoinDice'), 'CoinDice'),
+
+  // جدول و داده
+  'table-builder': dyn(() => import('@/components/tools/TableBuilder'), 'TableBuilder'),
+  'html-table-to-excel': dyn(() => import('@/components/tools/HtmlTableToExcel'), 'HtmlTableToExcel'),
+  'csv-viewer': dyn(() => import('@/components/tools/CsvViewer'), 'CsvViewer'),
+  'markdown-table': dyn(() => import('@/components/tools/MarkdownTable'), 'MarkdownTable'),
+  'text-table': dyn(() => import('@/components/tools/TextTable'), 'TextTable'),
+};
 
 interface KitToolPageClientProps {
   toolSlug: string;
@@ -96,149 +130,34 @@ export function KitToolPageClient({ toolSlug, locale = 'fa', dict }: KitToolPage
     );
   }
 
-  const renderToolComponent = () => {
-    switch (tool.slug) {
-      // زمان و تاریخ
-      case 'age-calculator':
-        return <AgeCalculator locale={locale} dict={dict} />;
-      case 'date-converter':
-        return <DateConverter locale={locale} dict={dict} />;
-      case 'date-diff':
-        return <DateDiff locale={locale} dict={dict} />;
-      case 'pregnancy-calculator':
-        return <PregnancyCalculator locale={locale} dict={dict} />;
-      case 'timer-stopwatch':
-        return <TimerStopwatch locale={locale} dict={dict} />;
-      case 'world-clock':
-        return <WorldClock locale={locale} dict={dict} />;
-
-      // مالی و محاسبات
-      case 'loan-calculator':
-        return <LoanCalculator locale={locale} dict={dict} />;
-      case 'gold-calculator':
-        return <GoldCalculator locale={locale} dict={dict} />;
-      case 'number-to-words':
-        return <NumberToWords locale={locale} dict={dict} />;
-      case 'bank-deposit-interest':
-        return <BankDepositInterest locale={locale} dict={dict} />;
-      case 'severance-calculator':
-        return <SeveranceCalculator locale={locale} dict={dict} />;
-      case 'salary-tax-calculator':
-        return <SalaryTaxCalculator locale={locale} dict={dict} />;
-      case 'percentage-calculator':
-        return <PercentageCalculator locale={locale} dict={dict} />;
-      case 'invoice-generator':
-        return <InvoiceGenerator locale={locale} dict={dict} />;
-      case 'unit-converter':
-        return <UnitConverter locale={locale} dict={dict} />;
-      case 'toman-rial-converter':
-        return <TomanRialConverter locale={locale} dict={dict} />;
-      case 'gharzolhasaneh-loan':
-        return <GharzolhasanehLoan locale={locale} dict={dict} />;
-
-      // تصویر و گرافیک
-      case 'image-compressor':
-        return <ImageCompressor locale={locale} dict={dict} />;
-      case 'image-resizer':
-        return <ImageResizer locale={locale} dict={dict} />;
-      case 'circle-avatar':
-        return <CircleAvatar locale={locale} dict={dict} />;
-      case 'image-converter':
-        return <ImageConverter locale={locale} dict={dict} />;
-      case 'image-blur':
-        return <ImageBlur locale={locale} dict={dict} />;
-      case 'color-picker-image':
-        return <ColorPickerImage locale={locale} dict={dict} />;
-
-      // متن و نگارش
-      case 'persian-editor':
-        return <PersianEditor locale={locale} dict={dict} />;
-      case 'word-counter':
-        return <WordCounter locale={locale} dict={dict} />;
-      case 'remove-duplicate-lines':
-        return <RemoveDuplicateLines locale={locale} dict={dict} />;
-      case 'alphabetical-sort':
-        return <AlphabeticalSort locale={locale} dict={dict} />;
-      case 'clean-text-lines':
-        return <CleanTextLines locale={locale} dict={dict} />;
-      case 'finglish-converter':
-        return <FinglishConverter locale={locale} dict={dict} />;
-      case 'lorem-generator':
-        return <LoremGenerator locale={locale} dict={dict} />;
-      case 'case-converter':
-        return <CaseConverter locale={locale} dict={dict} />;
-
-      // اسناد و PDF
-      case 'pdf-merge':
-        return <PdfMerge locale={locale} dict={dict} />;
-      case 'images-to-pdf':
-        return <ImagesToPdf locale={locale} dict={dict} />;
-
-      // کاربردی و روزمره
-      case 'qr-generator':
-        return <QrGenerator locale={locale} dict={dict} />;
-      case 'barcode-generator':
-        return <BarcodeGenerator locale={locale} dict={dict} />;
-      case 'whatsapp-link-generator':
-        return <WhatsappLinkGenerator locale={locale} dict={dict} />;
-      case 'social-counter':
-        return <SocialCounter locale={locale} dict={dict} />;
-      case 'bmi-calculator':
-        return <BmiCalculator locale={locale} dict={dict} />;
-      case 'calorie-calculator':
-        return <CalorieCalculator locale={locale} dict={dict} />;
-      case 'water-intake':
-        return <WaterIntake locale={locale} dict={dict} />;
-      case 'blood-type':
-        return <BloodType locale={locale} dict={dict} />;
-      case 'password-generator':
-        return <PasswordGenerator locale={locale} dict={dict} />;
-      case 'national-code':
-        return <NationalCode locale={locale} dict={dict} />;
-      case 'random-picker':
-        return <RandomPicker locale={locale} dict={dict} />;
-      case 'random-number':
-        return <RandomNumber locale={locale} dict={dict} />;
-      case 'coin-dice':
-        return <CoinDice locale={locale} dict={dict} />;
-
-      // جدول و داده
-      case 'table-builder':
-        return <TableBuilder locale={locale} dict={dict} />;
-      case 'html-table-to-excel':
-        return <HtmlTableToExcel locale={locale} dict={dict} />;
-      case 'csv-viewer':
-        return <CsvViewer locale={locale} dict={dict} />;
-      case 'markdown-table':
-        return <MarkdownTable locale={locale} dict={dict} />;
-      case 'text-table':
-        return <TextTable locale={locale} dict={dict} />;
-
-      default:
-        return (
-          <div className="text-center py-16 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8">
-            <h3 className="text-lg font-bold">{isEn ? 'Tool Under Development' : 'ابزار در حال تکمیل'}</h3>
-          </div>
-        );
-    }
-  };
+  const ToolComponent = TOOL_COMPONENTS[tool.slug];
+  const relatedTools = getLocalizedTools(dict)
+    .filter((candidate) => candidate.category === tool.category && candidate.slug !== tool.slug)
+    .slice(0, 6);
+  const baseHref = isEn ? '/en' : '';
 
   return (
     <div className="space-y-6">
-      {/* برِدکرامب و بازگشت */}
-      <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-        <Link href={isEn ? '/en/' : '/'} className="hover:text-blue-600 transition-colors flex items-center gap-1">
-          {isEn ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}
-          {dict?.common?.siteName || (isEn ? 'ZebraCode Kit' : 'جعبه‌ابزار عمومی')}
-        </Link>
-        <span>/</span>
-        <span className="text-slate-800 dark:text-slate-200 font-medium">{tool.title}</span>
-      </div>
+      {/* برِدکرامب سمانتیک */}
+      <nav aria-label={isEn ? 'Breadcrumb' : 'مسیر صفحه'}>
+        <ol className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <li>
+            <Link href={isEn ? '/en/' : '/'} className="hover:text-blue-600 transition-colors inline-flex items-center gap-1">
+              {isEn ? <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" /> : <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />}
+              {dict?.common?.siteName || (isEn ? 'ZebraCode Kit' : 'جعبه‌ابزار عمومی')}
+            </Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page" className="text-slate-800 dark:text-slate-200 font-medium">
+            {tool.title}
+          </li>
+        </ol>
+      </nav>
 
       {/* هدر ابزار */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-sm shadow-blue-500/30">
+          <div className="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-sm shadow-blue-500/30 shrink-0">
             <DynamicIcon name={tool.icon} className="w-6 h-6" />
           </div>
           <div>
@@ -251,21 +170,60 @@ export function KitToolPageClient({ toolSlug, locale = 'fa', dict }: KitToolPage
           </div>
         </div>
 
-        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-900 text-emerald-700 dark:text-emerald-400 text-xs font-medium self-start sm:self-auto">
-          <ShieldCheck className="w-4 h-4" />
+        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-900 text-emerald-700 dark:text-emerald-400 text-xs font-medium self-start sm:self-auto shrink-0">
+          <ShieldCheck className="w-4 h-4" aria-hidden="true" />
           {isEn ? '100% Client-Side Private Processing' : 'پردازش امن در مرورگر شما'}
         </div>
       </div>
 
       {/* کامپوننت تعاملی ابزار */}
       <div className="pt-2">
-        {renderToolComponent()}
+        {ToolComponent ? (
+          <ToolComponent locale={locale} dict={dict} />
+        ) : (
+          <div className="text-center py-16 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8">
+            <h2 className="text-lg font-bold">{isEn ? 'Tool Under Development' : 'ابزار در حال تکمیل'}</h2>
+          </div>
+        )}
       </div>
 
       {/* بنر لینک هوشمند به ابزارهای برنامه‌نویسی */}
       <CrossLinkBanner slug={tool.slug} locale={locale} />
 
-      {/* بخش بهینه‌سازی موتورهای پاسخگو (AEO / GEO / Schema.org FAQ & WebApp) */}
+      {/* ابزارهای مرتبط (لینک‌سازی داخلی قوی برای SEO و کشف بهتر) */}
+      {relatedTools.length > 0 && (
+        <section
+          aria-labelledby="related-tools-heading"
+          className="pt-6 border-t border-slate-200 dark:border-slate-800 space-y-4"
+        >
+          <h2 id="related-tools-heading" className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+            {dict?.common?.relatedTools || (isEn ? 'Related Tools' : 'ابزارهای مرتبط')}
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {relatedTools.map((item) => (
+              <Link
+                key={item.slug}
+                href={`${baseHref}/${item.slug}/`}
+                className="group flex items-start gap-3 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500/60 transition-all"
+              >
+                <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                  <DynamicIcon name={item.icon} className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors truncate">
+                    {item.title}
+                  </div>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mt-0.5 leading-relaxed">
+                    {item.shortDescription}
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* بخش بهینه‌سازی موتورهای پاسخگو (AEO / GEO / Schema.org FAQ, Breadcrumb & WebApp) */}
       <ToolAeoGuide tool={tool} locale={locale} />
     </div>
   );

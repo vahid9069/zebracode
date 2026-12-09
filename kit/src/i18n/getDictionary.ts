@@ -1,7 +1,13 @@
+export interface ToolDictionaryEntry {
+  title: string;
+  shortDescription: string;
+  badge?: string;
+}
+
 export interface Dictionary {
   common: typeof import("@/dictionaries/fa/common.json");
   categories: typeof import("@/dictionaries/fa/categories.json");
-  tools: typeof import("@/dictionaries/fa/tools.json");
+  tools: Record<string, ToolDictionaryEntry>;
 }
 
 const dictionaries = {

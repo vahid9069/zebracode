@@ -1,11 +1,7 @@
 name: Build and Deploy Blog (Staging)
 
 on:
-  push:
-    branches: [ develop ]
-    paths:
-      - 'blog/**'
-      - '.github/workflows/deploy-blog-develop.yml'
+  workflow_call:
   workflow_dispatch:
     inputs:
       reason:
@@ -16,7 +12,7 @@ on:
     types: [ deploy-blog-staging ]
 
 concurrency:
-  group: ftp-deploy-staging
+  group: ftp-deploy-blog-staging
   cancel-in-progress: false
 
 jobs:

@@ -8,6 +8,7 @@
     "build": "next build",
     "postbuild": "tsx scripts/generate-sitemap.mjs && tsx scripts/generate-llms.mjs",
     "start": "next start -p 3001",
+    "typecheck": "tsc --noEmit",
     "lint": "next lint"
   },
   "dependencies": {

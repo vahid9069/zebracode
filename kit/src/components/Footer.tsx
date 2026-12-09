@@ -35,6 +35,15 @@ export function Footer({ locale = 'fa', dict }: FooterProps) {
           >
             {isEn ? 'ZebraCode Developer Tools' : 'زبراکد توسعه‌دهندگان'}
           </a>
+          <span>•</span>
+          <a
+            href="https://blog.zebracode.ir/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-blue-600 transition-colors"
+          >
+            {isEn ? 'ZebraCode Blog' : 'وبلاگ زبراکد'}
+          </a>
         </div>
       </div>
     </footer>

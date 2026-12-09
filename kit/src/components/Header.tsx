@@ -19,16 +19,16 @@ export function Header({ locale = 'fa', dict }: HeaderProps) {
           <img
             src="/logo-light.png"
             alt="ZebraCode"
-            width={116}
-            height={40}
-            className="h-9 sm:h-10 w-auto object-contain dark:hidden"
+            width={145}
+            height={50}
+            className="h-10 sm:h-11 lg:h-[50px] w-auto object-contain dark:hidden"
           />
           <img
             src="/logo-dark.png"
             alt="ZebraCode"
-            width={116}
-            height={40}
-            className="h-9 sm:h-10 w-auto object-contain hidden dark:block"
+            width={145}
+            height={50}
+            className="h-10 sm:h-11 lg:h-[50px] w-auto object-contain hidden dark:block"
           />
           <div className="hidden sm:flex flex-col">
             <span className="inline-flex w-fit rounded border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-sans text-[10px] font-bold tracking-widest text-blue-600 dark:text-blue-400">
@@ -51,7 +51,7 @@ export function Header({ locale = 'fa', dict }: HeaderProps) {
             {dict?.common?.devToolsLink || (isEn ? 'Developer Tools' : 'ابزارهای برنامه‌نویسی')}
           </a>
           <LanguageToggle currentLocale={locale} />
-          <ThemeToggle />
+          <ThemeToggle locale={locale} />
         </div>
       </div>
     </header>

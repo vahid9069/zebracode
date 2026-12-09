@@ -7,10 +7,29 @@ interface Props {
   locale?: 'fa' | 'en';
 }
 
+const HEALTH_SLUGS = new Set(['bmi-calculator', 'calorie-calculator', 'water-intake', 'blood-type', 'pregnancy-calculator']);
+
+function getApplicationCategory(tool: Tool): string {
+  if (HEALTH_SLUGS.has(tool.slug)) return 'HealthApplication';
+  switch (tool.category) {
+    case 'calc':
+      return 'FinanceApplication';
+    case 'image':
+      return 'MultimediaApplication';
+    case 'pdf':
+    case 'table':
+      return 'BusinessApplication';
+    default:
+      return 'UtilitiesApplication';
+  }
+}
+
 export function ToolAeoGuide({ tool, locale = 'fa' }: Props) {
   const isEn = locale === 'en';
+  const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL || 'https://kit.zebracode.ir').replace(/\/+$/, '');
+  const homeUrl = isEn ? `${baseUrl}/en/` : `${baseUrl}/`;
+  const toolUrl = isEn ? `${baseUrl}/en/${tool.slug}/` : `${baseUrl}/${tool.slug}/`;
 
-  // ساخت سوالات متداول هوشمند و مرتبط
   const defaultFaqsFa = [
     {
       question: `آیا استفاده از ابزار ${tool.title} رایگان است؟`,
@@ -41,42 +60,81 @@ export function ToolAeoGuide({ tool, locale = 'fa' }: Props) {
     },
   ];
 
-  const faqs = tool.faq && tool.faq.length > 0 && !isEn ? tool.faq : isEn ? defaultFaqsEn : defaultFaqsFa;
+  const faqs = tool.faq && tool.faq.length > 0 ? tool.faq : isEn ? defaultFaqsEn : defaultFaqsFa;
 
-  // ساخت ساختار JSON-LD Schema.org
+  const graph: Record<string, unknown>[] = [
+    {
+      '@type': 'WebApplication',
+      name: tool.title,
+      url: toolUrl,
+      description: tool.shortDescription,
+      inLanguage: isEn ? 'en' : 'fa-IR',
+      applicationCategory: getApplicationCategory(tool),
+      operatingSystem: 'All',
+      browserRequirements: 'Requires JavaScript',
+      isAccessibleForFree: true,
+      image: `${baseUrl}/og-image.png`,
+      publisher: {
+        '@type': 'Organization',
+        name: 'ZebraCode',
+        url: 'https://zebracode.ir/',
+      },
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: isEn ? 'USD' : 'IRR',
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: isEn ? 'ZebraCode Kit' : 'زبراکد کیت',
+          item: homeUrl,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: tool.title,
+          item: toolUrl,
+        },
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: faq.answer,
+        },
+      })),
+    },
+  ];
+
+  if (tool.howTo && tool.howTo.length > 0) {
+    graph.push({
+      '@type': 'HowTo',
+      name: isEn ? `How to use ${tool.title}` : `نحوه استفاده از ${tool.title}`,
+      description: tool.shortDescription,
+      step: tool.howTo.map((stepText, idx) => ({
+        '@type': 'HowToStep',
+        position: idx + 1,
+        text: stepText,
+      })),
+    });
+  }
+
   const schemaJson = {
     '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'WebApplication',
-        name: tool.title,
-        description: tool.shortDescription,
-        applicationCategory: 'UtilityApplication',
-        operatingSystem: 'All',
-        browserRequirements: 'Requires JavaScript',
-        offers: {
-          '@type': 'Offer',
-          price: '0',
-          priceCurrency: isEn ? 'USD' : 'IRR',
-        },
-      },
-      {
-        '@type': 'FAQPage',
-        mainEntity: faqs.map((faq) => ({
-          '@type': 'Question',
-          name: faq.question,
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: faq.answer,
-          },
-        })),
-      },
-    ],
+    '@graph': graph,
   };
 
   return (
     <article className="mt-12 space-y-8 pt-8 border-t border-slate-200 dark:border-slate-800">
-      {/* تزریق Schema.org Structured Data */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaJson) }}
@@ -85,7 +143,7 @@ export function ToolAeoGuide({ tool, locale = 'fa' }: Props) {
       {/* بخش راهنمای سریع و پاسخ مستقیم */}
       <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4">
         <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-base">
-          <BookOpen className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+          <BookOpen className="w-5 h-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
           <h2>
             {isEn ? `About & How to Use ${tool.title}` : `درباره و نحوه استفاده از ${tool.title}`}
           </h2>
@@ -102,17 +160,25 @@ export function ToolAeoGuide({ tool, locale = 'fa' }: Props) {
           )}
         </p>
 
+        {tool.howTo && tool.howTo.length > 0 && (
+          <ol className="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300 pt-1">
+            {tool.howTo.map((step, idx) => (
+              <li key={idx}>{step}</li>
+            ))}
+          </ol>
+        )}
+
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
           <div className="flex items-center gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
-            <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" aria-hidden="true" />
             <span>{isEn ? 'Instant Client-Side Processing' : 'پردازش آنی بدون تاخیر'}</span>
           </div>
           <div className="flex items-center gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
-            <ShieldCheck className="w-4 h-4 text-blue-500 shrink-0" />
+            <ShieldCheck className="w-4 h-4 text-blue-500 shrink-0" aria-hidden="true" />
             <span>{isEn ? '100% Privacy & Zero Uploads' : 'امنیت کامل و حفظ حریم خصوصی'}</span>
           </div>
           <div className="flex items-center gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
-            <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
+            <Sparkles className="w-4 h-4 text-amber-500 shrink-0" aria-hidden="true" />
             <span>{isEn ? 'Works on Mobile & Desktop' : 'سازگار با انواع نمایشگرها'}</span>
           </div>
         </div>
@@ -121,8 +187,8 @@ export function ToolAeoGuide({ tool, locale = 'fa' }: Props) {
       {/* بخش سوالات متداول (FAQ) */}
       <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4">
         <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-base mb-2">
-          <HelpCircle className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-          <h3>{isEn ? 'Frequently Asked Questions (FAQ)' : 'سوالات متداول کاربران (FAQ)'}</h3>
+          <HelpCircle className="w-5 h-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+          <h2>{isEn ? 'Frequently Asked Questions (FAQ)' : 'سوالات متداول کاربران (FAQ)'}</h2>
         </div>
 
         <div className="space-y-3">
@@ -133,7 +199,7 @@ export function ToolAeoGuide({ tool, locale = 'fa' }: Props) {
             >
               <summary className="font-semibold text-xs sm:text-sm text-slate-800 dark:text-slate-200 cursor-pointer list-none flex items-center justify-between">
                 <span>{faq.question}</span>
-                <span className="text-blue-600 dark:text-blue-400 group-open:rotate-180 transition-transform">
+                <span className="text-blue-600 dark:text-blue-400 group-open:rotate-180 transition-transform" aria-hidden="true">
                   ▼
                 </span>
               </summary>

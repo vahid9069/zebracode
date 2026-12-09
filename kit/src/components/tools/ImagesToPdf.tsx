@@ -182,7 +182,7 @@ export function ImagesToPdf({ locale = 'fa', dict }: ImagesToPdfProps) {
       }
 
       const pdfBytes = await pdfDoc.save();
-      const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+      const blob = new Blob([new Uint8Array(pdfBytes)], { type: 'application/pdf' });
       setPdfBlobUrl(URL.createObjectURL(blob));
     } catch (err: any) {
       setErrorMessage(
