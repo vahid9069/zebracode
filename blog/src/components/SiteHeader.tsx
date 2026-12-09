@@ -20,15 +20,15 @@ export default function SiteHeader({ logoUrl, savedPostsIndex = [] }: SiteHeader
                         <img
                             src={`${BLOG_BASE_PATH}/logo-light.png`}
                             alt="ZebraCode"
-                            width={160}
-                            height={25}
+                            width={116}
+                            height={40}
                             className="zc-brand-logo-img zc-brand-logo-light"
                         />
                         <img
                             src={`${BLOG_BASE_PATH}/logo-dark.png`}
                             alt="ZebraCode"
-                            width={160}
-                            height={25}
+                            width={116}
+                            height={40}
                             className="zc-brand-logo-img zc-brand-logo-dark"
                         />
                     </>

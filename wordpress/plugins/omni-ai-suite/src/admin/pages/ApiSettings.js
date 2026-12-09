@@ -58,7 +58,7 @@ export default function ApiSettings({ onSettingsUpdated }) {
           openai_model: data.settings.openai_model || 'gpt-4o-mini',
           claude_api_key: '',
           claude_model: data.settings.claude_model || 'claude-3-5-sonnet-20241022',
-          temperature: parseFloat(data.settings.temperature) || 0.7,
+          temperature: Number.isFinite(parseFloat(data.settings.temperature)) ? parseFloat(data.settings.temperature) : 0.7,
           max_tokens: parseInt(data.settings.max_tokens, 10) || 2000,
         });
 
@@ -225,6 +225,7 @@ export default function ApiSettings({ onSettingsUpdated }) {
                   onChange={(val) => setSettings({ ...settings, gemini_api_key: val })}
                   placeholder={maskedState.gemini_api_key_masked || 'AIzaSy...'}
                   type="password"
+                  autoComplete="new-password"
                   help={__('Get key at Google AI Studio (aistudio.google.com)', 'omni-ai-suite')}
                 />
                 <SelectControl
@@ -264,6 +265,7 @@ export default function ApiSettings({ onSettingsUpdated }) {
                   onChange={(val) => setSettings({ ...settings, openai_api_key: val })}
                   placeholder={maskedState.openai_api_key_masked || 'sk-proj-...'}
                   type="password"
+                  autoComplete="new-password"
                   help={__('Get key at platform.openai.com', 'omni-ai-suite')}
                 />
                 <SelectControl
@@ -302,6 +304,7 @@ export default function ApiSettings({ onSettingsUpdated }) {
                   onChange={(val) => setSettings({ ...settings, claude_api_key: val })}
                   placeholder={maskedState.claude_api_key_masked || 'sk-ant-...'}
                   type="password"
+                  autoComplete="new-password"
                   help={__('Get key at console.anthropic.com', 'omni-ai-suite')}
                 />
                 <SelectControl

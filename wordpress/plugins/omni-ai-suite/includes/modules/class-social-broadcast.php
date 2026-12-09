@@ -55,7 +55,7 @@ class Social_Broadcast implements Module_Interface {
 
         return wp_parse_args($saved, [
             'webhook_secret'                  => '',
-            'blog_base_url'                   => 'https://zebracode.ir/blog',
+            'blog_base_url'                   => 'https://blog.zebracode.ir',
             'telegram_enabled'                => false,
             'telegram_bot_token'              => '',
             'telegram_chat_id'                => '',
@@ -121,7 +121,7 @@ class Social_Broadcast implements Module_Interface {
     public static function get_article_url(\WP_Post $post, string $blog_base_url): string {
         $base = rtrim(trim($blog_base_url), '/');
         if (empty($base)) {
-            $base = 'https://zebracode.ir/blog';
+            $base = 'https://blog.zebracode.ir';
         }
         $slug = rawurlencode($post->post_name);
         return "{$base}/{$slug}/";
@@ -131,7 +131,7 @@ class Social_Broadcast implements Module_Interface {
      * Verify that the live static page returns HTTP 200 before broadcasting.
      */
     public static function is_url_live(string $url): bool {
-        $res = wp_remote_head($url, [
+        $res = wp_safe_remote_head($url, [
             'timeout'     => 10,
             'redirection' => 3,
             'sslverify'   => apply_filters('https_ssl_verify', true),
@@ -143,7 +143,7 @@ class Social_Broadcast implements Module_Interface {
 
         $code = (int) wp_remote_retrieve_response_code($res);
         if ($code === 405) {
-            $get_res = wp_remote_get($url, [
+            $get_res = wp_safe_remote_get($url, [
                 'timeout'     => 10,
                 'redirection' => 3,
                 'sslverify'   => apply_filters('https_ssl_verify', true),
@@ -335,11 +335,12 @@ class Social_Broadcast implements Module_Interface {
             return ['success' => false, 'error' => 'توکن یا شناسه کانال تنظیم نشده است.'];
         }
 
+        $encoded_token = rawurlencode($token);
         $api_base = ($platform === 'bale')
-            ? "https://tapi.bale.ai/bot{$token}/"
-            : "https://api.telegram.org/bot{$token}/";
+            ? "https://tapi.bale.ai/bot{$encoded_token}/"
+            : "https://api.telegram.org/bot{$encoded_token}/";
 
-        $reply_markup = wp_json_encode([
+        $reply_markup = [
             'inline_keyboard' => [
                 [
                     [
@@ -348,7 +349,7 @@ class Social_Broadcast implements Module_Interface {
                     ],
                 ],
             ],
-        ]);
+        ];
 
         // 1. Try sendPhoto if featured image exists
         if (!empty($photo_url)) {
@@ -456,12 +457,19 @@ class Social_Broadcast implements Module_Interface {
             return ['success' => false, 'skipped' => true, 'message' => 'این مقاله قبلاً ارسال شده است.'];
         }
 
+        $lock_key = 'omni_ai_bc_lock_' . $post_id;
+        if (get_transient($lock_key)) {
+            return ['success' => false, 'skipped' => true, 'message' => 'ارسال این مقاله هم‌اکنون در حال انجام است.'];
+        }
+        set_transient($lock_key, 1, 60);
+
         $settings = self::get_settings();
         $tg_active = !empty($settings['telegram_enabled']) && !empty($settings['telegram_bot_token']) && !empty($settings['telegram_chat_id']);
         $bale_active = !empty($settings['bale_enabled']) && !empty($settings['bale_bot_token']) && !empty($settings['bale_chat_id']);
         $rubika_active = !empty($settings['rubika_enabled']) && !empty($settings['rubika_bot_token']) && !empty($settings['rubika_chat_id']);
 
         if (!$tg_active && !$bale_active && !$rubika_active) {
+            delete_transient($lock_key);
             return ['success' => false, 'message' => 'هیچ کانال فعالی (تلگرام، بله یا روبیکا) تنظیم نشده است.'];
         }
 
@@ -469,6 +477,7 @@ class Social_Broadcast implements Module_Interface {
         $should_verify = $verify_live_override !== null ? $verify_live_override : !empty($settings['verify_live_url']);
 
         if ($should_verify && !self::is_url_live($article_url)) {
+            delete_transient($lock_key);
             return [
                 'success' => false,
                 'not_live' => true,
@@ -538,6 +547,7 @@ class Social_Broadcast implements Module_Interface {
         if ($any_sent) {
             update_post_meta($post_id, self::META_POSTED, current_time('mysql'));
             update_post_meta($post_id, self::META_MESSAGES, $existing_msgs);
+            delete_transient($lock_key);
             return [
                 'success' => true,
                 'post_id' => $post_id,
@@ -546,6 +556,7 @@ class Social_Broadcast implements Module_Interface {
             ];
         }
 
+        delete_transient($lock_key);
         return [
             'success' => false,
             'post_id' => $post_id,

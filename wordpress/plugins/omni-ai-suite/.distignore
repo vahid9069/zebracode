@@ -9,3 +9,6 @@ tailwind.config.js
 README.md
 ARCHITECTURE.md
 webpack.config.js
+dist/
+*.zip
+omni-ai-suite-all-code.txt

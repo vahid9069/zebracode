@@ -315,7 +315,7 @@ class Rest_Controller {
                 'methods'             => \WP_REST_Server::CREATABLE,
                 'callback'            => [$this, 'handle_manage_tools'],
                 'permission_callback' => function () {
-                    return current_user_can('edit_posts');
+                    return current_user_can('manage_options');
                 },
             ],
         ]);
@@ -325,7 +325,7 @@ class Rest_Controller {
             'methods'             => \WP_REST_Server::CREATABLE,
             'callback'            => [$this, 'handle_sync_tools'],
             'permission_callback' => function () {
-                return current_user_can('edit_posts');
+                return current_user_can('manage_options');
             },
         ]);
 
@@ -402,7 +402,7 @@ class Rest_Controller {
             'methods'             => \WP_REST_Server::CREATABLE,
             'callback'            => [$this, 'handle_gsc_add_site'],
             'permission_callback' => function () {
-                return current_user_can('edit_posts');
+                return current_user_can('manage_options');
             },
         ]);
 
@@ -410,7 +410,7 @@ class Rest_Controller {
             'methods'             => \WP_REST_Server::CREATABLE,
             'callback'            => [$this, 'handle_gsc_remove_site'],
             'permission_callback' => function () {
-                return current_user_can('edit_posts');
+                return current_user_can('manage_options');
             },
         ]);
 
@@ -2590,8 +2590,7 @@ class Rest_Controller {
                 'count'        => count($campaigns),
                 'rotated_tool' => \OmniAI\Modules\Ads_Manager::get_rotated_tool_ad($settings),
             ], 200, [
-                'Access-Control-Allow-Origin' => '*',
-                'Content-Type'                => 'application/json; charset=utf-8',
+                'Content-Type' => 'application/json; charset=utf-8',
             ]);
         }
 
@@ -2930,6 +2929,9 @@ class Rest_Controller {
 
         if (!empty($repo) && !empty($token)) {
             $clean_repo = trim($repo, '/');
+            if (!preg_match('/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/', $clean_repo)) {
+                $github_error = __('فرمت نام ریپازیتوری گیت‌هاب نامعتبر است (باید به شکل owner/repo باشد).', 'omni-ai-suite');
+            } else {
             $url = "https://api.github.com/repos/{$clean_repo}/actions/runs?per_page=6";
             $res = wp_remote_get($url, [
                 'headers' => [
@@ -2970,6 +2972,7 @@ class Rest_Controller {
                 } else {
                     $github_error = $body['message'] ?? sprintf(__('خطا در دریافت وضعیت گیت‌هاب (کد %d)', 'omni-ai-suite'), $code);
                 }
+            }
             }
         }
 
@@ -3068,10 +3071,22 @@ class Rest_Controller {
         }
 
         $clean_repo = trim($repo, '/');
+        if (!preg_match('/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/', $clean_repo)) {
+            return [
+                'success' => false,
+                'message' => __('فرمت نام ریپازیتوری گیت‌هاب نامعتبر است (باید به شکل owner/repo باشد).', 'omni-ai-suite'),
+            ];
+        }
         $is_production = ($target === 'production');
-        $workflow_file = $is_production
+        $workflow_file = trim((string) ($is_production
             ? ($settings['production_workflow'] ?: 'deploy-blog-main.yml')
-            : ($settings['staging_workflow'] ?: 'deploy-blog-develop.yml');
+            : ($settings['staging_workflow'] ?: 'deploy-blog-develop.yml')));
+        if (!preg_match('/^[A-Za-z0-9_.-]+$/', $workflow_file)) {
+            return [
+                'success' => false,
+                'message' => __('نام فایل workflow گیت‌هاب نامعتبر است.', 'omni-ai-suite'),
+            ];
+        }
         $ref_branch = $is_production
             ? ($settings['production_branch'] ?: 'main')
             : ($settings['staging_branch'] ?: 'develop');
@@ -3363,7 +3378,7 @@ class Rest_Controller {
 
             $updated = [
                 'webhook_secret'                  => $existing['webhook_secret'],
-                'blog_base_url'                   => esc_url_raw(trim((string) ($params['blog_base_url'] ?? $existing['blog_base_url']))) ?: 'https://zebracode.ir/blog',
+                'blog_base_url'                   => esc_url_raw(trim((string) ($params['blog_base_url'] ?? $existing['blog_base_url']))) ?: 'https://blog.zebracode.ir',
                 'telegram_enabled'                => !empty($params['telegram_enabled']),
                 'telegram_bot_token'              => !empty($new_tg_token) ? sanitize_text_field($new_tg_token) : $existing['telegram_bot_token'],
                 'telegram_chat_id'                => sanitize_text_field(trim((string) ($params['telegram_chat_id'] ?? $existing['telegram_chat_id']))),
@@ -3426,8 +3441,10 @@ class Rest_Controller {
 
         $provided = (string) $request->get_header('X-Omni-Webhook-Secret');
         if (empty($provided)) {
-            $params = $request->get_json_params() ?: $request->get_params();
-            $provided = (string) ($params['secret'] ?? '');
+            $json_params = $request->get_json_params();
+            if (is_array($json_params) && isset($json_params['secret'])) {
+                $provided = (string) $json_params['secret'];
+            }
         }
 
         if (empty($expected) || empty($provided) || !hash_equals($expected, $provided)) {
@@ -3937,7 +3954,7 @@ class Rest_Controller {
                 's3_endpoint'    => $settings['s3_endpoint'],
                 's3_region'      => $settings['s3_region'],
                 's3_bucket'      => $settings['s3_bucket'],
-                's3_access_key'  => $settings['s3_access_key'],
+                's3_access_key'  => current_user_can('manage_options') ? $settings['s3_access_key'] : '',
                 'has_s3_secret'  => !empty($secret),
                 's3_secret_mask' => !empty($secret) ? (substr($secret, 0, 4) . '••••' . substr($secret, -4)) : '',
                 's3_public_base' => $settings['s3_public_base'],
@@ -3964,6 +3981,9 @@ class Rest_Controller {
         $post_id = absint($params['post_id'] ?? 0);
         if ($post_id <= 0) {
             return new \WP_REST_Response(['success' => false, 'message' => 'شناسه مقاله نامعتبر است.'], 400);
+        }
+        if (!current_user_can('edit_post', $post_id)) {
+            return new \WP_REST_Response(['success' => false, 'message' => __('Unauthorized.', 'omni-ai-suite')], 403);
         }
 
         if ($action === 'delete_audio') {
@@ -4009,6 +4029,9 @@ class Rest_Controller {
 
         if ($post_id <= 0) {
             return new \WP_REST_Response(['success' => false, 'message' => 'شناسه مقاله نامعتبر است.'], 400);
+        }
+        if (!current_user_can('edit_post', $post_id)) {
+            return new \WP_REST_Response(['success' => false, 'message' => __('Unauthorized.', 'omni-ai-suite')], 403);
         }
 
         $res = \OmniAI\Modules\Audio_Generator::upload_manual_file($post_id, is_array($file) ? $file : [], $duration);

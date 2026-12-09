@@ -49,7 +49,7 @@
 .zc-brand-logo-img {
     height: auto;
     width: auto;
-    max-height: 32px;
+    max-height: 40px;
     max-width: min(170px, 100%);
     object-fit: contain;
     display: block;

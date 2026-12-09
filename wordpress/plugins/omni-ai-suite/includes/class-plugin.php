@@ -36,6 +36,9 @@ class Plugin {
         // Register REST API endpoints
         add_action('rest_api_init', [$this->rest_controller, 'register_routes']);
 
+        // Prevent LiteSpeed / CDN / proxy caching on authenticated admin & dynamic plugin REST routes
+        add_filter('rest_post_dispatch', [$this, 'apply_rest_cache_headers'], 10, 3);
+
         // Register Headless Preview hooks (preview_post_link filter)
         (new \OmniAI\Api\Headless_Controller())->register_preview_hooks();
 
@@ -65,5 +68,41 @@ class Plugin {
 
     public function load_textdomain(): void {
         load_plugin_textdomain('omni-ai-suite', false, dirname(plugin_basename(OMNI_AI_FILE)) . '/languages');
+    }
+
+    /**
+     * Add strict no-cache headers for authenticated/admin and dynamic plugin REST endpoints
+     * so LiteSpeed Cache or proxies never serve stale admin settings, captchas, or drafts.
+     *
+     * @param \WP_HTTP_Response $result
+     * @param \WP_REST_Server   $server
+     * @param \WP_REST_Request  $request
+     * @return \WP_HTTP_Response
+     */
+    public function apply_rest_cache_headers($result, $server, $request) {
+        if (!($result instanceof \WP_HTTP_Response) || !($request instanceof \WP_REST_Request)) {
+            return $result;
+        }
+        $route = (string) $request->get_route();
+        if (strpos($route, '/omni-ai/v1') !== 0) {
+            return $result;
+        }
+
+        $is_dynamic_public = in_array($route, [
+            '/omni-ai/v1/comments',
+            '/omni-ai/v1/engagement',
+            '/omni-ai/v1/preview',
+            '/omni-ai/v1/social-broadcast/webhook',
+        ], true);
+        $is_admin_or_auth = is_user_logged_in()
+            || $request->get_method() !== 'GET'
+            || (string) $request->get_param('mode') === 'admin';
+
+        if ($is_dynamic_public || $is_admin_or_auth) {
+            $result->header('Cache-Control', 'private, no-store, no-cache, must-revalidate, max-age=0');
+            $result->header('Pragma', 'no-cache');
+            $result->header('X-LiteSpeed-Cache-Control', 'no-cache');
+        }
+        return $result;
     }
 }

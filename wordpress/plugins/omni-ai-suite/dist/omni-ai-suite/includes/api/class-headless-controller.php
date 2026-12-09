@@ -101,7 +101,7 @@ class Headless_Controller {
                 'methods'             => \WP_REST_Server::CREATABLE,
                 'callback'            => [$this, 'handle_save_site_settings'],
                 'permission_callback' => function () {
-                    return current_user_can('edit_posts');
+                    return current_user_can('manage_options');
                 },
             ],
         ]);
@@ -305,6 +305,7 @@ class Headless_Controller {
 
         $allowed_origins = array_filter(array_unique([
             $blog_origin,
+            'https://blog.zebracode.ir',
             'https://zebracode.ir',
             'https://test.zebracode.ir',
             'http://localhost:3004',
@@ -420,6 +421,16 @@ class Headless_Controller {
         $author_email = sanitize_email(trim((string) ($params['author_email'] ?? '')));
         $content      = trim(wp_strip_all_tags((string) ($params['content'] ?? '')));
         $parent_id    = absint($params['parent_id'] ?? 0);
+        if ($parent_id > 0) {
+            $parent_comment = get_comment($parent_id);
+            if (
+                !($parent_comment instanceof \WP_Comment)
+                || (int) $parent_comment->comment_post_ID !== $post_id
+                || (string) $parent_comment->comment_approved !== '1'
+            ) {
+                $parent_id = 0;
+            }
+        }
 
         if (mb_strlen($author_name, 'UTF-8') < 2 || mb_strlen($author_name, 'UTF-8') > 60) {
             return $this->cors_blog_response(['success' => false, 'message' => 'نام باید بین ۲ تا ۶۰ کاراکتر باشد.'], 400);
@@ -492,7 +503,8 @@ class Headless_Controller {
 
         if ($action === 'like_comment') {
             $comment_id = absint($params['comment_id'] ?? 0);
-            if ($comment_id <= 0 || !get_comment($comment_id)) {
+            $comment    = $comment_id > 0 ? get_comment($comment_id) : null;
+            if (!($comment instanceof \WP_Comment) || (string) $comment->comment_approved !== '1') {
                 return $this->cors_blog_response(['success' => false, 'message' => 'دیدگاه یافت نشد.'], 404);
             }
             $rl_key = 'omni_ai_clike_' . md5($ip . '_' . $comment_id);
@@ -507,15 +519,14 @@ class Headless_Controller {
 
         $post_id = absint($params['post_id'] ?? 0);
         $slug    = sanitize_title((string) ($params['slug'] ?? ''));
-        if ($post_id <= 0 && $slug !== '') {
-            $post = get_page_by_path($slug, OBJECT, 'post');
-            if ($post instanceof \WP_Post) {
-                $post_id = (int) $post->ID;
-            }
+        $target_post = $post_id > 0 ? get_post($post_id) : null;
+        if (!($target_post instanceof \WP_Post) && $slug !== '') {
+            $target_post = get_page_by_path($slug, OBJECT, 'post');
         }
-        if ($post_id <= 0) {
+        if (!($target_post instanceof \WP_Post) || $target_post->post_type !== 'post' || $target_post->post_status !== 'publish') {
             return $this->cors_blog_response(['success' => false, 'message' => 'مقاله یافت نشد.'], 404);
         }
+        $post_id = (int) $target_post->ID;
 
         $views = (int) get_post_meta($post_id, '_omni_ai_views', true);
         $likes = (int) get_post_meta($post_id, '_omni_ai_likes', true);
@@ -566,7 +577,7 @@ class Headless_Controller {
             }
         }
         if ($base_url === '') {
-            $base_url = 'https://zebracode.ir/blog';
+            $base_url = 'https://blog.zebracode.ir';
         }
         return rtrim((string) apply_filters('omni_ai_preview_base_url', $base_url), '/');
     }
@@ -609,26 +620,9 @@ class Headless_Controller {
         $token   = sanitize_text_field((string) ($request->get_param('token') ?? ''));
 
         $respond = function (array $data, int $status): \WP_REST_Response {
-            $response = new \WP_REST_Response($data, $status);
-            $request_origin = isset($_SERVER['HTTP_ORIGIN']) ? esc_url_raw(wp_unslash($_SERVER['HTTP_ORIGIN'])) : '';
-            $blog_origin    = '';
-            $parsed_blog    = wp_parse_url($this->get_blog_base_url());
-            if (!empty($parsed_blog['scheme']) && !empty($parsed_blog['host'])) {
-                $blog_origin = $parsed_blog['scheme'] . '://' . $parsed_blog['host'] . (!empty($parsed_blog['port']) ? ':' . $parsed_blog['port'] : '');
-            }
-            $allowed_origins = array_filter(array_unique([
-                $blog_origin,
-                'https://zebracode.ir',
-                'http://localhost:3004',
-                'http://127.0.0.1:3004',
-            ]));
-            if ($request_origin && in_array($request_origin, $allowed_origins, true)) {
-                $response->header('Access-Control-Allow-Origin', $request_origin);
-            } elseif ($blog_origin) {
-                $response->header('Access-Control-Allow-Origin', $blog_origin);
-            }
-            $response->header('Vary', 'Origin');
-            $response->header('Cache-Control', 'no-store, no-cache, must-revalidate');
+            $response = $this->cors_blog_response($data, $status);
+            $response->header('Cache-Control', 'private, no-store, no-cache, must-revalidate');
+            $response->header('X-LiteSpeed-Cache-Control', 'no-cache');
             return $response;
         };
 

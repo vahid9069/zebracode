@@ -466,15 +466,15 @@ class Audio_Generator {
     private static function upload_to_s3(array $settings, string $object_key, string $binary, string $content_type): array {
         $endpoint = rtrim((string) $settings['s3_endpoint'], '/');
         $parsed = wp_parse_url($endpoint);
-        $scheme = $parsed['scheme'] ?? 'https';
+        $scheme = strtolower((string) ($parsed['scheme'] ?? 'https'));
         $endpoint_host = $parsed['host'] ?? '';
         $bucket = trim((string) $settings['s3_bucket']);
         $region = trim((string) ($settings['s3_region'] ?: 'ir-central1'));
         $access_key = trim((string) $settings['s3_access_key']);
         $secret_key = trim((string) $settings['s3_secret_key']);
 
-        if ($endpoint_host === '' || $bucket === '') {
-            return ['success' => false, 'message' => 'آدرس Endpoint یا نام صندوقچه S3 نامعتبر است.'];
+        if ($scheme !== 'https' || $endpoint_host === '' || $bucket === '') {
+            return ['success' => false, 'message' => 'آدرس Endpoint (باید https باشد) یا نام صندوقچه S3 نامعتبر است.'];
         }
 
         $object_key = ltrim($object_key, '/');
@@ -505,7 +505,7 @@ class Audio_Generator {
 
         $authorization = "AWS4-HMAC-SHA256 Credential={$access_key}/{$credential_scope}, SignedHeaders={$signed_headers}, Signature={$signature}";
 
-        $res = wp_remote_request($url, [
+        $res = wp_safe_remote_request($url, [
             'method'  => 'PUT',
             'timeout' => 45,
             'headers' => [
@@ -731,6 +731,22 @@ class Audio_Generator {
         ];
         if (!isset($mime_map[$ext])) {
             return ['success' => false, 'message' => 'فرمت مجاز فقط MP3، WAV، M4A یا OGG است.'];
+        }
+
+        if (empty($file['tmp_name']) || !is_uploaded_file((string) $file['tmp_name'])) {
+            return ['success' => false, 'message' => 'فایل آپلودشده معتبر نیست.'];
+        }
+
+        if (function_exists('finfo_open')) {
+            $finfo = finfo_open(FILEINFO_MIME_TYPE);
+            if ($finfo) {
+                $detected_mime = (string) finfo_file($finfo, (string) $file['tmp_name']);
+                finfo_close($finfo);
+                $allowed_mimes = ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/x-wav', 'audio/wave', 'audio/mp4', 'audio/x-m4a', 'audio/ogg', 'application/ogg', 'application/octet-stream'];
+                if ($detected_mime !== '' && !in_array($detected_mime, $allowed_mimes, true)) {
+                    return ['success' => false, 'message' => 'نوع محتوای فایل صوتی معتبر نیست (' . $detected_mime . ').'];
+                }
+            }
         }
 
         $binary = file_get_contents($file['tmp_name']);

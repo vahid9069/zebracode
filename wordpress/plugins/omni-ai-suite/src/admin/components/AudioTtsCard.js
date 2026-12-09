@@ -335,7 +335,8 @@ export default function AudioTtsCard() {
                       <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>مدل Gemini TTS</label>
                       <input
                         type="text"
-                        value={settings.gemini_model || 'gemini-2.5-flash-preview-tts'}
+                        value={settings.gemini_model ?? ''}
+                        placeholder="gemini-2.5-flash-preview-tts"
                         onChange={(e) => setSettings({ ...settings, gemini_model: e.target.value })}
                         style={{ width: '100%', height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 8px', fontSize: '12px', direction: 'ltr' }}
                       />
@@ -391,6 +392,8 @@ export default function AudioTtsCard() {
                       </label>
                       <input
                         type="password"
+                        name="omni_openai_tts_key"
+                        autoComplete="new-password"
                         value={ttsKeyInput}
                         onChange={(e) => setTtsKeyInput(e.target.value)}
                         placeholder="sk-..."
@@ -448,6 +451,8 @@ export default function AudioTtsCard() {
                       </label>
                       <input
                         type="password"
+                        name="omni_arvan_s3_secret"
+                        autoComplete="new-password"
                         value={secretInput}
                         onChange={(e) => setSecretInput(e.target.value)}
                         placeholder={settings.has_s3_secret ? 'برای حفظ کلید فعلی خالی بگذارید' : 'Secret Key...'}

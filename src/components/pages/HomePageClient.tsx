@@ -426,8 +426,8 @@ export default function HomePageClient({ dict, locale }: HomePageClientProps) {
                 <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 md:grid-cols-2 md:px-8 lg:grid-cols-4">
                     <div className="lg:col-span-2">
                         <div className="flex items-center gap-2">
-                            <img src="/logo-light.png" alt="ZebraCode" width={150} height={23} className="h-6 w-auto object-contain dark:hidden" />
-                            <img src="/logo-dark.png" alt="ZebraCode" width={150} height={23} className="h-6 w-auto object-contain hidden dark:block" />
+                            <img src="/logo-light.png" alt="ZebraCode" width={110} height={38} className="h-9 w-auto object-contain dark:hidden" />
+                            <img src="/logo-dark.png" alt="ZebraCode" width={110} height={38} className="h-9 w-auto object-contain hidden dark:block" />
                             <span className="rounded border border-border-strong bg-surface-raised px-1.5 py-0.5 font-sans text-[10px] text-text-muted">/dev</span>
                         </div>
                         <p className="mt-4 max-w-md text-sm leading-7 text-text-muted">{home.footerDescription}</p>

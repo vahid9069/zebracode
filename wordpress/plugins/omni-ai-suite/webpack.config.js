@@ -11,6 +11,7 @@ module.exports = {
   entry: {
     admin: path.resolve(__dirname, 'src/admin/index.js'),
     gutenberg: path.resolve(__dirname, 'src/gutenberg/index.js'),
+    elementor: path.resolve(__dirname, 'src/elementor/editor.js'),
   },
   output: {
     ...defaultConfig.output,

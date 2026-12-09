@@ -3,79 +3,40 @@ const path = require('path');
 const { execSync } = require('child_process');
 
 const pluginDir = path.join(__dirname, '..', 'wordpress', 'plugins', 'omni-ai-suite');
-const distPluginDir = path.join(pluginDir, 'dist', 'omni-ai-suite');
-const zipPath = path.join(pluginDir, 'dist', 'omni-ai-suite.zip');
+const distDir = path.join(pluginDir, 'dist');
+const distPluginDir = path.join(distDir, 'omni-ai-suite');
+const zipPath = path.join(distDir, 'omni-ai-suite.zip');
 
-// Ensure destination directories
-const destDataDir = path.join(distPluginDir, 'includes', 'data');
-if (!fs.existsSync(destDataDir)) {
-  fs.mkdirSync(destDataDir, { recursive: true });
+// Clean previous dist build completely so stale files never linger
+if (fs.existsSync(distPluginDir)) {
+  fs.rmSync(distPluginDir, { recursive: true, force: true });
 }
+fs.mkdirSync(distPluginDir, { recursive: true });
 
-// Copy files
-fs.copyFileSync(
-  path.join(pluginDir, 'includes', 'data', 'tools-catalog.json'),
-  path.join(destDataDir, 'tools-catalog.json')
-);
-fs.copyFileSync(
-  path.join(pluginDir, 'includes', 'modules', 'class-tool-synchronizer.php'),
-  path.join(distPluginDir, 'includes', 'modules', 'class-tool-synchronizer.php')
-);
-fs.copyFileSync(
-  path.join(pluginDir, 'includes', 'modules', 'class-mcp-server.php'),
-  path.join(distPluginDir, 'includes', 'modules', 'class-mcp-server.php')
-);
-fs.copyFileSync(
-  path.join(pluginDir, 'includes', 'modules', 'class-ranking-module.php'),
-  path.join(distPluginDir, 'includes', 'modules', 'class-ranking-module.php')
-);
-fs.copyFileSync(
-  path.join(pluginDir, 'includes', 'modules', 'class-module-manager.php'),
-  path.join(distPluginDir, 'includes', 'modules', 'class-module-manager.php')
-);
-fs.copyFileSync(
-  path.join(pluginDir, 'includes', 'modules', 'class-social-broadcast.php'),
-  path.join(distPluginDir, 'includes', 'modules', 'class-social-broadcast.php')
-);
-fs.copyFileSync(
-  path.join(pluginDir, 'includes', 'api', 'class-rest-controller.php'),
-  path.join(distPluginDir, 'includes', 'api', 'class-rest-controller.php')
-);
-fs.copyFileSync(
-  path.join(pluginDir, 'includes', 'api', 'class-markdown-parser.php'),
-  path.join(distPluginDir, 'includes', 'api', 'class-markdown-parser.php')
-);
-fs.copyFileSync(
-  path.join(pluginDir, 'includes', 'api', 'class-headless-controller.php'),
-  path.join(distPluginDir, 'includes', 'api', 'class-headless-controller.php')
-);
-fs.copyFileSync(
-  path.join(pluginDir, 'includes', 'providers', 'class-gemini-provider.php'),
-  path.join(distPluginDir, 'includes', 'providers', 'class-gemini-provider.php')
-);
-fs.copyFileSync(
-  path.join(pluginDir, 'includes', 'providers', 'class-provider-factory.php'),
-  path.join(distPluginDir, 'includes', 'providers', 'class-provider-factory.php')
-);
-fs.copyFileSync(
-  path.join(pluginDir, 'includes', 'class-activator.php'),
-  path.join(distPluginDir, 'includes', 'class-activator.php')
-);
-fs.copyFileSync(
-  path.join(pluginDir, 'assets', 'js', 'admin.js'),
-  path.join(distPluginDir, 'assets', 'js', 'admin.js')
-);
-fs.copyFileSync(
-  path.join(pluginDir, 'assets', 'js', 'admin.asset.php'),
-  path.join(distPluginDir, 'assets', 'js', 'admin.asset.php')
-);
+// Copy all production plugin files and directories
+const entriesToCopy = [
+  'assets',
+  'includes',
+  'languages',
+  'omni-ai-suite.php',
+  'uninstall.php',
+  'readme.txt',
+];
+
+for (const entry of entriesToCopy) {
+  const src = path.join(pluginDir, entry);
+  const dest = path.join(distPluginDir, entry);
+  if (fs.existsSync(src)) {
+    fs.cpSync(src, dest, { recursive: true });
+  }
+}
 
 // Delete existing zip if exists
 if (fs.existsSync(zipPath)) {
   fs.unlinkSync(zipPath);
 }
 
-// Compress using powershell Compress-Archive
+// Compress using PowerShell Compress-Archive
 console.log('Compressing plugin archive...');
 const psCommand = `powershell -NoProfile -Command "Compress-Archive -Path '${distPluginDir}' -DestinationPath '${zipPath}' -Force"`;
 execSync(psCommand, { stdio: 'inherit' });

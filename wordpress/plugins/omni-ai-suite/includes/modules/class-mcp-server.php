@@ -42,8 +42,7 @@ class Mcp_Server {
             'count'  => is_array($logs) ? count($logs) : 0,
             'logs'   => is_array($logs) ? $logs : [],
         ], 200, [
-            'Access-Control-Allow-Origin' => '*',
-            'Content-Type'                => 'application/json; charset=utf-8',
+            'Content-Type' => 'application/json; charset=utf-8',
         ]);
     }
 
@@ -67,7 +66,36 @@ class Mcp_Server {
             ]));
         }
 
-        // ۱. ثبت ترافیک ورودی سرور جهت عیب‌یابی اتصال کلاینت‌ها (با حذف هدرهای حساس)
+        $settings = get_option('omni_ai_ranking_settings', []);
+        if (!is_array($settings)) {
+            $settings = [];
+        }
+        if (empty($settings['mcp_api_token'])) {
+            $settings['mcp_api_token'] = wp_generate_password(32, false, false);
+            update_option('omni_ai_ranking_settings', $settings);
+        }
+
+        // احراز هویت: کاربر مجاز وردپرس یا Bearer Token معتبر
+        $is_authorized = current_user_can('edit_posts');
+        if (!$is_authorized) {
+            $auth_header = (string) ($request->get_header('authorization') ?: ($_SERVER['HTTP_AUTHORIZATION'] ?? ''));
+            if (preg_match('/^\s*Bearer\s+(.+)\s*$/i', $auth_header, $m)) {
+                $provided_token = trim($m[1]);
+                $stored_token   = (string) ($settings['mcp_api_token'] ?? '');
+                if ($stored_token !== '' && hash_equals($stored_token, $provided_token)) {
+                    $is_authorized = true;
+                }
+            }
+        }
+
+        if (!$is_authorized) {
+            return new \WP_REST_Response([
+                'jsonrpc' => '2.0',
+                'error'   => ['code' => -32001, 'message' => 'Unauthorized: Valid WordPress authentication or Bearer token is required.'],
+            ], 401, $default_cors);
+        }
+
+        // ثبت ترافیک ورودی سرور پس از احراز هویت موفق (با حذف هدرهای حساس)
         $raw_body = $request->get_body();
         $raw_headers = function_exists('getallheaders') ? getallheaders() : [];
         $headers = [];
@@ -99,35 +127,6 @@ class Mcp_Server {
             $logs = array_slice($logs, 0, 40);
         }
         update_option('omni_mcp_traffic_logs', $logs, false);
-
-        $settings = get_option('omni_ai_ranking_settings', []);
-        if (!is_array($settings)) {
-            $settings = [];
-        }
-        if (empty($settings['mcp_api_token'])) {
-            $settings['mcp_api_token'] = wp_generate_password(32, false, false);
-            update_option('omni_ai_ranking_settings', $settings);
-        }
-
-        // احراز هویت: کاربر مجاز وردپرس یا Bearer Token معتبر
-        $is_authorized = current_user_can('edit_posts');
-        if (!$is_authorized) {
-            $auth_header = (string) ($request->get_header('authorization') ?: ($_SERVER['HTTP_AUTHORIZATION'] ?? ''));
-            if (preg_match('/^\s*Bearer\s+(.+)\s*$/i', $auth_header, $m)) {
-                $provided_token = trim($m[1]);
-                $stored_token   = (string) ($settings['mcp_api_token'] ?? '');
-                if ($stored_token !== '' && hash_equals($stored_token, $provided_token)) {
-                    $is_authorized = true;
-                }
-            }
-        }
-
-        if (!$is_authorized) {
-            return new \WP_REST_Response([
-                'jsonrpc' => '2.0',
-                'error'   => ['code' => -32001, 'message' => 'Unauthorized: Valid WordPress authentication or Bearer token is required.'],
-            ], 401, $default_cors);
-        }
 
         $enabled  = $settings['enable_mcp_server'] ?? true;
         if (!$enabled) {

@@ -16,7 +16,7 @@ export default function SocialBroadcastCard() {
   const [secretCopied, setSecretCopied] = useState(false);
 
   const [settings, setSettings] = useState({
-    blog_base_url: 'https://zebracode.ir/blog',
+    blog_base_url: 'https://blog.zebracode.ir',
     telegram_enabled: false,
     has_telegram_token: false,
     telegram_masked: '',
@@ -230,6 +230,8 @@ export default function SocialBroadcastCard() {
                     </label>
                     <input
                       type="password"
+                      name="omni_tg_bot_token"
+                      autoComplete="new-password"
                       value={tgTokenInput}
                       onChange={(e) => setTgTokenInput(e.target.value)}
                       placeholder={settings.has_telegram_token ? 'برای حفظ توکن فعلی خالی بگذارید' : '123456789:ABCdef...'}
@@ -240,6 +242,8 @@ export default function SocialBroadcastCard() {
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>شناسه کانال (@channel یا -100...)</label>
                     <input
                       type="text"
+                      name="omni_tg_chat_id"
+                      autoComplete="off"
                       value={settings.telegram_chat_id || ''}
                       onChange={(e) => setSettings({ ...settings, telegram_chat_id: e.target.value })}
                       placeholder="@zebracode_ir"
@@ -269,6 +273,8 @@ export default function SocialBroadcastCard() {
                     </label>
                     <input
                       type="password"
+                      name="omni_bale_bot_token"
+                      autoComplete="new-password"
                       value={baleTokenInput}
                       onChange={(e) => setBaleTokenInput(e.target.value)}
                       placeholder={settings.has_bale_token ? 'برای حفظ توکن فعلی خالی بگذارید' : 'توکن بازوی بله...'}
@@ -279,6 +285,8 @@ export default function SocialBroadcastCard() {
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>شناسه کانال (@channel یا chat_id)</label>
                     <input
                       type="text"
+                      name="omni_bale_chat_id"
+                      autoComplete="off"
                       value={settings.bale_chat_id || ''}
                       onChange={(e) => setSettings({ ...settings, bale_chat_id: e.target.value })}
                       placeholder="@zebracode"
@@ -308,6 +316,8 @@ export default function SocialBroadcastCard() {
                     </label>
                     <input
                       type="password"
+                      name="omni_rubika_bot_token"
+                      autoComplete="new-password"
                       value={rubikaTokenInput}
                       onChange={(e) => setRubikaTokenInput(e.target.value)}
                       placeholder={settings.has_rubika_token ? 'برای حفظ توکن فعلی خالی بگذارید' : 'توکن ربات روبیکا...'}
@@ -318,6 +328,8 @@ export default function SocialBroadcastCard() {
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>شناسه کانال روبیکا (chat_id)</label>
                     <input
                       type="text"
+                      name="omni_rubika_chat_id"
+                      autoComplete="off"
                       value={settings.rubika_chat_id || ''}
                       onChange={(e) => setSettings({ ...settings, rubika_chat_id: e.target.value })}
                       placeholder="c0..."
@@ -332,7 +344,8 @@ export default function SocialBroadcastCard() {
                   <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 600, marginBottom: '4px' }}>آدرس پایه وبلاگ (برای تست در استیجینگ: https://test.zebracode.ir/blog)</label>
                   <input
                     type="text"
-                    value={settings.blog_base_url || 'https://zebracode.ir/blog'}
+                    value={settings.blog_base_url ?? ''}
+                    placeholder="https://blog.zebracode.ir"
                     onChange={(e) => setSettings({ ...settings, blog_base_url: e.target.value })}
                     style={{ width: '100%', height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 10px', fontSize: '12.5px', direction: 'ltr' }}
                   />
