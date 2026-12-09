@@ -1,0 +1,86 @@
+name: Sequential Deploy Pipeline (Staging)
+
+on:
+  push:
+    branches: [ develop ]
+
+concurrency:
+  group: deploy-all-staging
+  cancel-in-progress: false
+
+jobs:
+  detect-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      main: ${{ steps.filter.outputs.main }}
+      kit: ${{ steps.filter.outputs.kit }}
+      blog: ${{ steps.filter.outputs.blog }}
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 🔍 Detect changed projects
+        id: filter
+        run: |
+          BEFORE="${{ github.event.before }}"
+          AFTER="${{ github.sha }}"
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            CHANGED=$(git diff --name-only HEAD~1 HEAD 2>/dev/null || echo "ALL")
+          else
+            CHANGED=$(git diff --name-only "$BEFORE" "$AFTER")
+          fi
+
+          echo "Changed files:"
+          echo "$CHANGED"
+
+          DEPLOY_MAIN="false"
+          DEPLOY_KIT="false"
+          DEPLOY_BLOG="false"
+
+          if [ "$CHANGED" = "ALL" ]; then
+            DEPLOY_MAIN="true"
+            DEPLOY_KIT="true"
+            DEPLOY_BLOG="true"
+          else
+            while IFS= read -r file; do
+              [ -z "$file" ] && continue
+              case "$file" in
+                blog/*|.github/workflows/deploy-blog-develop.yml)
+                  DEPLOY_BLOG="true"
+                  ;;
+                kit/*|.github/workflows/deploy-kit-develop.yml)
+                  DEPLOY_KIT="true"
+                  ;;
+                wordpress/*|.github/workflows/deploy-*-main.yml|.github/workflows/deploy-all-main.yml)
+                  ;;
+                *)
+                  DEPLOY_MAIN="true"
+                  ;;
+              esac
+            done <<< "$CHANGED"
+          fi
+
+          echo "main=$DEPLOY_MAIN" >> "$GITHUB_OUTPUT"
+          echo "kit=$DEPLOY_KIT" >> "$GITHUB_OUTPUT"
+          echo "blog=$DEPLOY_BLOG" >> "$GITHUB_OUTPUT"
+          echo "Deploy plan -> main=$DEPLOY_MAIN, kit=$DEPLOY_KIT, blog=$DEPLOY_BLOG"
+
+  deploy-main:
+    needs: [ detect-changes ]
+    if: needs.detect-changes.outputs.main == 'true'
+    uses: ./.github/workflows/deploy-develop.yml
+    secrets: inherit
+
+  deploy-kit:
+    needs: [ detect-changes, deploy-main ]
+    if: always() && !cancelled() && needs.detect-changes.outputs.kit == 'true'
+    uses: ./.github/workflows/deploy-kit-develop.yml
+    secrets: inherit
+
+  deploy-blog:
+    needs: [ detect-changes, deploy-main, deploy-kit ]
+    if: always() && !cancelled() && needs.detect-changes.outputs.blog == 'true'
+    uses: ./.github/workflows/deploy-blog-develop.yml
+    secrets: inherit
