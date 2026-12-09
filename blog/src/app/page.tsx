@@ -8,6 +8,7 @@ export const metadata: Metadata = {
     title: 'وبلاگ زبراکد — مقالات و راهنماهای تخصصی مهندسی نرم‌افزار',
     description: site.description,
     alternates: { canonical: absoluteUrl('/') },
+    robots: { index: false, follow: true },
     openGraph: { title: 'وبلاگ زبراکد', description: site.description, url: absoluteUrl('/'), locale: 'fa_IR', type: 'website' },
 };
 

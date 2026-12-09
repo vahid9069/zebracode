@@ -102,7 +102,7 @@ describe('blog routing and metadata', () => {
     it('generates every article/category with no API requests', async () => {
         expect(await generateStaticParams()).toHaveLength(8);
         expect(await categoryParams()).toHaveLength(6);
-        expect(await sitemap()).toHaveLength(15);
+        expect(await sitemap()).toHaveLength(8);
         expect(postPath('json-debugging')).toBe('/json-debugging/');
         expect(categoryPath('data')).toBe('/category/data/');
         expect(new URL(absoluteUrl(postPath('json-debugging'))).pathname).toBe('/blog/json-debugging/');

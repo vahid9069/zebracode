@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
         title: { default: site.name, template: '%s | وبلاگ زبراکد' },
         description: site.description,
         alternates: { canonical: absoluteUrl('/') },
-        robots: { index: site.indexable, follow: true },
+        robots: { index: false, follow: true },
         openGraph: { type: 'website', siteName: site.name, locale: 'fa_IR', url: absoluteUrl('/'), title: site.name, description: site.description },
         twitter: { card: 'summary', title: site.name, description: site.description },
         icons: branding.faviconUrl
