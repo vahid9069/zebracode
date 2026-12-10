@@ -232,4 +232,12 @@ describe('server-rendered Persian reading experience', () => {
             },
         ]);
     });
+
+    it('renders the Google preferred source badge in article headers', async () => {
+        const post = (await getPostBySlug('json-debugging'))!;
+        const html = renderToStaticMarkup(<ArticleReader post={post} categories={await getCategories()} related={[]} />);
+        expect(html).toContain('google-follow-badge');
+        expect(html).toContain('ما رو در گوگل ببین');
+        expect(html).toContain('https://www.google.com/preferences/source?q=blog.zebracode.ir');
+    });
 });

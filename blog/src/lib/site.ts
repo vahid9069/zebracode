@@ -12,6 +12,10 @@ export const site = {
     url: (process.env.NEXT_PUBLIC_BLOG_URL || 'https://zebracode.ir/blog').replace(/\/+$/, ''),
     toolsUrl: (process.env.NEXT_PUBLIC_TOOLS_URL || 'https://zebracode.ir').replace(/\/+$/, ''),
     kitUrl: (process.env.NEXT_PUBLIC_KIT_URL || 'https://kit.zebracode.ir').replace(/\/+$/, ''),
+    googlePreferredSourceUrl: (
+        process.env.NEXT_PUBLIC_GOOGLE_PREFERRED_SOURCE_URL ||
+        'https://www.google.com/preferences/source?q=blog.zebracode.ir'
+    ).trim(),
     indexable: process.env.NEXT_PUBLIC_BLOG_INDEXABLE === 'true',
 };
 
