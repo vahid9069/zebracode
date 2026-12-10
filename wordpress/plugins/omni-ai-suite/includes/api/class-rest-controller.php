@@ -70,6 +70,19 @@ class Rest_Controller {
             },
         ]);
 
+        // Regenerate featured image visual prompt for an existing post/draft
+        register_rest_route(self::NAMESPACE, '/regenerate-featured-prompt', [
+            'methods'             => \WP_REST_Server::CREATABLE,
+            'callback'            => [$this, 'handle_regenerate_featured_prompt'],
+            'permission_callback' => function (\WP_REST_Request $request) {
+                $post_id = (int) $request->get_param('post_id');
+                if ($post_id > 0) {
+                    return current_user_can('edit_post', $post_id);
+                }
+                return current_user_can('edit_posts');
+            },
+        ]);
+
         // Get logs & statistics
         register_rest_route(self::NAMESPACE, '/logs', [
             'methods'             => \WP_REST_Server::READABLE,
@@ -3535,5 +3548,47 @@ class Rest_Controller {
         } catch (\Throwable $e) {
             return new \WP_REST_Response(['success' => false, 'message' => 'خطا در تولید مقاله: ' . $e->getMessage()], 500);
         }
+    }
+
+    /**
+     * Regenerates and persists a topic-specific featured image prompt for an existing post or draft.
+     *
+     * @param \WP_REST_Request $request
+     * @return \WP_REST_Response
+     */
+    public function handle_regenerate_featured_prompt(\WP_REST_Request $request): \WP_REST_Response {
+        $params  = $request->get_json_params() ?: $request->get_params();
+        $post_id = (int) ($params['post_id'] ?? 0);
+        $title   = sanitize_text_field((string) ($params['title'] ?? ''));
+        $style   = sanitize_key((string) ($params['style'] ?? 'dark_slate_neon'));
+
+        $allowed_styles = ['dark_slate_neon', 'isometric_3d', 'minimal_flat', 'blueprint', 'glassmorphism'];
+        if (!in_array($style, $allowed_styles, true)) {
+            $style = 'dark_slate_neon';
+        }
+
+        if ($title === '' && $post_id > 0) {
+            $title = html_entity_decode((string) get_the_title($post_id), ENT_QUOTES, 'UTF-8');
+        }
+
+        if ($title === '') {
+            return new \WP_REST_Response([
+                'success' => false,
+                'message' => 'عنوان مقاله برای تولید پرامپت تصویر شاخص مشخص نشده است.',
+            ], 400);
+        }
+
+        $new_prompt = Media_Sideloader::build_visual_image_prompt($title, $style);
+
+        if ($post_id > 0) {
+            update_post_meta($post_id, '_omni_ai_featured_image_prompt', $new_prompt);
+        }
+
+        return new \WP_REST_Response([
+            'success' => true,
+            'post_id' => $post_id,
+            'style'   => $style,
+            'prompt'  => $new_prompt,
+        ], 200);
     }
 }

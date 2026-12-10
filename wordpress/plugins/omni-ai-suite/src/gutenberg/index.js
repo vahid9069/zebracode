@@ -101,10 +101,17 @@ function OmniAiGutenbergSidebar() {
   const [sentenceFixes, setSentenceFixes] = useState({});
   const [fixingSentence, setFixingSentence] = useState(null);
   const [showIssuesList, setShowIssuesList] = useState(false);
+  const [featuredPromptOverride, setFeaturedPromptOverride] = useState('');
+  const [featuredStyle, setFeaturedStyle] = useState('dark_slate_neon');
+  const [regeneratingPrompt, setRegeneratingPrompt] = useState(false);
 
   // دریافت شناسه نوشته و متاها از استور گوتنبرگ
   const postId = useSelect((selectData) => {
     return selectData('core/editor').getCurrentPostId() || window.omniAiGutenberg?.postId || 0;
+  }, []);
+
+  const postTitle = useSelect((selectData) => {
+    return selectData('core/editor').getEditedPostAttribute('title') || '';
   }, []);
 
   const meta = useSelect((selectData) => {
@@ -133,8 +140,38 @@ function OmniAiGutenbergSidebar() {
     return selectData('core').getMedia(featuredMediaId);
   }, [featuredMediaId]);
 
-  const featuredPrompt = meta._omni_ai_featured_image_prompt || window.omniAiGutenberg?.featuredImagePrompt || '';
+  const featuredPrompt = featuredPromptOverride || meta._omni_ai_featured_image_prompt || window.omniAiGutenberg?.featuredImagePrompt || '';
   const diagramPrompt = meta._omni_ai_diagram_prompt || window.omniAiGutenberg?.diagramPrompt || '';
+
+  const handleRegenerateFeaturedPrompt = async () => {
+    if (!postId && !postTitle) return;
+    setRegeneratingPrompt(true);
+    setNotice(null);
+    try {
+      const res = await apiFetch({
+        path: '/omni-ai/v1/regenerate-featured-prompt',
+        method: 'POST',
+        data: {
+          post_id: postId,
+          title: postTitle,
+          style: featuredStyle,
+        },
+      });
+      if (res && res.success && res.prompt) {
+        setFeaturedPromptOverride(res.prompt);
+        if (window.omniAiGutenberg) {
+          window.omniAiGutenberg.featuredImagePrompt = res.prompt;
+        }
+        setNotice({ type: 'success', message: '✨ پرامپت جدید تصویر شاخص بر اساس عنوان مقاله تولید و ذخیره شد!' });
+      } else {
+        throw new Error(res?.message || 'خطا در تولید پرامپت جدید');
+      }
+    } catch (err) {
+      setNotice({ type: 'error', message: err?.message || 'خطا در ارتباط با سرور هنگام بازتولید پرامپت' });
+    } finally {
+      setRegeneratingPrompt(false);
+    }
+  };
 
   const placeholderBlocks = (allBlocks || [])
     .filter((b) => b.name === 'core/html' && (b.attributes?.content || '').includes('omni-'))
@@ -1310,6 +1347,32 @@ function OmniAiGutenbergSidebar() {
                   </Button>
                 </div>
               )}
+
+              <div style={{ marginBottom: '10px', padding: '8px', background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '6px' }}>
+                <SelectControl
+                  label="سبک بصری برای بازتولید پرامپت:"
+                  value={featuredStyle}
+                  options={[
+                    { label: 'Editorial Dark Tech (مدرن تیره)', value: 'dark_slate_neon' },
+                    { label: '3D Isometric Scene (سه‌بعدی ایزومتریک)', value: 'isometric_3d' },
+                    { label: 'Minimal Flat Vector (سبک Stripe/Linear)', value: 'minimal_flat' },
+                    { label: 'Technical Blueprint (بلوپرینت مهندسی)', value: 'blueprint' },
+                    { label: 'Modern Glassmorphism (شیشه‌ای مات)', value: 'glassmorphism' },
+                  ]}
+                  onChange={setFeaturedStyle}
+                  __nextHasNoMarginBottom
+                />
+                <Button
+                  variant="secondary"
+                  isSmall
+                  isBusy={regeneratingPrompt}
+                  disabled={regeneratingPrompt}
+                  onClick={handleRegenerateFeaturedPrompt}
+                  style={{ width: '100%', justifyContent: 'center', marginTop: '8px' }}
+                >
+                  {regeneratingPrompt ? 'در حال بازتولید پرامپت...' : '🔄 بازتولید پرامپت تصویر شاخص'}
+                </Button>
+              </div>
 
               <Button
                 variant="primary"

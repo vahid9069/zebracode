@@ -69,7 +69,7 @@ class Media_Sideloader {
     }
 
     /**
-     * Builds a structured, high-clarity English visual prompt from article title & style preset.
+     * Builds a structured, topic-specific English visual prompt from article title & style preset.
      *
      * @param string $title
      * @param string $style
@@ -77,31 +77,87 @@ class Media_Sideloader {
      * @return string
      */
     public static function build_visual_image_prompt(string $title, string $style = 'dark_slate_neon', string $custom_prompt = ''): string {
+        $framing_suffix = 'wide 16:9 landscape composition, clean editorial web banner illustration, crisp lighting, no text, no typography, no watermark, no logos';
+
         if (!empty($custom_prompt) && strlen(trim($custom_prompt)) > 5) {
-            return trim($custom_prompt) . ", 16:9 aspect ratio, 1200x675 resolution, wide angle landscape composition, --ar 16:9, --q 1, modern developer aesthetic, lightweight web asset, no text, no watermark, no logo";
+            $cleaned = preg_replace('/\s*--(ar|q|v|style)\s+\S+/i', '', trim($custom_prompt));
+            return rtrim((string) $cleaned, ",. ") . ', ' . $framing_suffix;
         }
 
-        // Extract key English tech words if present in the Persian title (e.g. JSON, Python, React, AI, CSS, API)
-        preg_match_all('/[a-zA-Z0-9#\+\.\-]+/', $title, $matches);
-        $keywords = !empty($matches[0]) ? implode(' ', array_slice($matches[0], 0, 4)) : '';
-
-        if (!empty($keywords)) {
-            $subject = "Modern conceptual illustration of {$keywords}";
-        } else {
-            $subject = "Modern software technology, developer tools, and programming architecture concept";
-        }
+        $scene = self::infer_visual_metaphor($title);
 
         $style_map = [
-            'dark_slate_neon' => 'dark slate and electric cyan aesthetic, #0f172a deep background with glowing cyan #38bdf8 accents and crisp vector 3D elements, minimal developer dark mode theme, subtle grid lines, studio lighting, clean web banner render',
-            'isometric_3d'    => 'clean miniature 3D isometric tech scene, miniature servers, floating code blocks, soft studio ambient lighting, smooth clay and glass materials, vibrant modern tech palette',
-            'minimal_flat'    => 'modern minimal flat vector illustration, Stripe and GitHub blog style, clean geometric lines, high-contrast contemporary tech graphics, balanced white-space, vector art',
-            'blueprint'       => 'technical software architecture blueprint, schematic engineering grid on deep navy background #0a0f1d, glowing white and laser-blue vector connection lines, high detail flow diagram art',
-            'glassmorphism'   => 'modern glassmorphism UI concept, frosted translucent dark acrylic glass cards, subtle neon gradients, floating developer code symbols, soft blur depth of field',
+            'dark_slate_neon' => 'modern dark editorial tech illustration, deep charcoal-slate background with topic-matched luminous accents, clean geometric depth',
+            'isometric_3d'    => 'clean 3D isometric editorial scene, tactile matte clay and frosted glass materials, soft ambient studio lighting',
+            'minimal_flat'    => 'modern minimal flat editorial vector illustration in Stripe and Linear blog style, crisp geometric shapes, balanced negative space',
+            'blueprint'       => 'clean technical architecture schematic illustration on deep navy blueprint canvas, crisp vector connection lines',
+            'glassmorphism'   => 'modern glassmorphism editorial concept, layered translucent frosted acrylic panels, subtle gradients, soft depth of field',
         ];
 
         $style_desc = $style_map[$style] ?? $style_map['dark_slate_neon'];
 
-        return "{$subject}, {$style_desc}, 16:9 aspect ratio, 1200x675 resolution, clean sharp vector styling, lightweight web asset, web banner composition, --ar 16:9, --q 1, no text, no typography, no watermark, no logos, no blur";
+        return "{$scene}, {$style_desc}, {$framing_suffix}, avoid generic circuit boards or random microchips";
+    }
+
+    /**
+     * Maps technical blog topics to concrete, distinct visual scenes and accent palettes
+     * so generated featured images reflect the actual article subject.
+     *
+     * @param string $title
+     * @return string
+     */
+    private static function infer_visual_metaphor(string $title): string {
+        $normalized = mb_strtolower($title, 'UTF-8');
+
+        // Vector DB / RAG / Embeddings / AI search
+        if (preg_match('/vector|pgvector|pinecone|rag|embedding|semantic|برداری|معنایی|هوش مصنوعی/u', $normalized)) {
+            return 'A 3D geometric coordinate space filled with luminous violet, indigo, and coral data-point clusters connected by thin constellation lines, with a focused search beam highlighting the nearest matching cluster linked to floating translucent document cards';
+        }
+
+        // Reverse Proxy / Load Balancer / Nginx / SSL / Caching / Network
+        if (preg_match('/nginx|reverse proxy|load balanc|proxy|ssl|cdn|لودبالانسر|پروکسی|توزیع بار/u', $normalized)) {
+            return 'An architectural traffic-flow scene showing a bright incoming request stream passing through a central emerald-green protective glass shield and gateway prism, smoothly splitting into three balanced parallel streams feeding clean modular server nodes with a glowing fast-lane cache ring';
+        }
+
+        // State Management / React / Zustand / Redux / Frontend comparison
+        if (preg_match('/zustand|redux|state|استیت|react|vue|next\.?js|frontend|فرانت/u', $normalized)) {
+            return 'A clean split-composition editorial illustration contrasting two software state architectures: on one side a sleek, lightweight golden-amber single-hub orb feeding UI component cards directly, and on the other side a structured cobalt-blue circular pipeline of modular gears and unidirectional flow arrows';
+        }
+
+        // Security / Auth / JWT / OAuth / Encryption / XSS / CSRF
+        if (preg_match('/jwt|oauth|auth|security|encrypt|hash|xss|csrf|امنیت|احراز هویت|رمزنگاری/u', $normalized)) {
+            return 'A sculpted translucent glass vault shield protecting concentric geometric rings and interlocking cryptographic key segments, glowing with warm amber and teal security highlights while deflecting fragmented red noise particles outside';
+        }
+
+        // Database / SQL / Postgres / Redis / Schema / Optimization
+        if (preg_match('/sql|postgres|mysql|mongo|redis|database|دیتابیس|پایگاه داده|کش/u', $normalized)) {
+            return 'Layered cylindrical glass data vaults arranged in clean perspective with organized luminous index shelves, fast horizontal query beams retrieving structured records smoothly, accented in sapphire blue and mint green';
+        }
+
+        // Docker / Kubernetes / DevOps / CI-CD / Cloud
+        if (preg_match('/docker|kubernetes|k8s|devops|ci\/?cd|deploy|container|داکر|کوبرنتیز|دیپلوی/u', $normalized)) {
+            return 'Precision modular shipping-style glass containers neatly orchestrated on floating architectural decks connected by automated sky-blue deployment pipelines and balanced cluster rings';
+        }
+
+        // API / JSON / TypeScript / GraphQL / Parsing / Validation
+        if (preg_match('/json|typescript|graphql|rest|api|schema|yaml|toml|regex|curl|اسکیما|تبدیل/u', $normalized)) {
+            return 'A sleek geometric transformation prism turning scattered raw data blocks on one side into neatly aligned, color-coded typed structural modules and clean nested cards on the other side, accented in indigo and warm orange';
+        }
+
+        // Comparison articles (fallback when two concepts are compared)
+        if (preg_match('/\bvs\b|مقایسه|تفاوت|بهتر است/u', $normalized)) {
+            return 'A balanced dual-column visual comparison scene featuring two distinct geometric architectural structures facing each other across a subtle luminous divider, each with its own contrasting accent color palette (cobalt blue vs warm amber)';
+        }
+
+        // Extract English keywords as a structured hint if no specific domain matched
+        preg_match_all('/[a-zA-Z0-9#\+\.\-]+/', $title, $matches);
+        $keywords = !empty($matches[0]) ? implode(' ', array_slice($matches[0], 0, 4)) : '';
+
+        if (!empty($keywords)) {
+            return "A clear visual metaphor representing the software engineering workflow of {$keywords}, built with modular geometric cards, directional flow pathways, and a distinct focal centerpiece";
+        }
+
+        return 'A clean editorial software engineering workspace featuring modular architectural blocks, structured data pathways, and a distinct glowing focal centerpiece';
     }
 
     /**

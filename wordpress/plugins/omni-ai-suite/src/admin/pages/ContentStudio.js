@@ -18,38 +18,38 @@ import ContentCalendar from './ContentCalendar';
 const VISUAL_PRESETS = [
   {
     id: 'dark_slate_neon',
-    title: 'Dark Slate & Electric Cyan',
-    badge: '#0f172a + #38bdf8',
-    desc: 'زمینه تیره (#0f172a)، خطوط نئونی فیروزه‌ای (#38bdf8)، رندر ۳ بعدی آکتان با فضای مینیمال دولوپری',
-    promptSnippet: 'dark slate and electric cyan aesthetic, #0f172a deep background with glowing cyan #38bdf8 accents and crisp vector 3D elements, minimal developer dark mode theme, subtle grid lines, studio lighting, Octane 3D render',
+    title: 'Editorial Dark Tech',
+    badge: 'Modern Dark Editorial',
+    desc: 'تصویرسازی تحریریه‌ای تیره و مدرن با کنتراست بالا و رنگ‌های تاکیدی متناسب با موضوع مقاله',
+    promptSnippet: 'modern dark editorial tech illustration, deep slate canvas with topic-matched luminous accents, crisp geometric depth, soft studio lighting',
   },
   {
     id: 'isometric_3d',
-    title: '3D Isometric Tech',
+    title: '3D Isometric Scene',
     badge: '3D Isometric & Clay',
-    desc: 'ماکت‌های ایزومتریک ۳ بعدی سرورها و بلوک‌های کد، نورپردازی ملایم استودیویی، متریال مات، رندر Octane',
-    promptSnippet: 'clean miniature 3D isometric tech scene, miniature servers, floating code blocks, soft studio ambient lighting, smooth clay and glass materials, Octane render, vibrant modern tech palette',
+    desc: 'صحنه مینیاتوری ایزومتریک ۳ بعدی با متریال مات و شیشه‌ای، نورپردازی نرم استودیویی',
+    promptSnippet: 'clean 3D isometric editorial scene, tactile matte clay and frosted glass materials, soft ambient studio lighting, modern balanced palette',
   },
   {
     id: 'minimal_flat',
     title: 'Minimal Flat Vector',
-    badge: 'Stripe / GitHub Style',
-    desc: 'تصویرسازی فلت و مدرن مینیمال، خطوط هندسی دقیق با کنتراست بالا، متناسب با وبلاگ‌های فناوری',
-    promptSnippet: 'modern minimal flat vector illustration, Stripe and GitHub blog style, clean geometric lines, high-contrast contemporary tech graphics, balanced white-space',
+    badge: 'Stripe / Linear Style',
+    desc: 'تصویرسازی فلت و مدرن مینیمال (سبک Stripe/Linear)، خطوط هندسی دقیق و فضای منفی متعادل',
+    promptSnippet: 'modern minimal flat editorial vector illustration in Stripe and Linear blog style, crisp geometric shapes, high-contrast contemporary palette, balanced negative space',
   },
   {
     id: 'blueprint',
     title: 'Technical Blueprint',
-    badge: 'Engineering Blueprint',
-    desc: 'بلوپرینت فنی مهندسی با شبکه‌بندی دقیق روی سرمه‌ای تیره (#0a0f1d)، خطوط ارتباطی وکتوری درخشان',
-    promptSnippet: 'technical software architecture blueprint, schematic engineering grid on deep navy background #0a0f1d, glowing white and laser-blue vector connection lines, high detail flow diagram art',
+    badge: 'Engineering Schematic',
+    desc: 'شماتیک و بلوپرینت مهندسی تمیز با خطوط دقیق و ساختار معماری خوانا',
+    promptSnippet: 'clean technical architecture schematic illustration on deep navy blueprint canvas, crisp white and accent vector lines, precision engineering diagram aesthetic',
   },
   {
     id: 'glassmorphism',
     title: 'Modern Glassmorphism',
-    badge: 'Frosted Glass & Code',
-    desc: 'کارت‌های شیشه‌ای تیره مات با گرادیان‌های نئونی، نمادهای کد معلق در فضا با عمق میدان فوکوس نرم',
-    promptSnippet: 'modern glassmorphism UI concept, frosted translucent dark acrylic glass cards, subtle neon gradients, floating developer code symbols, soft blur depth of field',
+    badge: 'Frosted Glass UI',
+    desc: 'لایه‌های شیشه‌ای مات با عمق میدان نرم و گرادیان‌های ملایم متناسب با موضوع',
+    promptSnippet: 'modern glassmorphism editorial concept, layered translucent frosted acrylic panels, subtle topic-matched gradients, soft depth of field',
   },
 ];
 
@@ -251,11 +251,14 @@ ${toolsGuideline}
 - **تنوع ریتمیک در طول جملات:** جملات کوتاه و صریح (۱۰ تا ۱۵ کلمه) را با جملات تحلیلی مرکب (۲۰ تا ۲۵ کلمه) ترکیب کنید تا جریان متن زنده و پویا بماند.
 - **پیوستگی معنایی:** از کلمات پیوند فارسی (مانند بنابراین، همچنین، علاوه بر این، در نتیجه، با این حال، به عنوان مثال) به شکلی طبیعی در جریان متن استفاده کنید.
 
-#### ۵. استاندارد تصاویر سبک و مدرن وب (۱۶:۹ - 1200x675):
-- **تصویر شاخص (featured_image_prompt):** پرامپت انگلیسی برای تصویر سبک و کم‌حجم وب با نسبت ۱۶:۹ متناسب با موضوع:
-  "${selectedPresetObj.promptSnippet}, 16:9 aspect ratio, 1200x675 resolution, wide angle landscape composition, clean modern dark tech vector styling with electric cyan accents, lightweight web asset, --ar 16:9, --q 1, no text, no typography, no watermark, no logos"
-- **دیاگرام معماری (diagram_prompt):** در صورت ماهیت معماری یا گردشی موضوع، پرامپت انگلیسی معماری/فلوچارت مفهومی با ترکیب افقی ۱۶:۹ بدون متن، به همراه قرار دادن برچسب [DIAGRAM_PLACEHOLDER] در یک خط مجزا در بخش فنی متن مقاله.
-- **تصاویر درون محتوا (image_prompts):** حداقل ۲ پرامپت انگلیسی برای عکس‌های سبک متن با نسبت ۱۶:۹ بدون متن، همراه با قرار دادن برچسب‌های [IMAGE_PLACEHOLDER_1] و [IMAGE_PLACEHOLDER_2] هر کدام در یک خط مجزا در بخش‌های متناسب متن.
+#### ۵. استاندارد تصاویر مفهومی و اختصاصی وب (۱۶:۹ - 1200x675):
+- **تصویر شاخص (featured_image_prompt):** یک پرامپت انگلیسی دقیق، **کاملاً اختصاصی و مرتبط با موضوع مقاله** (۷۰٪ تمرکز روی صحنه و استعاره بصری ملموس، ۳۰٪ روی سبک):
+  1. **استعاره بصری ملموس و اختصاصی موضوع:** دقیقاً صحنه، اشیاء اصلی و جریان مفهومی مقاله را توصیف کنید (مثلاً برای مقایسه دو ابزار: ترکیب‌بندی دوطرفه split-screen که تفاوت ساختاری دو رویکرد را نشان دهد؛ برای Reverse Proxy و Load Balancer: جریان ورودی که از یک دروازه امنیتی/سپر عبور کرده و به‌صورت متوازن به چند نود سرور تقسیم می‌شود؛ برای Vector DB و RAG: فضای مختصات سه‌بعدی با خوشه‌های نقاط رنگی و پرتو جستجوی معنایی متصل به کارت‌های سند).
+  2. **ممنوعیت مطلق کلیشه‌های تکراری:** از توصیف‌های کلی و تکراری مثل \`generic circuit board\`، \`glowing microchip\`، \`abstract cyber grid\` یا \`random neon servers\` اکیداً خودداری کنید (مگر اینکه مقاله واقعاً درباره سخت‌افزار/تراشه باشد).
+  3. **سبک و پالت رنگی:** سبک انتخابی \`${selectedPresetObj.promptSnippet}\` را اعمال کنید اما رنگ‌های تاکیدی را متناسب با حوزه مقاله انتخاب کنید (مثلاً سبز/زمردی برای شبکه و Nginx، بنفش/نیلی برای AI و RAG، آبی/نارنجی برای فرانت‌اند و مقایسه ابزارها، طلایی/قرمز برای امنیت).
+  4. **کادربندی استاندارد وب:** انتهای پرامپت را با \`wide 16:9 landscape composition, clean editorial web banner illustration, no text, no typography, no watermark, no logos\` ببندید (از فلگ‌های اختصاصی مثل \`--ar\` یا \`--q\` استفاده نکنید).
+- **دیاگرام معماری (diagram_prompt):** در صورت ماهیت معماری یا گردشی موضوع، پرامپت انگلیسی معماری/فلوچارت مفهومی اختصاصی همان موضوع با ترکیب افقی ۱۶:۹ بدون متن، به همراه قرار دادن برچسب [DIAGRAM_PLACEHOLDER] در یک خط مجزا در بخش فنی متن مقاله.
+- **تصاویر درون محتوا (image_prompts):** حداقل ۲ پرامپت انگلیسی با صحنه ملموس و متفاوت از تصویر شاخص با نسبت ۱۶:۹ بدون متن، همراه با قرار دادن برچسب‌های [IMAGE_PLACEHOLDER_1] و [IMAGE_PLACEHOLDER_2] هر کدام در یک خط مجزا در بخش‌های متناسب متن.
 
 ### 📐 ساختار سکشن‌های فیلد content (Modular Adaptive Markdown Structure):
 متن درون فیلد \`content\` باید یک ساختار ماژولار و تطبیقی با **فرمت خالص Markdown** داشته باشد (هرگز از تگ‌های HTML مانند \`<p>\`، \`<h2>\`، \`<a>\` یا \`<table>\` درون \`content\` استفاده نکنید؛ فقط Markdown بنویسید و بین هر بخش یک خط خالی \`\\n\\n\` بگذارید):
@@ -282,7 +285,7 @@ ${toolsGuideline}
   "slug": "web-security-guide",
   "seo_title": "${cleanFocusKeyword} چیست؟ راهنمای جامع و کاربردی",
   "seo_desc": "راهنمای کامل ${cleanFocusKeyword}؛ بررسی تکنیک‌های پیشگیری از نفوذ، پیکربندی هدرهای امنیتی و چک‌لیست ضروری برای توسعه‌دهندگان وب.",
-  "featured_image_prompt": "English prompt for 16:9 featured image...",
+  "featured_image_prompt": "Concrete topic-specific visual scene and metaphor depicting ${cleanFocusKeyword} (no generic circuit boards or microchips), clear focal objects and composition, topic-matched accent colors, ${selectedPresetObj.promptSnippet}, wide 16:9 landscape composition, clean editorial web banner illustration, no text, no typography, no watermark, no logos",
   "diagram_prompt": "English prompt for technical architecture diagram...",
   "image_prompts": [
     "English prompt for in-content image 1...",
