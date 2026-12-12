@@ -10,13 +10,14 @@ export default function SocialBroadcastCard() {
   const [testingPlatform, setTestingPlatform] = useState(null);
   const [testingReminder, setTestingReminder] = useState(false);
   const [sendingPostId, setSendingPostId] = useState(null);
+  const [updatingPostId, setUpdatingPostId] = useState(null);
   const [postsPage, setPostsPage] = useState(1);
   const postsPageSize = 8;
   const [notice, setNotice] = useState(null);
   const [secretCopied, setSecretCopied] = useState(false);
 
   const [settings, setSettings] = useState({
-    blog_base_url: 'https://zebracode.ir/blog',
+    blog_base_url: 'https://blog.zebracode.ir',
     telegram_enabled: false,
     has_telegram_token: false,
     telegram_masked: '',
@@ -30,6 +31,7 @@ export default function SocialBroadcastCard() {
     rubika_masked: '',
     rubika_chat_id: '',
     delete_on_draft: false,
+    sync_on_update: true,
     verify_live_url: true,
     webhook_secret: '',
     webhook_url: '',
@@ -81,6 +83,7 @@ export default function SocialBroadcastCard() {
           rubika_bot_token: rubikaTokenInput.trim(),
           rubika_chat_id: settings.rubika_chat_id,
           delete_on_draft: settings.delete_on_draft,
+          sync_on_update: settings.sync_on_update,
           verify_live_url: settings.verify_live_url,
           daily_reminder_enabled: settings.daily_reminder_enabled,
           daily_reminder_time: settings.daily_reminder_time,
@@ -174,6 +177,29 @@ export default function SocialBroadcastCard() {
     }
   };
 
+  const handleUpdateSingle = async (postId) => {
+    setUpdatingPostId(postId);
+    setNotice(null);
+    try {
+      const res = await apiFetch('social-broadcast', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'update_post', post_id: postId }),
+      });
+      const data = await res.json();
+      if (data && data.success) {
+        setNotice({ type: 'success', message: data.message || 'پیام کانال با موفقیت به‌روزرسانی شد.' });
+      } else {
+        setNotice({ type: 'error', message: data?.message || 'خطا در به‌روزرسانی پیام کانال' });
+      }
+      await fetchSocialData();
+    } catch (err) {
+      setNotice({ type: 'error', message: err?.message || 'خطا در ارتباط با سرور' });
+    } finally {
+      setUpdatingPostId(null);
+    }
+  };
+
   const pendingCount = posts.filter((p) => !p.posted).length;
 
   return (
@@ -230,6 +256,8 @@ export default function SocialBroadcastCard() {
                     </label>
                     <input
                       type="password"
+                      name="omni_tg_bot_token"
+                      autoComplete="new-password"
                       value={tgTokenInput}
                       onChange={(e) => setTgTokenInput(e.target.value)}
                       placeholder={settings.has_telegram_token ? 'برای حفظ توکن فعلی خالی بگذارید' : '123456789:ABCdef...'}
@@ -240,6 +268,8 @@ export default function SocialBroadcastCard() {
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>شناسه کانال (@channel یا -100...)</label>
                     <input
                       type="text"
+                      name="omni_tg_chat_id"
+                      autoComplete="off"
                       value={settings.telegram_chat_id || ''}
                       onChange={(e) => setSettings({ ...settings, telegram_chat_id: e.target.value })}
                       placeholder="@zebracode_ir"
@@ -269,6 +299,8 @@ export default function SocialBroadcastCard() {
                     </label>
                     <input
                       type="password"
+                      name="omni_bale_bot_token"
+                      autoComplete="new-password"
                       value={baleTokenInput}
                       onChange={(e) => setBaleTokenInput(e.target.value)}
                       placeholder={settings.has_bale_token ? 'برای حفظ توکن فعلی خالی بگذارید' : 'توکن بازوی بله...'}
@@ -279,6 +311,8 @@ export default function SocialBroadcastCard() {
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>شناسه کانال (@channel یا chat_id)</label>
                     <input
                       type="text"
+                      name="omni_bale_chat_id"
+                      autoComplete="off"
                       value={settings.bale_chat_id || ''}
                       onChange={(e) => setSettings({ ...settings, bale_chat_id: e.target.value })}
                       placeholder="@zebracode"
@@ -308,6 +342,8 @@ export default function SocialBroadcastCard() {
                     </label>
                     <input
                       type="password"
+                      name="omni_rubika_bot_token"
+                      autoComplete="new-password"
                       value={rubikaTokenInput}
                       onChange={(e) => setRubikaTokenInput(e.target.value)}
                       placeholder={settings.has_rubika_token ? 'برای حفظ توکن فعلی خالی بگذارید' : 'توکن ربات روبیکا...'}
@@ -318,6 +354,8 @@ export default function SocialBroadcastCard() {
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>شناسه کانال روبیکا (chat_id)</label>
                     <input
                       type="text"
+                      name="omni_rubika_chat_id"
+                      autoComplete="off"
                       value={settings.rubika_chat_id || ''}
                       onChange={(e) => setSettings({ ...settings, rubika_chat_id: e.target.value })}
                       placeholder="c0..."
@@ -332,7 +370,8 @@ export default function SocialBroadcastCard() {
                   <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 600, marginBottom: '4px' }}>آدرس پایه وبلاگ (برای تست در استیجینگ: https://test.zebracode.ir/blog)</label>
                   <input
                     type="text"
-                    value={settings.blog_base_url || 'https://zebracode.ir/blog'}
+                    value={settings.blog_base_url ?? ''}
+                    placeholder="https://blog.zebracode.ir"
                     onChange={(e) => setSettings({ ...settings, blog_base_url: e.target.value })}
                     style={{ width: '100%', height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 10px', fontSize: '12.5px', direction: 'ltr' }}
                   />
@@ -353,6 +392,14 @@ export default function SocialBroadcastCard() {
                       onChange={(e) => setSettings({ ...settings, delete_on_draft: e.target.checked })}
                     />
                     <span>حذف خودکار پست از کانال در صورت برگشت مقاله به «پیش‌نویس» یا «زباله‌دان»</span>
+                  </label>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12.5px', fontWeight: 600, cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(settings.sync_on_update)}
+                      onChange={(e) => setSettings({ ...settings, sync_on_update: e.target.checked })}
+                    />
+                    <span>به‌روزرسانی خودکار پیام کانال (کپشن و تصویر شاخص) هنگام ویرایش مقاله منتشرشده</span>
                   </label>
                 </div>
               </div>
@@ -500,14 +547,26 @@ export default function SocialBroadcastCard() {
                             )}
                           </td>
                           <td style={{ padding: '8px 12px' }}>
-                            <Button
-                              variant="secondary"
-                              size="small"
-                              disabled={sendingPostId === p.id}
-                              onClick={() => handleBroadcastSingle(p.id, p.posted)}
-                            >
-                              {sendingPostId === p.id ? '...' : p.posted ? '🔄 ارسال مجدد' : '📢 ارسال به کانال'}
-                            </Button>
+                            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                              {p.posted && (
+                                <Button
+                                  variant="secondary"
+                                  size="small"
+                                  disabled={updatingPostId === p.id || sendingPostId === p.id}
+                                  onClick={() => handleUpdateSingle(p.id)}
+                                >
+                                  {updatingPostId === p.id ? '...' : '✏️ آپدیت پیام'}
+                                </Button>
+                              )}
+                              <Button
+                                variant="secondary"
+                                size="small"
+                                disabled={sendingPostId === p.id || updatingPostId === p.id}
+                                onClick={() => handleBroadcastSingle(p.id, p.posted)}
+                              >
+                                {sendingPostId === p.id ? '...' : p.posted ? '🔄 ارسال مجدد' : '📢 ارسال به کانال'}
+                              </Button>
+                            </div>
                           </td>
                         </tr>
                       ))}

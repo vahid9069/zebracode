@@ -1,7 +1,13 @@
 // src/app/en/not-found.tsx
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Home, Search } from 'lucide-react';
 import { getDictionary } from '@/i18n/getDictionary';
+
+export const metadata: Metadata = {
+    title: 'Page Not Found (404) | ZebraCode',
+    robots: { index: false, follow: true },
+};
 
 export default async function NotFoundPage() {
     const dict = await getDictionary('en');

@@ -8,13 +8,21 @@
  */
 
 export function buildApiUrl(endpoint, params = {}, forcePlain = false) {
-  const cleanEndpoint = endpoint.replace(/^\/+/, '');
+  const rawClean = endpoint.replace(/^\/+/, '');
+  const [cleanEndpoint, inlineQuery = ''] = rawClean.split('?');
+  const mergedParams = new URLSearchParams(inlineQuery);
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== null && v !== '') {
+      mergedParams.set(k, v);
+    }
+  }
+
   const data = window.omniAiData || {};
   const baseRestUrl = data.restUrl || '/wp-json/omni-ai/v1/';
   const siteUrl = data.siteUrl || (window.location.origin + '/');
 
   // Determine full route path (default namespace: /omni-ai/v1/)
-  const routePath = cleanEndpoint.startsWith('wp/') 
+  const routePath = cleanEndpoint.startsWith('wp/')
     ? `/${cleanEndpoint}`
     : `/omni-ai/v1/${cleanEndpoint}`;
 
@@ -26,10 +34,8 @@ export function buildApiUrl(endpoint, params = {}, forcePlain = false) {
     }
     const search = new URLSearchParams();
     search.set('rest_route', routePath);
-    for (const [k, v] of Object.entries(params)) {
-      if (v !== undefined && v !== null && v !== '') {
-        search.set(k, v);
-      }
+    for (const [k, v] of mergedParams.entries()) {
+      search.set(k, v);
     }
     const glue = baseUrl.includes('?') ? '&' : '?';
     return `${baseUrl}${glue}${search.toString()}`;
@@ -54,10 +60,8 @@ export function buildApiUrl(endpoint, params = {}, forcePlain = false) {
     finalUrl = new URL(`/wp-json${routePath}`, window.location.origin);
   }
 
-  for (const [k, v] of Object.entries(params)) {
-    if (v !== undefined && v !== null && v !== '') {
-      finalUrl.searchParams.set(k, v);
-    }
+  for (const [k, v] of mergedParams.entries()) {
+    finalUrl.searchParams.set(k, v);
   }
 
   return finalUrl.toString();

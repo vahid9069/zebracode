@@ -46,9 +46,21 @@ const CROSS_LINKS_FA: Record<string, CrossLinkItem> = {
   },
   'image-compressor': {
     title: 'نیاز به تنظیمات تخصصی فشرده‌سازی برای وب‌سایت دارید؟',
-    desc: 'بهینه‌سازی تصاویر با پیش‌نمایش پرده‌ای، تبدیل WebP و AVIF در نسخه توسعه‌دهندگان:',
+    desc: 'بهینه‌سازی تصاویر با پیش‌نمایش پرده‌ای، تبدیل WebP و AVIF و خروجی ZIP گروهی در نسخه توسعه‌دهندگان:',
     url: 'https://zebracode.ir/image-compressor/',
-    linkText: 'ورود به فشرده‌ساز تصاویر زبراکد',
+    linkText: 'ورود به فشرده‌ساز حرفه‌ای تصاویر زبراکد',
+  },
+  'image-converter': {
+    title: 'نیاز به تبدیل حرفه‌ای SVG، ساخت آیکون ICO و خروجی رتینا دارید؟',
+    desc: 'تبدیل گروهی فرمت‌ها با پشتیبانی SVG (1x/2x/4x)، ساخت Favicon ICO چندسایزه و فیلترها در نسخه توسعه‌دهندگان:',
+    url: 'https://zebracode.ir/image-converter/',
+    linkText: 'ورود به مبدل حرفه‌ای تصاویر زبراکد',
+  },
+  'lorem-generator': {
+    title: 'نیاز به تولید داده ساختگی و متون چندزبانه برای تست رابط کاربری دارید؟',
+    desc: 'تولید لورم ایپسوم به زبان‌های مختلف (فارسی، انگلیسی، عربی و ...) در محیط توسعه‌دهندگان:',
+    url: 'https://zebracode.ir/lorem-generator/',
+    linkText: 'ورود به نسخه توسعه‌دهندگان لورم ایپسوم',
   },
 };
 
@@ -85,9 +97,21 @@ const CROSS_LINKS_EN: Record<string, CrossLinkItem> = {
   },
   'image-compressor': {
     title: 'Looking for advanced web performance image optimization?',
-    desc: 'Optimize images with interactive split curtain comparison, AVIF/WebP export and target KB:',
+    desc: 'Optimize images with interactive split curtain comparison, AVIF/WebP export, batch ZIP and target KB:',
     url: 'https://zebracode.ir/en/image-compressor/',
     linkText: 'Open Developer Image Compressor',
+  },
+  'image-converter': {
+    title: 'Need SVG rasterization (2x/4x Retina) or multi-size .ICO Favicons?',
+    desc: 'Batch convert PNG, JPG, WebP, AVIF, SVG and Windows/Web Favicon .ico files in the developer edition:',
+    url: 'https://zebracode.ir/en/image-converter/',
+    linkText: 'Open Developer Image Converter',
+  },
+  'lorem-generator': {
+    title: 'Need multilingual placeholder copy for UI prototypes?',
+    desc: 'Generate Lorem Ipsum across English, Persian, Arabic, Spanish, French and German in the developer edition:',
+    url: 'https://zebracode.ir/en/lorem-generator/',
+    linkText: 'Open Developer Lorem Generator',
   },
 };
 

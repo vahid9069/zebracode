@@ -5,17 +5,39 @@ import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { getDictionary } from '@/i18n/getDictionary';
 
+const isIndexable = process.env.NEXT_PUBLIC_KIT_INDEXABLE !== 'false';
+const BASE_URL = (process.env.NEXT_PUBLIC_BASE_URL || 'https://kit.zebracode.ir').replace(/\/+$/, '');
+
 export const metadata: Metadata = {
-  metadataBase: new URL('https://kit.zebracode.ir'),
+  metadataBase: new URL(BASE_URL),
   title: 'زبراکد کیت | جعبه ابزار آنلاین عمومی و محاسباتی',
-  description: 'مجموعه ابزارهای آنلاین و روزمره شامل فشرده‌سازی عکس، تبدیل تاریخ، محاسبه وام، ویراستار متن فارسی، QR کد ساز و ادغام PDF بدون ارسال فایل به سرور.',
+  description: 'مجموعه ۵۱ ابزار آنلاین، رایگان و امن شامل فشرده‌سازی عکس، تبدیل تاریخ، محاسبه وام، ویراستار متن فارسی، QR کد ساز و ادغام PDF بدون ارسال فایل به سرور.',
+  robots: isIndexable
+    ? { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 } }
+    : { index: false, follow: false },
   alternates: {
-    canonical: 'https://kit.zebracode.ir/',
+    canonical: `${BASE_URL}/`,
     languages: {
-      'fa-IR': 'https://kit.zebracode.ir/',
-      'en-US': 'https://kit.zebracode.ir/en/',
-      'x-default': 'https://kit.zebracode.ir/',
+      'fa-IR': `${BASE_URL}/`,
+      en: `${BASE_URL}/en/`,
+      'x-default': `${BASE_URL}/`,
     },
+  },
+  openGraph: {
+    type: 'website',
+    siteName: 'زبراکد کیت | ZebraCode Kit',
+    locale: 'fa_IR',
+    alternateLocale: ['en_US'],
+    url: `${BASE_URL}/`,
+    title: 'زبراکد کیت | جعبه ابزار آنلاین عمومی و محاسباتی',
+    description: 'مجموعه ۵۱ ابزار آنلاین، رایگان و امن با پردازش ۱۰۰٪ در مرورگر و بدون ارسال فایل به سرور.',
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'ZebraCode Kit — 51 Free Client-Side Utility Tools' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'زبراکد کیت | جعبه ابزار آنلاین عمومی و محاسباتی',
+    description: 'مجموعه ۵۱ ابزار آنلاین، رایگان و امن با پردازش ۱۰۰٪ در مرورگر.',
+    images: ['/og-image.png'],
   },
   icons: {
     icon: '/favicon.ico',

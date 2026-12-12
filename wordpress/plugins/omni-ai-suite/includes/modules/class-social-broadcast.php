@@ -13,6 +13,7 @@ class Social_Broadcast implements Module_Interface {
     public const OPTION_SETTINGS = 'omni_ai_social_settings';
     public const META_POSTED     = '_omni_ai_social_posted';
     public const META_MESSAGES   = '_omni_ai_social_messages';
+    public const META_LAST_HASH  = '_omni_ai_social_last_hash';
 
     public function get_id(): string {
         return 'social_broadcast';
@@ -37,6 +38,7 @@ class Social_Broadcast implements Module_Interface {
 
     public function register(): void {
         add_action('transition_post_status', [$this, 'on_post_status_transition'], 10, 3);
+        add_action('save_post_post', [$this, 'on_post_updated'], 20, 3);
     }
 
     /**
@@ -55,7 +57,7 @@ class Social_Broadcast implements Module_Interface {
 
         return wp_parse_args($saved, [
             'webhook_secret'                  => '',
-            'blog_base_url'                   => 'https://zebracode.ir/blog',
+            'blog_base_url'                   => 'https://blog.zebracode.ir',
             'telegram_enabled'                => false,
             'telegram_bot_token'              => '',
             'telegram_chat_id'                => '',
@@ -66,6 +68,7 @@ class Social_Broadcast implements Module_Interface {
             'rubika_bot_token'                => '',
             'rubika_chat_id'                  => '',
             'delete_on_draft'                 => false,
+            'sync_on_update'                  => true,
             'verify_live_url'                 => true,
             'daily_reminder_enabled'          => false,
             'daily_reminder_time'             => '20:00',
@@ -112,7 +115,46 @@ class Social_Broadcast implements Module_Interface {
 
             delete_post_meta($post->ID, self::META_POSTED);
             delete_post_meta($post->ID, self::META_MESSAGES);
+            delete_post_meta($post->ID, self::META_LAST_HASH);
         }
+    }
+
+    /**
+     * Automatically sync existing Telegram/Bale channel messages when a published post is updated.
+     */
+    public function on_post_updated(int $post_id, \WP_Post $post, bool $update): void {
+        if (!$update || $post->post_status !== 'publish') {
+            return;
+        }
+        if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
+            return;
+        }
+        if (wp_is_post_revision($post_id) || wp_is_post_autosave($post_id)) {
+            return;
+        }
+
+        $settings = self::get_settings();
+        if (empty($settings['sync_on_update'])) {
+            return;
+        }
+
+        $messages = get_post_meta($post_id, self::META_MESSAGES, true);
+        if (!is_array($messages) || empty($messages)) {
+            return;
+        }
+
+        $article_url = self::get_article_url($post, $settings['blog_base_url']);
+        $thumb_id = get_post_thumbnail_id($post_id);
+        $photo_url = $thumb_id ? (string) wp_get_attachment_image_url($thumb_id, 'large') : '';
+        $sample_caption = self::format_caption($post, $article_url);
+        $fingerprint = md5($post->post_title . '|' . $photo_url . '|' . $sample_caption);
+        $last_hash = (string) get_post_meta($post_id, self::META_LAST_HASH, true);
+
+        if ($last_hash === $fingerprint) {
+            return;
+        }
+
+        self::update_existing_broadcast($post_id);
     }
 
     /**
@@ -121,7 +163,7 @@ class Social_Broadcast implements Module_Interface {
     public static function get_article_url(\WP_Post $post, string $blog_base_url): string {
         $base = rtrim(trim($blog_base_url), '/');
         if (empty($base)) {
-            $base = 'https://zebracode.ir/blog';
+            $base = 'https://blog.zebracode.ir';
         }
         $slug = rawurlencode($post->post_name);
         return "{$base}/{$slug}/";
@@ -131,7 +173,7 @@ class Social_Broadcast implements Module_Interface {
      * Verify that the live static page returns HTTP 200 before broadcasting.
      */
     public static function is_url_live(string $url): bool {
-        $res = wp_remote_head($url, [
+        $res = wp_safe_remote_head($url, [
             'timeout'     => 10,
             'redirection' => 3,
             'sslverify'   => apply_filters('https_ssl_verify', true),
@@ -143,7 +185,7 @@ class Social_Broadcast implements Module_Interface {
 
         $code = (int) wp_remote_retrieve_response_code($res);
         if ($code === 405) {
-            $get_res = wp_remote_get($url, [
+            $get_res = wp_safe_remote_get($url, [
                 'timeout'     => 10,
                 'redirection' => 3,
                 'sslverify'   => apply_filters('https_ssl_verify', true),
@@ -158,57 +200,34 @@ class Social_Broadcast implements Module_Interface {
     }
 
     /**
-     * Build rich HTML-formatted caption for Telegram/Bale.
+     * Convert Latin digits to Persian digits for clean Persian social copy.
      */
-    public static function format_caption(\WP_Post $post, string $utm_url): string {
-        $title = esc_html(wp_strip_all_tags($post->post_title));
-
-        $raw_desc = (string) get_post_meta($post->ID, '_omni_ai_meta_description', true);
-        if (empty($raw_desc)) {
-            $raw_desc = (string) get_post_meta($post->ID, 'rank_math_description', true);
-        }
-        if (empty($raw_desc)) {
-            $raw_desc = has_excerpt($post) ? $post->post_excerpt : wp_strip_all_tags($post->post_content);
-        }
-
-        $clean_desc = trim(preg_replace('/\s+/u', ' ', wp_strip_all_tags($raw_desc)));
-        if (mb_strlen($clean_desc, 'UTF-8') > 240) {
-            $clean_desc = mb_substr($clean_desc, 0, 237, 'UTF-8') . '...';
-        }
-        $safe_desc = esc_html($clean_desc);
-
-        $tags = wp_get_post_tags($post->ID, ['fields' => 'names']);
-        $hashtags = [];
-        if (is_array($tags)) {
-            foreach (array_slice($tags, 0, 4) as $tag) {
-                $t = preg_replace('/[^\p{L}\p{N}_]+/u', '_', trim((string) $tag));
-                $t = trim($t, '_');
-                if (!empty($t)) {
-                    $hashtags[] = '#' . $t;
-                }
-            }
-        }
-        if (empty($hashtags)) {
-            $hashtags[] = '#زبراکد';
-        } else {
-            $hashtags[] = '#زبراکد';
-        }
-        $hashtags_line = implode(' ', array_unique($hashtags));
-
-        $caption = "📢 <b>{$title}</b>\n\n";
-        if (!empty($safe_desc)) {
-            $caption .= "{$safe_desc}\n\n";
-        }
-        $caption .= "🔗 <a href=\"" . esc_url($utm_url) . "\">مطالعه مقاله کامل در وبلاگ زبراکد</a>\n\n";
-        $caption .= $hashtags_line;
-
-        return $caption;
+    private static function to_persian_digits(string $value): string {
+        return strtr($value, [
+            '0' => '۰', '1' => '۱', '2' => '۲', '3' => '۳', '4' => '۴',
+            '5' => '۵', '6' => '۶', '7' => '۷', '8' => '۸', '9' => '۹',
+        ]);
     }
 
     /**
-     * Build clean plain-text caption for Rubika (Rubika Bot API v3 renders plain text).
+     * Trim text cleanly at a word boundary so Persian words are never chopped mid-word.
      */
-    public static function format_plain_caption(\WP_Post $post, string $utm_url): string {
+    private static function trim_words_clean(string $text, int $max_chars): string {
+        if (mb_strlen($text, 'UTF-8') <= $max_chars) {
+            return $text;
+        }
+        $slice = mb_substr($text, 0, $max_chars - 1, 'UTF-8');
+        $last_space = mb_strrpos($slice, ' ', 0, 'UTF-8');
+        if ($last_space !== false && $last_space > (int) ($max_chars * 0.55)) {
+            $slice = mb_substr($slice, 0, $last_space, 'UTF-8');
+        }
+        return rtrim($slice, " \t\n\r\0\x0B،؛:,.-") . '…';
+    }
+
+    /**
+     * Extract structured highlights (category, reading time, key points, hashtags) from a post.
+     */
+    private static function extract_caption_details(\WP_Post $post): array {
         $title = trim(wp_strip_all_tags($post->post_title));
 
         $raw_desc = (string) get_post_meta($post->ID, '_omni_ai_meta_description', true);
@@ -218,32 +237,168 @@ class Social_Broadcast implements Module_Interface {
         if (empty($raw_desc)) {
             $raw_desc = has_excerpt($post) ? $post->post_excerpt : wp_strip_all_tags($post->post_content);
         }
+        $clean_desc = self::trim_words_clean(trim(preg_replace('/\s+/u', ' ', wp_strip_all_tags($raw_desc))), 210);
 
-        $clean_desc = trim(preg_replace('/\s+/u', ' ', wp_strip_all_tags($raw_desc)));
-        if (mb_strlen($clean_desc, 'UTF-8') > 240) {
-            $clean_desc = mb_substr($clean_desc, 0, 237, 'UTF-8') . '...';
+        // Primary category
+        $category_name = '';
+        $cats = get_the_category($post->ID);
+        if (is_array($cats)) {
+            foreach ($cats as $cat) {
+                $name = trim((string) ($cat->name ?? ''));
+                if ($name !== '' && !in_array(mb_strtolower($name, 'UTF-8'), ['uncategorized', 'دسته‌بندی نشده', 'دسته بندی نشده'], true)) {
+                    $category_name = $name;
+                    break;
+                }
+            }
         }
 
+        // Estimated reading time
+        $plain_body = trim(preg_replace('/\s+/u', ' ', wp_strip_all_tags((string) $post->post_content)));
+        $words = $plain_body !== '' ? count(preg_split('/\s+/u', $plain_body)) : 0;
+        $reading_minutes = max(2, (int) ceil($words / 180));
+
+        // Key highlights: prefer bullet list under "نکات کلیدی", fallback to top H2 headings
+        $highlights = [];
+        $content = (string) $post->post_content;
+        if (preg_match('/<h[23][^>]*>[^<]*نکات\s*کلیدی[^<]*<\/h[23]>\s*(?:<!--[^>]*-->\s*)*<ul[^>]*>([\s\S]*?)<\/ul>/iu', $content, $ul_match)) {
+            if (preg_match_all('/<li[^>]*>([\s\S]*?)<\/li>/iu', $ul_match[1], $li_matches)) {
+                foreach (array_slice($li_matches[1], 0, 3) as $li_html) {
+                    $item = trim(preg_replace('/\s+/u', ' ', html_entity_decode(wp_strip_all_tags($li_html), ENT_QUOTES, 'UTF-8')));
+                    if ($item !== '') {
+                        $highlights[] = self::trim_words_clean($item, 90);
+                    }
+                }
+            }
+        }
+
+        if (empty($highlights) && preg_match_all('/<h2[^>]*>([\s\S]*?)<\/h2>/iu', $content, $h2_matches)) {
+            foreach ($h2_matches[1] as $h2_html) {
+                $heading = trim(preg_replace('/\s+/u', ' ', html_entity_decode(wp_strip_all_tags($h2_html), ENT_QUOTES, 'UTF-8')));
+                if ($heading === '' || preg_match('/نکات\s*کلیدی|جمع[\s\u200c]*بندی|پرسش[\s\u200c]*های\s*متداول|سوالات\s*متداول|منابع/iu', $heading)) {
+                    continue;
+                }
+                $highlights[] = self::trim_words_clean($heading, 80);
+                if (count($highlights) >= 3) {
+                    break;
+                }
+            }
+        }
+
+        // Smart hashtags (tags + fallback from category & focus keyword)
         $tags = wp_get_post_tags($post->ID, ['fields' => 'names']);
         $hashtags = [];
+        $add_tag = function (string $raw) use (&$hashtags): void {
+            $t = preg_replace('/[^\p{L}\p{N}_]+/u', '_', trim($raw));
+            $t = trim((string) $t, '_');
+            if ($t !== '' && mb_strlen($t, 'UTF-8') <= 28) {
+                $hashtags[] = '#' . $t;
+            }
+        };
+
         if (is_array($tags)) {
             foreach (array_slice($tags, 0, 4) as $tag) {
-                $t = preg_replace('/[^\p{L}\p{N}_]+/u', '_', trim((string) $tag));
-                $t = trim($t, '_');
-                if (!empty($t)) {
-                    $hashtags[] = '#' . $t;
+                $add_tag((string) $tag);
+            }
+        }
+        if (count($hashtags) < 2 && $category_name !== '') {
+            $add_tag($category_name);
+        }
+        if (count($hashtags) < 3) {
+            $focus_kw = (string) get_post_meta($post->ID, '_omni_ai_focus_keyword', true);
+            if ($focus_kw === '') {
+                $focus_kw = (string) get_post_meta($post->ID, 'rank_math_focus_keyword', true);
+            }
+            if ($focus_kw !== '' && preg_match_all('/[a-zA-Z0-9]{2,}/', $focus_kw, $en_tags)) {
+                foreach (array_slice($en_tags[0], 0, 2) as $en_tag) {
+                    $add_tag($en_tag);
                 }
             }
         }
         $hashtags[] = '#زبراکد';
-        $hashtags_line = implode(' ', array_unique($hashtags));
+        $hashtags = array_values(array_unique($hashtags));
 
-        $text = "📢 {$title}\n\n";
-        if (!empty($clean_desc)) {
-            $text .= "{$clean_desc}\n\n";
+        return [
+            'title'           => $title,
+            'desc'            => $clean_desc,
+            'category'        => $category_name,
+            'reading_minutes' => $reading_minutes,
+            'highlights'      => $highlights,
+            'hashtags'        => implode(' ', array_slice($hashtags, 0, 5)),
+        ];
+    }
+
+    /**
+     * Build rich HTML-formatted caption for Telegram (stays safely under Telegram's 1024-char photo caption limit).
+     * Prefixes lines with RLM (\u{200F}) so lines starting with English terms stay cleanly right-aligned in RTL.
+     */
+    public static function format_caption(\WP_Post $post, string $utm_url): string {
+        $rlm = "\u{200F}";
+        $d = self::extract_caption_details($post);
+        $title = esc_html($d['title']);
+        $safe_desc = esc_html($d['desc']);
+        $reading_fa = self::to_persian_digits((string) $d['reading_minutes']);
+
+        $meta_parts = [];
+        if ($d['category'] !== '') {
+            $meta_parts[] = '📂 ' . esc_html($d['category']);
         }
-        $text .= "🔗 مطالعه مقاله کامل در وبلاگ زبراکد:\n{$utm_url}\n\n";
-        $text .= $hashtags_line;
+        $meta_parts[] = "⏱ {$reading_fa} دقیقه مطالعه";
+        $meta_line = implode('  |  ', $meta_parts);
+
+        $caption = "{$rlm}📢 <b>{$title}</b>\n\n";
+        $caption .= "{$rlm}{$meta_line}\n\n";
+        if ($safe_desc !== '') {
+            $caption .= "{$rlm}{$safe_desc}\n\n";
+        }
+
+        if (!empty($d['highlights'])) {
+            $bullets = "{$rlm}📌 <b>در این مقاله می‌خوانید:</b>\n";
+            foreach ($d['highlights'] as $point) {
+                $bullets .= "{$rlm}▪️ " . esc_html($point) . "\n";
+            }
+            $bullets .= "\n";
+            if (mb_strlen(wp_strip_all_tags($caption . $bullets), 'UTF-8') < 860) {
+                $caption .= $bullets;
+            }
+        }
+
+        $caption .= "{$rlm}🔗 <a href=\"" . esc_url($utm_url) . "\">مطالعه مقاله کامل در وبلاگ زبراکد</a>\n\n";
+        $caption .= $rlm . esc_html($d['hashtags']);
+
+        return $caption;
+    }
+
+    /**
+     * Build clean plain-text RTL caption for Bale and Rubika (neither supports Telegram HTML tags).
+     */
+    public static function format_plain_caption(\WP_Post $post, string $utm_url): string {
+        $rlm = "\u{200F}";
+        $d = self::extract_caption_details($post);
+        $reading_fa = self::to_persian_digits((string) $d['reading_minutes']);
+
+        $meta_parts = [];
+        if ($d['category'] !== '') {
+            $meta_parts[] = '📂 ' . $d['category'];
+        }
+        $meta_parts[] = "⏱ {$reading_fa} دقیقه مطالعه";
+
+        $text = "{$rlm}📢 {$d['title']}\n\n";
+        $text .= $rlm . implode('  |  ', $meta_parts) . "\n\n";
+        if ($d['desc'] !== '') {
+            $text .= "{$rlm}{$d['desc']}\n\n";
+        }
+        if (!empty($d['highlights'])) {
+            $bullets = "{$rlm}📌 در این مقاله می‌خوانید:\n";
+            foreach ($d['highlights'] as $point) {
+                $bullets .= "{$rlm}▪️ {$point}\n";
+            }
+            $bullets .= "\n";
+            if (mb_strlen($text . $bullets, 'UTF-8') < 860) {
+                $text .= $bullets;
+            }
+        }
+        $text .= "{$rlm}🔗 مطالعه مقاله کامل در وبلاگ زبراکد:\n{$utm_url}\n\n";
+        $text .= $rlm . $d['hashtags'];
 
         return $text;
     }
@@ -335,11 +490,12 @@ class Social_Broadcast implements Module_Interface {
             return ['success' => false, 'error' => 'توکن یا شناسه کانال تنظیم نشده است.'];
         }
 
+        $encoded_token = rawurlencode($token);
         $api_base = ($platform === 'bale')
-            ? "https://tapi.bale.ai/bot{$token}/"
-            : "https://api.telegram.org/bot{$token}/";
+            ? "https://tapi.bale.ai/bot{$encoded_token}/"
+            : "https://api.telegram.org/bot{$encoded_token}/";
 
-        $reply_markup = wp_json_encode([
+        $reply_markup = [
             'inline_keyboard' => [
                 [
                     [
@@ -348,7 +504,9 @@ class Social_Broadcast implements Module_Interface {
                     ],
                 ],
             ],
-        ]);
+        ];
+
+        $is_bale = ($platform === 'bale');
 
         // 1. Try sendPhoto if featured image exists
         if (!empty($photo_url)) {
@@ -356,9 +514,11 @@ class Social_Broadcast implements Module_Interface {
                 'chat_id'      => $chat_id,
                 'photo'        => $photo_url,
                 'caption'      => $caption,
-                'parse_mode'   => 'HTML',
                 'reply_markup' => $reply_markup,
             ];
+            if (!$is_bale) {
+                $photo_payload['parse_mode'] = 'HTML';
+            }
 
             $res = wp_remote_post($api_base . 'sendPhoto', [
                 'timeout' => 20,
@@ -383,10 +543,12 @@ class Social_Broadcast implements Module_Interface {
         $msg_payload = [
             'chat_id'                  => $chat_id,
             'text'                     => $caption,
-            'parse_mode'               => 'HTML',
             'disable_web_page_preview' => false,
             'reply_markup'             => $reply_markup,
         ];
+        if (!$is_bale) {
+            $msg_payload['parse_mode'] = 'HTML';
+        }
 
         $res = wp_remote_post($api_base . 'sendMessage', [
             'timeout' => 20,
@@ -444,6 +606,295 @@ class Social_Broadcast implements Module_Interface {
     }
 
     /**
+     * Edit an existing Telegram or Bale channel message (media + caption, caption only, or text).
+     */
+    public static function edit_channel_message(
+        string $platform,
+        string $token,
+        string $chat_id,
+        int $message_id,
+        string $photo_url,
+        string $caption,
+        string $button_url,
+        string $prev_method = 'sendPhoto',
+        string $prev_photo_url = ''
+    ): array {
+        $token = trim($token);
+        $chat_id = trim($chat_id);
+        if (empty($token) || empty($chat_id) || $message_id <= 0) {
+            return ['success' => false, 'error' => 'شناسه پیام یا تنظیمات کانال نامعتبر است.'];
+        }
+
+        $api_base = ($platform === 'bale')
+            ? "https://tapi.bale.ai/bot{$token}/"
+            : "https://api.telegram.org/bot{$token}/";
+
+        $reply_markup = [
+            'inline_keyboard' => [
+                [
+                    [
+                        'text' => '🔗 مطالعه مقاله کامل',
+                        'url'  => $button_url,
+                    ],
+                ],
+            ],
+        ];
+
+        $is_bale = ($platform === 'bale');
+        $is_photo_msg = ($prev_method !== 'sendMessage');
+
+        // 1. If photo message and featured image changed (or unknown previous photo), try editMessageMedia
+        if ($is_photo_msg && !empty($photo_url) && $photo_url !== $prev_photo_url) {
+            $media_obj = [
+                'type'    => 'photo',
+                'media'   => $photo_url,
+                'caption' => $caption,
+            ];
+            if (!$is_bale) {
+                $media_obj['parse_mode'] = 'HTML';
+            }
+            $media_payload = [
+                'chat_id'      => $chat_id,
+                'message_id'   => $message_id,
+                'media'        => $media_obj,
+                'reply_markup' => $reply_markup,
+            ];
+
+            $res = wp_remote_post($api_base . 'editMessageMedia', [
+                'timeout' => 20,
+                'headers' => ['Content-Type' => 'application/json'],
+                'body'    => wp_json_encode($media_payload),
+            ]);
+
+            if (!is_wp_error($res)) {
+                $body = json_decode(wp_remote_retrieve_body($res), true);
+                $desc = (string) ($body['description'] ?? '');
+                if (!empty($body['ok']) || stripos($desc, 'message is not modified') !== false) {
+                    return [
+                        'success' => true,
+                        'method'  => 'editMessageMedia',
+                    ];
+                }
+            }
+        }
+
+        // 2. Edit caption for photo messages
+        if ($is_photo_msg) {
+            $caption_payload = [
+                'chat_id'      => $chat_id,
+                'message_id'   => $message_id,
+                'caption'      => $caption,
+                'reply_markup' => $reply_markup,
+            ];
+            if (!$is_bale) {
+                $caption_payload['parse_mode'] = 'HTML';
+            }
+
+            $res = wp_remote_post($api_base . 'editMessageCaption', [
+                'timeout' => 20,
+                'headers' => ['Content-Type' => 'application/json'],
+                'body'    => wp_json_encode($caption_payload),
+            ]);
+
+            if (!is_wp_error($res)) {
+                $body = json_decode(wp_remote_retrieve_body($res), true);
+                $desc = (string) ($body['description'] ?? '');
+                if (!empty($body['ok']) || stripos($desc, 'message is not modified') !== false) {
+                    return [
+                        'success' => true,
+                        'method'  => 'editMessageCaption',
+                    ];
+                }
+                if (stripos($desc, 'there is no caption') === false) {
+                    return ['success' => false, 'error' => $desc ?: ('HTTP ' . wp_remote_retrieve_response_code($res))];
+                }
+            }
+        }
+
+        // 3. Edit text for text-only messages (or fallback when original message had no photo)
+        $text_payload = [
+            'chat_id'                  => $chat_id,
+            'message_id'               => $message_id,
+            'text'                     => $caption,
+            'disable_web_page_preview' => false,
+            'reply_markup'             => $reply_markup,
+        ];
+        if (!$is_bale) {
+            $text_payload['parse_mode'] = 'HTML';
+        }
+
+        $res = wp_remote_post($api_base . 'editMessageText', [
+            'timeout' => 20,
+            'headers' => ['Content-Type' => 'application/json'],
+            'body'    => wp_json_encode($text_payload),
+        ]);
+
+        if (is_wp_error($res)) {
+            return ['success' => false, 'error' => $res->get_error_message()];
+        }
+
+        $body = json_decode(wp_remote_retrieve_body($res), true);
+        $desc = (string) ($body['description'] ?? '');
+        if (!empty($body['ok']) || stripos($desc, 'message is not modified') !== false) {
+            return [
+                'success' => true,
+                'method'  => 'editMessageText',
+            ];
+        }
+
+        return ['success' => false, 'error' => $desc ?: ('HTTP ' . wp_remote_retrieve_response_code($res))];
+    }
+
+    /**
+     * Update already-broadcasted Telegram/Bale messages for a published post in place.
+     */
+    public static function update_existing_broadcast(int $post_id): array {
+        $post = get_post($post_id);
+        if (!$post || $post->post_type !== 'post' || $post->post_status !== 'publish') {
+            return ['success' => false, 'message' => 'فقط مقالات منتشرشده قابل به‌روزرسانی در کانال هستند.'];
+        }
+
+        $existing_msgs = get_post_meta($post_id, self::META_MESSAGES, true);
+        if (!is_array($existing_msgs) || empty($existing_msgs)) {
+            return ['success' => false, 'message' => 'این مقاله هنوز در کانالی منتشر نشده است تا ویرایش شود.'];
+        }
+
+        $lock_key = 'omni_ai_bc_upd_lock_' . $post_id;
+        if (get_transient($lock_key)) {
+            return ['success' => false, 'skipped' => true, 'message' => 'به‌روزرسانی پیام کانال هم‌اکنون در حال انجام است.'];
+        }
+        set_transient($lock_key, 1, 15);
+
+        $settings = self::get_settings();
+        $article_url = self::get_article_url($post, $settings['blog_base_url']);
+        $thumb_id = get_post_thumbnail_id($post_id);
+        $photo_url = $thumb_id ? (string) wp_get_attachment_image_url($thumb_id, 'large') : '';
+
+        $results = [];
+        $any_updated = false;
+
+        if (!empty($existing_msgs['telegram']['message_id']) && !empty($settings['telegram_bot_token'])) {
+            $tg_meta = $existing_msgs['telegram'];
+            $tg_chat_id = (string) ($tg_meta['chat_id'] ?? $settings['telegram_chat_id']);
+            $tg_url = add_query_arg(['utm_source' => 'telegram', 'utm_medium' => 'social'], $article_url);
+            $tg_caption = self::format_caption($post, $tg_url);
+            $tg_prev_method = (string) ($tg_meta['method'] ?? 'sendPhoto');
+
+            // Telegram cannot convert a text-only message into a photo message via editMessageMedia.
+            // If the old message was text-only and now we have a photo, delete the old one and send a fresh photo message.
+            if ($tg_prev_method === 'sendMessage' && !empty($photo_url)) {
+                self::delete_from_channel('telegram', $settings['telegram_bot_token'], $tg_chat_id, (int) $tg_meta['message_id']);
+                $tg_res = self::send_to_channel('telegram', $settings['telegram_bot_token'], $tg_chat_id, $photo_url, $tg_caption, $tg_url);
+                $results['telegram'] = $tg_res;
+                if (!empty($tg_res['success'])) {
+                    $any_updated = true;
+                    $existing_msgs['telegram'] = [
+                        'chat_id'    => $tg_res['chat_id'],
+                        'message_id' => $tg_res['message_id'],
+                        'method'     => $tg_res['method'] ?? 'sendPhoto',
+                        'photo_url'  => $photo_url,
+                        'sent_at'    => $tg_meta['sent_at'] ?? current_time('mysql'),
+                        'updated_at' => current_time('mysql'),
+                    ];
+                }
+            } else {
+                $tg_res = self::edit_channel_message(
+                    'telegram',
+                    $settings['telegram_bot_token'],
+                    $tg_chat_id,
+                    (int) $tg_meta['message_id'],
+                    $photo_url,
+                    $tg_caption,
+                    $tg_url,
+                    $tg_prev_method,
+                    (string) ($tg_meta['photo_url'] ?? '')
+                );
+                // If Telegram reports the old message had no media/caption (was actually text-only) and we now have a photo, replace it cleanly
+                if (empty($tg_res['success']) && !empty($photo_url) && stripos((string) ($tg_res['error'] ?? ''), 'message to edit not found') === false && stripos((string) ($tg_res['error'] ?? ''), 'there is no caption') !== false) {
+                    self::delete_from_channel('telegram', $settings['telegram_bot_token'], $tg_chat_id, (int) $tg_meta['message_id']);
+                    $tg_res = self::send_to_channel('telegram', $settings['telegram_bot_token'], $tg_chat_id, $photo_url, $tg_caption, $tg_url);
+                    if (!empty($tg_res['success'])) {
+                        $existing_msgs['telegram']['message_id'] = $tg_res['message_id'];
+                        $existing_msgs['telegram']['method'] = $tg_res['method'] ?? 'sendPhoto';
+                    }
+                }
+                $results['telegram'] = $tg_res;
+                if (!empty($tg_res['success'])) {
+                    $any_updated = true;
+                    $existing_msgs['telegram']['photo_url'] = $photo_url;
+                    $existing_msgs['telegram']['updated_at'] = current_time('mysql');
+                }
+            }
+        }
+
+        if (!empty($existing_msgs['bale']['message_id']) && !empty($settings['bale_bot_token'])) {
+            $bale_meta = $existing_msgs['bale'];
+            $bale_chat_id = (string) ($bale_meta['chat_id'] ?? $settings['bale_chat_id']);
+            $bale_url = add_query_arg(['utm_source' => 'bale', 'utm_medium' => 'social'], $article_url);
+            $bale_caption = self::format_plain_caption($post, $bale_url);
+            $bale_prev_method = (string) ($bale_meta['method'] ?? 'sendPhoto');
+
+            if ($bale_prev_method === 'sendMessage' && !empty($photo_url)) {
+                self::delete_from_channel('bale', $settings['bale_bot_token'], $bale_chat_id, (int) $bale_meta['message_id']);
+                $bale_res = self::send_to_channel('bale', $settings['bale_bot_token'], $bale_chat_id, $photo_url, $bale_caption, $bale_url);
+                $results['bale'] = $bale_res;
+                if (!empty($bale_res['success'])) {
+                    $any_updated = true;
+                    $existing_msgs['bale'] = [
+                        'chat_id'    => $bale_res['chat_id'],
+                        'message_id' => $bale_res['message_id'],
+                        'method'     => $bale_res['method'] ?? 'sendPhoto',
+                        'photo_url'  => $photo_url,
+                        'sent_at'    => $bale_meta['sent_at'] ?? current_time('mysql'),
+                        'updated_at' => current_time('mysql'),
+                    ];
+                }
+            } else {
+                $bale_res = self::edit_channel_message(
+                    'bale',
+                    $settings['bale_bot_token'],
+                    $bale_chat_id,
+                    (int) $bale_meta['message_id'],
+                    $photo_url,
+                    $bale_caption,
+                    $bale_url,
+                    $bale_prev_method,
+                    (string) ($bale_meta['photo_url'] ?? '')
+                );
+                $results['bale'] = $bale_res;
+                if (!empty($bale_res['success'])) {
+                    $any_updated = true;
+                    $existing_msgs['bale']['photo_url'] = $photo_url;
+                    $existing_msgs['bale']['updated_at'] = current_time('mysql');
+                }
+            }
+        }
+
+        if ($any_updated) {
+            update_post_meta($post_id, self::META_MESSAGES, $existing_msgs);
+            $sample_caption = self::format_caption($post, $article_url);
+            update_post_meta($post_id, self::META_LAST_HASH, md5($post->post_title . '|' . $photo_url . '|' . $sample_caption));
+            delete_transient($lock_key);
+            return [
+                'success' => true,
+                'post_id' => $post_id,
+                'title'   => $post->post_title,
+                'results' => $results,
+                'message' => "پیام کانال برای مقاله «{$post->post_title}» با موفقیت به‌روزرسانی شد.",
+            ];
+        }
+
+        delete_transient($lock_key);
+        return [
+            'success' => false,
+            'post_id' => $post_id,
+            'title'   => $post->post_title,
+            'results' => $results,
+            'message' => 'به‌روزرسانی پیام در کانال انجام نشد (ممکن است پیام قبلی حذف شده یا قابل ویرایش نباشد).',
+        ];
+    }
+
+    /**
      * Broadcast a single published post to all enabled channels.
      */
     public static function broadcast_single_post(int $post_id, bool $force = false, ?bool $verify_live_override = null): array {
@@ -456,12 +907,19 @@ class Social_Broadcast implements Module_Interface {
             return ['success' => false, 'skipped' => true, 'message' => 'این مقاله قبلاً ارسال شده است.'];
         }
 
+        $lock_key = 'omni_ai_bc_lock_' . $post_id;
+        if (get_transient($lock_key)) {
+            return ['success' => false, 'skipped' => true, 'message' => 'ارسال این مقاله هم‌اکنون در حال انجام است.'];
+        }
+        set_transient($lock_key, 1, 60);
+
         $settings = self::get_settings();
         $tg_active = !empty($settings['telegram_enabled']) && !empty($settings['telegram_bot_token']) && !empty($settings['telegram_chat_id']);
         $bale_active = !empty($settings['bale_enabled']) && !empty($settings['bale_bot_token']) && !empty($settings['bale_chat_id']);
         $rubika_active = !empty($settings['rubika_enabled']) && !empty($settings['rubika_bot_token']) && !empty($settings['rubika_chat_id']);
 
         if (!$tg_active && !$bale_active && !$rubika_active) {
+            delete_transient($lock_key);
             return ['success' => false, 'message' => 'هیچ کانال فعالی (تلگرام، بله یا روبیکا) تنظیم نشده است.'];
         }
 
@@ -469,6 +927,7 @@ class Social_Broadcast implements Module_Interface {
         $should_verify = $verify_live_override !== null ? $verify_live_override : !empty($settings['verify_live_url']);
 
         if ($should_verify && !self::is_url_live($article_url)) {
+            delete_transient($lock_key);
             return [
                 'success' => false,
                 'not_live' => true,
@@ -493,51 +952,127 @@ class Social_Broadcast implements Module_Interface {
         if ($tg_active) {
             $tg_url = add_query_arg(['utm_source' => 'telegram', 'utm_medium' => 'social'], $article_url);
             $tg_caption = self::format_caption($post, $tg_url);
-            $tg_res = self::send_to_channel('telegram', $settings['telegram_bot_token'], $settings['telegram_chat_id'], $photo_url, $tg_caption, $tg_url);
-            $results['telegram'] = $tg_res;
-            if (!empty($tg_res['success'])) {
-                $any_sent = true;
-                $existing_msgs['telegram'] = [
-                    'chat_id'    => $tg_res['chat_id'],
-                    'message_id' => $tg_res['message_id'],
-                    'sent_at'    => current_time('mysql'),
-                ];
+            $tg_meta = $existing_msgs['telegram'] ?? null;
+            $tg_done = false;
+
+            if ($force && is_array($tg_meta) && !empty($tg_meta['message_id'])) {
+                $tg_chat = (string) ($tg_meta['chat_id'] ?? $settings['telegram_chat_id']);
+                $tg_prev_method = (string) ($tg_meta['method'] ?? 'sendPhoto');
+                if ($tg_prev_method === 'sendMessage' && !empty($photo_url)) {
+                    self::delete_from_channel('telegram', $settings['telegram_bot_token'], $tg_chat, (int) $tg_meta['message_id']);
+                } else {
+                    $tg_edit = self::edit_channel_message(
+                        'telegram',
+                        $settings['telegram_bot_token'],
+                        $tg_chat,
+                        (int) $tg_meta['message_id'],
+                        $photo_url,
+                        $tg_caption,
+                        $tg_url,
+                        $tg_prev_method,
+                        (string) ($tg_meta['photo_url'] ?? '')
+                    );
+                    if (!empty($tg_edit['success'])) {
+                        $tg_done = true;
+                        $any_sent = true;
+                        $results['telegram'] = $tg_edit;
+                        $existing_msgs['telegram']['photo_url'] = $photo_url;
+                        $existing_msgs['telegram']['updated_at'] = current_time('mysql');
+                    }
+                }
+            }
+
+            if (!$tg_done) {
+                $tg_res = self::send_to_channel('telegram', $settings['telegram_bot_token'], $settings['telegram_chat_id'], $photo_url, $tg_caption, $tg_url);
+                $results['telegram'] = $tg_res;
+                if (!empty($tg_res['success'])) {
+                    $any_sent = true;
+                    $existing_msgs['telegram'] = [
+                        'chat_id'    => $tg_res['chat_id'],
+                        'message_id' => $tg_res['message_id'],
+                        'method'     => $tg_res['method'] ?? 'sendPhoto',
+                        'photo_url'  => $photo_url,
+                        'sent_at'    => current_time('mysql'),
+                    ];
+                }
             }
         }
 
         if ($bale_active) {
             $bale_url = add_query_arg(['utm_source' => 'bale', 'utm_medium' => 'social'], $article_url);
-            $bale_caption = self::format_caption($post, $bale_url);
-            $bale_res = self::send_to_channel('bale', $settings['bale_bot_token'], $settings['bale_chat_id'], $photo_url, $bale_caption, $bale_url);
-            $results['bale'] = $bale_res;
-            if (!empty($bale_res['success'])) {
-                $any_sent = true;
-                $existing_msgs['bale'] = [
-                    'chat_id'    => $bale_res['chat_id'],
-                    'message_id' => $bale_res['message_id'],
-                    'sent_at'    => current_time('mysql'),
-                ];
+            $bale_caption = self::format_plain_caption($post, $bale_url);
+            $bale_meta = $existing_msgs['bale'] ?? null;
+            $bale_done = false;
+
+            if ($force && is_array($bale_meta) && !empty($bale_meta['message_id'])) {
+                $bale_chat = (string) ($bale_meta['chat_id'] ?? $settings['bale_chat_id']);
+                $bale_prev_method = (string) ($bale_meta['method'] ?? 'sendPhoto');
+                if ($bale_prev_method === 'sendMessage' && !empty($photo_url)) {
+                    self::delete_from_channel('bale', $settings['bale_bot_token'], $bale_chat, (int) $bale_meta['message_id']);
+                } else {
+                    $bale_edit = self::edit_channel_message(
+                        'bale',
+                        $settings['bale_bot_token'],
+                        $bale_chat,
+                        (int) $bale_meta['message_id'],
+                        $photo_url,
+                        $bale_caption,
+                        $bale_url,
+                        $bale_prev_method,
+                        (string) ($bale_meta['photo_url'] ?? '')
+                    );
+                    if (!empty($bale_edit['success'])) {
+                        $bale_done = true;
+                        $any_sent = true;
+                        $results['bale'] = $bale_edit;
+                        $existing_msgs['bale']['photo_url'] = $photo_url;
+                        $existing_msgs['bale']['updated_at'] = current_time('mysql');
+                    }
+                }
+            }
+
+            if (!$bale_done) {
+                $bale_res = self::send_to_channel('bale', $settings['bale_bot_token'], $settings['bale_chat_id'], $photo_url, $bale_caption, $bale_url);
+                $results['bale'] = $bale_res;
+                if (!empty($bale_res['success'])) {
+                    $any_sent = true;
+                    $existing_msgs['bale'] = [
+                        'chat_id'    => $bale_res['chat_id'],
+                        'message_id' => $bale_res['message_id'],
+                        'method'     => $bale_res['method'] ?? 'sendPhoto',
+                        'photo_url'  => $photo_url,
+                        'sent_at'    => current_time('mysql'),
+                    ];
+                }
             }
         }
 
         if ($rubika_active) {
-            $rubika_url = add_query_arg(['utm_source' => 'rubika', 'utm_medium' => 'social'], $article_url);
-            $rubika_text = self::format_plain_caption($post, $rubika_url);
-            $rubika_res = self::send_to_rubika($settings['rubika_bot_token'], $settings['rubika_chat_id'], $rubika_text);
-            $results['rubika'] = $rubika_res;
-            if (!empty($rubika_res['success'])) {
+            if ($force && !empty($existing_msgs['rubika']['message_id'])) {
+                $results['rubika'] = ['success' => true, 'skipped' => true];
                 $any_sent = true;
-                $existing_msgs['rubika'] = [
-                    'chat_id'    => $rubika_res['chat_id'],
-                    'message_id' => $rubika_res['message_id'],
-                    'sent_at'    => current_time('mysql'),
-                ];
+            } else {
+                $rubika_url = add_query_arg(['utm_source' => 'rubika', 'utm_medium' => 'social'], $article_url);
+                $rubika_text = self::format_plain_caption($post, $rubika_url);
+                $rubika_res = self::send_to_rubika($settings['rubika_bot_token'], $settings['rubika_chat_id'], $rubika_text);
+                $results['rubika'] = $rubika_res;
+                if (!empty($rubika_res['success'])) {
+                    $any_sent = true;
+                    $existing_msgs['rubika'] = [
+                        'chat_id'    => $rubika_res['chat_id'],
+                        'message_id' => $rubika_res['message_id'],
+                        'sent_at'    => current_time('mysql'),
+                    ];
+                }
             }
         }
 
         if ($any_sent) {
             update_post_meta($post_id, self::META_POSTED, current_time('mysql'));
             update_post_meta($post_id, self::META_MESSAGES, $existing_msgs);
+            $sample_caption = self::format_caption($post, $article_url);
+            update_post_meta($post_id, self::META_LAST_HASH, md5($post->post_title . '|' . $photo_url . '|' . $sample_caption));
+            delete_transient($lock_key);
             return [
                 'success' => true,
                 'post_id' => $post_id,
@@ -546,6 +1081,7 @@ class Social_Broadcast implements Module_Interface {
             ];
         }
 
+        delete_transient($lock_key);
         return [
             'success' => false,
             'post_id' => $post_id,

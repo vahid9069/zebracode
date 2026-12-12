@@ -6,7 +6,7 @@ const config: NextConfig = {
     images: {
         unoptimized: true, // هاست استاتیک نمی‌تواند تصاویر را بهینه کند
     },
-    typescript: { ignoreBuildErrors: true },
+    typescript: { ignoreBuildErrors: false },
     eslint: { ignoreDuringBuilds: true },
 };
 

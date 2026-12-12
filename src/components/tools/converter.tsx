@@ -59,7 +59,7 @@ export default function Converter({ config, locale = 'en' }: ConverterProps) {
     const [error, setError] = useState<string | null>(null);
     const [isValid, setIsValid] = useState(false);
     const [isSecondaryMode, setIsSecondaryMode] = useState(false);
-    const { theme } = useTheme();
+    const { resolvedTheme: theme } = useTheme();
     const t = useOptionalI18n()?.dict.common;
     const validationMessage = validationErrorMessage || t?.invalidInput || 'Invalid input';
 

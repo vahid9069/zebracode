@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ThemeToggle } from './ThemeToggle';
 import { LanguageToggle } from './LanguageToggle';
-import { Wrench, Code2 } from 'lucide-react';
+import { Code2 } from 'lucide-react';
 
 interface HeaderProps {
   locale?: 'fa' | 'en';
@@ -15,19 +15,26 @@ export function Header({ locale = 'fa', dict }: HeaderProps) {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md">
       <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-        <Link href={homeHref} className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-sm shadow-blue-500/30">
-            <Wrench className="w-5 h-5" />
-          </div>
-          <div>
-            <span className="text-lg font-black tracking-tight text-slate-900 dark:text-white">
-              {isEn ? (
-                <>ZebraCode <span className="text-blue-600 dark:text-blue-400">Kit</span></>
-              ) : (
-                <>زبراکد <span className="text-blue-600 dark:text-blue-400">کیت</span></>
-              )}
+        <Link href={homeHref} className="flex items-center gap-2.5" aria-label={isEn ? 'ZebraCode Kit' : 'زبراکد کیت'}>
+          <img
+            src="/logo-light.png"
+            alt="ZebraCode"
+            width={145}
+            height={50}
+            className="h-10 sm:h-11 lg:h-[50px] w-auto object-contain dark:hidden"
+          />
+          <img
+            src="/logo-dark.png"
+            alt="ZebraCode"
+            width={145}
+            height={50}
+            className="h-10 sm:h-11 lg:h-[50px] w-auto object-contain hidden dark:block"
+          />
+          <div className="hidden sm:flex flex-col">
+            <span className="inline-flex w-fit rounded border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-sans text-[10px] font-bold tracking-widest text-blue-600 dark:text-blue-400">
+              /kit
             </span>
-            <span className="block text-xs text-slate-500 dark:text-slate-400">
+            <span className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 leading-none">
               {dict?.common?.siteTagline || (isEn ? 'Daily & Utility Tools' : 'جعبه ابزارهای عمومی و روزمره')}
             </span>
           </div>
@@ -44,7 +51,7 @@ export function Header({ locale = 'fa', dict }: HeaderProps) {
             {dict?.common?.devToolsLink || (isEn ? 'Developer Tools' : 'ابزارهای برنامه‌نویسی')}
           </a>
           <LanguageToggle currentLocale={locale} />
-          <ThemeToggle />
+          <ThemeToggle locale={locale} />
         </div>
       </div>
     </header>

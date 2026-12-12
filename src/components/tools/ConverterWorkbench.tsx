@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import * as Accordion from '@radix-ui/react-accordion';
 import {
     ArrowLeftRight, Check, ChevronDown, Clipboard, Code2, Download,
@@ -431,8 +432,18 @@ export default function ConverterWorkbench<InputType = string, OutputType = stri
     return <div dir={locale === 'fa' ? 'rtl' : 'ltr'} className="min-h-screen bg-canvas px-4 py-6 text-text sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <nav aria-label={text.breadcrumb} className="flex items-center gap-2 text-xs text-text-muted">
-                    <span>{text.home}</span><span aria-hidden="true">/</span><span>{category || text.category}</span><span aria-hidden="true">/</span><span className="font-medium text-text">{title}</span>
+                <nav aria-label={text.breadcrumb}>
+                    <ol className="flex items-center gap-2 text-xs text-text-muted">
+                        <li>
+                            <Link href={locale === 'en' ? '/en/' : '/'} className="hover:text-action dark:hover:text-focus transition-colors">
+                                {text.home}
+                            </Link>
+                        </li>
+                        <li aria-hidden="true">/</li>
+                        <li>{category || text.category}</li>
+                        <li aria-hidden="true">/</li>
+                        <li aria-current="page" className="font-medium text-text">{title}</li>
+                    </ol>
                 </nav>
                 <div className="flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-success-soft px-2.5 py-1 text-[10px] text-success"><i className="h-1.5 w-1.5 animate-pulse rounded-full bg-success" />{text.local}</span>
@@ -528,8 +539,8 @@ export default function ConverterWorkbench<InputType = string, OutputType = stri
                 <Accordion.Root type="single" collapsible className="space-y-2">
                     {faqs.map((faq, index) => <Accordion.Item key={faq.question} value={`faq-${index}`} className="overflow-hidden rounded-xl border border-border bg-surface px-4">
                         <Accordion.Header>
-                            <Accordion.Trigger className="flex w-full items-center justify-between gap-4 py-4 text-right text-sm font-medium hover:text-action dark:hover:text-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
-                                {locale === 'en' ? faq.questionEn || faq.question : faq.question}<ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200 data-[state=open]:rotate-180" />
+                            <Accordion.Trigger className="group flex w-full items-center justify-between gap-4 py-4 text-start text-sm font-medium hover:text-action dark:hover:text-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
+                                {locale === 'en' ? faq.questionEn || faq.question : faq.question}<ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180" />
                             </Accordion.Trigger>
                         </Accordion.Header>
                         <Accordion.Content className="pb-4 text-sm leading-7 text-text-muted">{locale === 'en' ? faq.answerEn || faq.answer : faq.answer}</Accordion.Content>

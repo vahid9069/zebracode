@@ -3,938 +3,3170 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://kit.zebracode.ir/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/image-compressor/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/image-compressor/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/image-compressor/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/image-compressor/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/image-compressor/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/image-compressor/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/image-compressor/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/image-compressor/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/image-compressor/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/image-compressor/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/image-resizer/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/image-resizer/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/image-resizer/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/image-resizer/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/image-resizer/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/image-resizer/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/image-resizer/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/image-resizer/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/image-resizer/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/image-resizer/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/circle-avatar/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/circle-avatar/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/circle-avatar/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/circle-avatar/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/circle-avatar/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/circle-avatar/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/circle-avatar/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/circle-avatar/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/circle-avatar/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/circle-avatar/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/image-converter/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/image-converter/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/image-converter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/image-converter/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/image-converter/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/image-converter/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/image-converter/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/image-converter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/image-converter/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/image-converter/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/image-blur/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/image-blur/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/image-blur/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/image-blur/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/image-blur/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/image-blur/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/image-blur/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/image-blur/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/image-blur/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/image-blur/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/loan-calculator/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/loan-calculator/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/loan-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/loan-calculator/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/loan-calculator/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/loan-calculator/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/loan-calculator/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/loan-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/loan-calculator/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/loan-calculator/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/gold-calculator/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/gold-calculator/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/gold-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/gold-calculator/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/gold-calculator/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/gold-calculator/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/gold-calculator/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/gold-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/gold-calculator/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/gold-calculator/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/number-to-words/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/number-to-words/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/number-to-words/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/number-to-words/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/number-to-words/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/number-to-words/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/number-to-words/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/number-to-words/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/number-to-words/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/number-to-words/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/bank-deposit-interest/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/bank-deposit-interest/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/bank-deposit-interest/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/bank-deposit-interest/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/bank-deposit-interest/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/bank-deposit-interest/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/bank-deposit-interest/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/bank-deposit-interest/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/bank-deposit-interest/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/bank-deposit-interest/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/severance-calculator/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/severance-calculator/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/severance-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/severance-calculator/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/severance-calculator/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/severance-calculator/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/severance-calculator/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/severance-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/severance-calculator/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/severance-calculator/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/salary-tax-calculator/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/salary-tax-calculator/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/salary-tax-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/salary-tax-calculator/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/salary-tax-calculator/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/salary-tax-calculator/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/salary-tax-calculator/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/salary-tax-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/salary-tax-calculator/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/salary-tax-calculator/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/percentage-calculator/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/percentage-calculator/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/percentage-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/percentage-calculator/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/percentage-calculator/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/percentage-calculator/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/percentage-calculator/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/percentage-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/percentage-calculator/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/percentage-calculator/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/invoice-generator/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/invoice-generator/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/invoice-generator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/invoice-generator/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/invoice-generator/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/invoice-generator/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/invoice-generator/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/invoice-generator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/invoice-generator/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/invoice-generator/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/age-calculator/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/age-calculator/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/age-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/age-calculator/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/age-calculator/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/age-calculator/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/age-calculator/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/age-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/age-calculator/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/age-calculator/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/date-converter/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/date-converter/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/date-converter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/date-converter/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/date-converter/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/date-converter/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/date-converter/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/date-converter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/date-converter/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/date-converter/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/date-diff/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/date-diff/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/date-diff/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/date-diff/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/date-diff/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/date-diff/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/date-diff/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/date-diff/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/date-diff/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/date-diff/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/pregnancy-calculator/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/pregnancy-calculator/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/pregnancy-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/pregnancy-calculator/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/pregnancy-calculator/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/pregnancy-calculator/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/pregnancy-calculator/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/pregnancy-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/pregnancy-calculator/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/pregnancy-calculator/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/persian-editor/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/persian-editor/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/persian-editor/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/persian-editor/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/persian-editor/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/persian-editor/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/persian-editor/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/persian-editor/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/persian-editor/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/persian-editor/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/word-counter/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/word-counter/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/word-counter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/word-counter/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/word-counter/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/word-counter/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/word-counter/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/word-counter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/word-counter/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/word-counter/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/remove-duplicate-lines/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/remove-duplicate-lines/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/remove-duplicate-lines/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/remove-duplicate-lines/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/remove-duplicate-lines/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/remove-duplicate-lines/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/remove-duplicate-lines/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/remove-duplicate-lines/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/remove-duplicate-lines/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/remove-duplicate-lines/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/alphabetical-sort/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/alphabetical-sort/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/alphabetical-sort/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/alphabetical-sort/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/alphabetical-sort/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/alphabetical-sort/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/alphabetical-sort/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/alphabetical-sort/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/alphabetical-sort/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/alphabetical-sort/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/clean-text-lines/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/clean-text-lines/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/clean-text-lines/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/clean-text-lines/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/clean-text-lines/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/clean-text-lines/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/clean-text-lines/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/clean-text-lines/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/clean-text-lines/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/clean-text-lines/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/finglish-converter/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/finglish-converter/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/finglish-converter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/finglish-converter/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/finglish-converter/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/finglish-converter/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/finglish-converter/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/finglish-converter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/finglish-converter/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/finglish-converter/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/pdf-merge/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/pdf-merge/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/pdf-merge/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/pdf-merge/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/pdf-merge/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/pdf-merge/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/pdf-merge/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/pdf-merge/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/pdf-merge/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/pdf-merge/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/images-to-pdf/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/images-to-pdf/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/images-to-pdf/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/images-to-pdf/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/images-to-pdf/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/images-to-pdf/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/images-to-pdf/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/images-to-pdf/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/images-to-pdf/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/images-to-pdf/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/qr-generator/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/qr-generator/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/qr-generator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/qr-generator/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/qr-generator/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/qr-generator/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/qr-generator/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/qr-generator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/qr-generator/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/qr-generator/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/barcode-generator/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/barcode-generator/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/barcode-generator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/barcode-generator/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/barcode-generator/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/barcode-generator/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/barcode-generator/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/barcode-generator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/barcode-generator/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/barcode-generator/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/whatsapp-link-generator/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/whatsapp-link-generator/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/whatsapp-link-generator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/whatsapp-link-generator/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/whatsapp-link-generator/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/whatsapp-link-generator/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/whatsapp-link-generator/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/whatsapp-link-generator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/whatsapp-link-generator/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/whatsapp-link-generator/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/social-counter/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/social-counter/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/social-counter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/social-counter/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/social-counter/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/social-counter/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/social-counter/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/social-counter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/social-counter/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/social-counter/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/bmi-calculator/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/bmi-calculator/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/bmi-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/bmi-calculator/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/bmi-calculator/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/bmi-calculator/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/bmi-calculator/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/bmi-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/bmi-calculator/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/bmi-calculator/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/calorie-calculator/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/calorie-calculator/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/calorie-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/calorie-calculator/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/calorie-calculator/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/calorie-calculator/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/calorie-calculator/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/calorie-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/calorie-calculator/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/calorie-calculator/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/password-generator/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/password-generator/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/password-generator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/password-generator/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/password-generator/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/password-generator/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/password-generator/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/password-generator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/password-generator/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/password-generator/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/national-code/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/national-code/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/national-code/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/national-code/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/national-code/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/national-code/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/national-code/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/national-code/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/national-code/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/national-code/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/random-picker/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/random-picker/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/random-picker/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/random-picker/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/random-picker/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/random-picker/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/random-picker/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/random-picker/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/random-picker/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/random-picker/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/coin-dice/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/coin-dice/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/coin-dice/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/coin-dice/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/coin-dice/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/coin-dice/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/coin-dice/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/coin-dice/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/coin-dice/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/coin-dice/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/table-builder/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/table-builder/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/table-builder/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/table-builder/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/table-builder/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/table-builder/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/table-builder/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/table-builder/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/table-builder/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/table-builder/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/html-table-to-excel/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/html-table-to-excel/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/html-table-to-excel/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/html-table-to-excel/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/html-table-to-excel/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/html-table-to-excel/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/html-table-to-excel/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/html-table-to-excel/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/html-table-to-excel/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/html-table-to-excel/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/csv-viewer/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/csv-viewer/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/csv-viewer/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/csv-viewer/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/csv-viewer/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/csv-viewer/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/csv-viewer/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/csv-viewer/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/csv-viewer/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/csv-viewer/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/markdown-table/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/markdown-table/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/markdown-table/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/markdown-table/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/markdown-table/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/markdown-table/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/markdown-table/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/markdown-table/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/markdown-table/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/markdown-table/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/text-table/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/text-table/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/text-table/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/text-table/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/text-table/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/text-table/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/text-table/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/text-table/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/text-table/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/text-table/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/unit-converter/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/unit-converter/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/unit-converter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/unit-converter/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/unit-converter/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/unit-converter/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/unit-converter/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/unit-converter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/unit-converter/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/unit-converter/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/toman-rial-converter/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/toman-rial-converter/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/toman-rial-converter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/toman-rial-converter/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/toman-rial-converter/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/toman-rial-converter/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/toman-rial-converter/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/toman-rial-converter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/toman-rial-converter/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/toman-rial-converter/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/gharzolhasaneh-loan/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/gharzolhasaneh-loan/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/gharzolhasaneh-loan/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/gharzolhasaneh-loan/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/gharzolhasaneh-loan/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/gharzolhasaneh-loan/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/gharzolhasaneh-loan/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/gharzolhasaneh-loan/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/gharzolhasaneh-loan/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/gharzolhasaneh-loan/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/timer-stopwatch/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/timer-stopwatch/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/timer-stopwatch/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/timer-stopwatch/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/timer-stopwatch/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/timer-stopwatch/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/timer-stopwatch/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/timer-stopwatch/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/timer-stopwatch/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/timer-stopwatch/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/world-clock/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/world-clock/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/world-clock/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/world-clock/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/world-clock/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/world-clock/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/world-clock/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/world-clock/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/world-clock/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/world-clock/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/lorem-generator/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/lorem-generator/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/lorem-generator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/lorem-generator/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/lorem-generator/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/lorem-generator/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/lorem-generator/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/lorem-generator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/lorem-generator/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/lorem-generator/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/case-converter/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/case-converter/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/case-converter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/case-converter/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/case-converter/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/case-converter/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/case-converter/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/case-converter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/case-converter/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/case-converter/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/water-intake/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/water-intake/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/water-intake/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/water-intake/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/water-intake/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/water-intake/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/water-intake/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/water-intake/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/water-intake/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/water-intake/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/blood-type/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/blood-type/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/blood-type/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/blood-type/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/blood-type/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/blood-type/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/blood-type/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/blood-type/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/blood-type/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/blood-type/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/random-number/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/random-number/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/random-number/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/random-number/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/random-number/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/random-number/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/random-number/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/random-number/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/random-number/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/random-number/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/color-picker-image/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/color-picker-image/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/color-picker-image/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/color-picker-image/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/color-picker-image/" />
   </url>
   <url>
     <loc>https://kit.zebracode.ir/en/color-picker-image/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/color-picker-image/" />
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://kit.zebracode.ir/en/color-picker-image/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/color-picker-image/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/color-picker-image/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/pdf-split/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/pdf-split/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/pdf-split/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/pdf-split/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/pdf-split/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/pdf-split/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/pdf-split/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/pdf-split/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/pdf-rotate/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/pdf-rotate/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/pdf-rotate/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/pdf-rotate/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/pdf-rotate/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/pdf-rotate/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/pdf-rotate/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/pdf-rotate/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/pdf-watermark/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/pdf-watermark/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/pdf-watermark/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/pdf-watermark/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/pdf-watermark/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/pdf-watermark/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/pdf-watermark/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/pdf-watermark/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/rent-mortgage-converter/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/rent-mortgage-converter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/rent-mortgage-converter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/rent-mortgage-converter/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/rent-mortgage-converter/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/rent-mortgage-converter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/rent-mortgage-converter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/rent-mortgage-converter/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/cheque-maturity/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/cheque-maturity/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/cheque-maturity/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/cheque-maturity/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/cheque-maturity/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/cheque-maturity/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/cheque-maturity/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/cheque-maturity/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/iran-bank-card/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/iran-bank-card/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/iran-bank-card/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/iran-bank-card/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/iran-bank-card/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/iran-bank-card/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/iran-bank-card/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/iran-bank-card/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/vat-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/vat-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/vat-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/vat-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/vat-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/vat-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/vat-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/vat-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/compound-interest/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/compound-interest/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/compound-interest/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/compound-interest/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/compound-interest/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/compound-interest/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/compound-interest/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/compound-interest/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/gpa-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/gpa-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/gpa-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/gpa-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/gpa-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/gpa-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/gpa-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/gpa-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/image-crop/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/image-crop/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/image-crop/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/image-crop/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/image-crop/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/image-crop/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/image-crop/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/image-crop/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/image-watermark/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/image-watermark/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/image-watermark/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/image-watermark/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/image-watermark/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/image-watermark/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/image-watermark/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/image-watermark/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/iran-plate-lookup/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/iran-plate-lookup/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/iran-plate-lookup/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/iran-plate-lookup/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/iran-plate-lookup/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/iran-plate-lookup/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/iran-plate-lookup/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/iran-plate-lookup/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/persian-number-converter/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/persian-number-converter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/persian-number-converter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/persian-number-converter/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/persian-number-converter/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/persian-number-converter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/persian-number-converter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/persian-number-converter/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/fuel-consumption/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/fuel-consumption/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/fuel-consumption/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/fuel-consumption/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/fuel-consumption/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/fuel-consumption/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/fuel-consumption/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/fuel-consumption/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/image-merge/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/image-merge/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/image-merge/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/image-merge/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/image-merge/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/image-merge/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/image-merge/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/image-merge/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/qr-scanner/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/qr-scanner/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/qr-scanner/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/qr-scanner/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/qr-scanner/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/qr-scanner/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/qr-scanner/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/qr-scanner/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/bill-splitter/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/bill-splitter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/bill-splitter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/bill-splitter/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/bill-splitter/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/bill-splitter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/bill-splitter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/bill-splitter/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/signature-pad/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/signature-pad/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/signature-pad/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/signature-pad/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/signature-pad/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/signature-pad/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/signature-pad/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/signature-pad/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/sleep-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/sleep-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/sleep-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/sleep-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/sleep-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/sleep-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/sleep-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/sleep-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/audio-compressor/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/audio-compressor/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/audio-compressor/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/audio-compressor/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/audio-compressor/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/audio-compressor/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/audio-compressor/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/audio-compressor/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/pdf-to-images/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/pdf-to-images/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/pdf-to-images/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/pdf-to-images/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/pdf-to-images/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/pdf-to-images/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/pdf-to-images/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/pdf-to-images/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/pdf-page-numbers/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/pdf-page-numbers/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/pdf-page-numbers/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/pdf-page-numbers/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/pdf-page-numbers/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/pdf-page-numbers/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/pdf-page-numbers/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/pdf-page-numbers/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/text-to-pdf/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/text-to-pdf/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/text-to-pdf/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/text-to-pdf/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/text-to-pdf/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/text-to-pdf/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/text-to-pdf/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/text-to-pdf/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/pdf-reorder/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/pdf-reorder/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/pdf-reorder/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/pdf-reorder/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/pdf-reorder/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/pdf-reorder/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/pdf-reorder/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/pdf-reorder/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/pdf-text-extractor/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/pdf-text-extractor/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/pdf-text-extractor/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/pdf-text-extractor/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/pdf-text-extractor/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/pdf-text-extractor/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/pdf-text-extractor/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/pdf-text-extractor/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/id-photo-sheet/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/id-photo-sheet/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/id-photo-sheet/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/id-photo-sheet/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/id-photo-sheet/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/id-photo-sheet/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/id-photo-sheet/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/id-photo-sheet/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/image-exif-remover/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/image-exif-remover/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/image-exif-remover/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/image-exif-remover/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/image-exif-remover/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/image-exif-remover/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/image-exif-remover/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/image-exif-remover/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/image-filters/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/image-filters/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/image-filters/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/image-filters/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/image-filters/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/image-filters/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/image-filters/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/image-filters/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/image-effects/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/image-effects/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/image-effects/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/image-effects/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/image-effects/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/image-effects/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/image-effects/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/image-effects/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/photo-collage/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/photo-collage/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/photo-collage/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/photo-collage/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/photo-collage/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/photo-collage/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/photo-collage/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/photo-collage/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/image-square-blur/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/image-square-blur/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/image-square-blur/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/image-square-blur/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/image-square-blur/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/image-square-blur/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/image-square-blur/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/image-square-blur/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/image-compare/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/image-compare/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/image-compare/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/image-compare/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/image-compare/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/image-compare/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/image-compare/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/image-compare/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/video-frame-capture/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/video-frame-capture/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/video-frame-capture/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/video-frame-capture/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/video-frame-capture/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/video-frame-capture/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/video-frame-capture/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/video-frame-capture/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/screen-recorder/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/screen-recorder/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/screen-recorder/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/screen-recorder/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/screen-recorder/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/screen-recorder/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/screen-recorder/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/screen-recorder/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/images-to-gif/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/images-to-gif/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/images-to-gif/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/images-to-gif/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/images-to-gif/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/images-to-gif/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/images-to-gif/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/images-to-gif/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/audio-trimmer/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/audio-trimmer/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/audio-trimmer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/audio-trimmer/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/audio-trimmer/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/audio-trimmer/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/audio-trimmer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/audio-trimmer/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/audio-merger/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/audio-merger/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/audio-merger/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/audio-merger/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/audio-merger/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/audio-merger/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/audio-merger/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/audio-merger/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/audio-speed-volume/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/audio-speed-volume/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/audio-speed-volume/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/audio-speed-volume/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/audio-speed-volume/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/audio-speed-volume/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/audio-speed-volume/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/audio-speed-volume/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/voice-recorder/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/voice-recorder/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/voice-recorder/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/voice-recorder/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/voice-recorder/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/voice-recorder/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/voice-recorder/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/voice-recorder/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/ambient-noise/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/ambient-noise/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/ambient-noise/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/ambient-noise/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/ambient-noise/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/ambient-noise/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/ambient-noise/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/ambient-noise/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/profit-loss-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/profit-loss-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/profit-loss-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/profit-loss-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/profit-loss-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/profit-loss-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/profit-loss-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/profit-loss-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/real-estate-commission/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/real-estate-commission/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/real-estate-commission/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/real-estate-commission/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/real-estate-commission/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/real-estate-commission/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/real-estate-commission/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/real-estate-commission/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/inflation-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/inflation-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/inflation-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/inflation-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/inflation-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/inflation-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/inflation-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/inflation-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/home-renovation-calc/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/home-renovation-calc/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/home-renovation-calc/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/home-renovation-calc/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/home-renovation-calc/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/home-renovation-calc/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/home-renovation-calc/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/home-renovation-calc/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/profit-margin-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/profit-margin-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/profit-margin-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/profit-margin-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/profit-margin-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/profit-margin-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/profit-margin-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/profit-margin-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/size-converter/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/size-converter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/size-converter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/size-converter/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/size-converter/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/size-converter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/size-converter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/size-converter/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/loan-comparison/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/loan-comparison/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/loan-comparison/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/loan-comparison/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/loan-comparison/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/loan-comparison/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/loan-comparison/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/loan-comparison/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/scientific-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/scientific-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/scientific-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/scientific-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/scientific-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/scientific-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/scientific-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/scientific-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/inheritance-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/inheritance-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/inheritance-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/inheritance-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/inheritance-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/inheritance-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/inheritance-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/inheritance-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/mehrieh-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/mehrieh-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/mehrieh-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/mehrieh-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/mehrieh-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/mehrieh-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/mehrieh-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/mehrieh-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/diyeh-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/diyeh-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/diyeh-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/diyeh-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/diyeh-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/diyeh-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/diyeh-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/diyeh-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/volumetric-weight/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/volumetric-weight/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/volumetric-weight/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/volumetric-weight/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/volumetric-weight/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/volumetric-weight/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/volumetric-weight/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/volumetric-weight/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/installment-rate-calc/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/installment-rate-calc/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/installment-rate-calc/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/installment-rate-calc/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/installment-rate-calc/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/installment-rate-calc/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/installment-rate-calc/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/installment-rate-calc/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/exam-percentage/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/exam-percentage/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/exam-percentage/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/exam-percentage/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/exam-percentage/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/exam-percentage/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/exam-percentage/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/exam-percentage/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/resume-builder/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/resume-builder/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/resume-builder/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/resume-builder/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/resume-builder/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/resume-builder/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/resume-builder/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/resume-builder/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/weekly-schedule/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/weekly-schedule/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/weekly-schedule/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/weekly-schedule/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/weekly-schedule/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/weekly-schedule/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/weekly-schedule/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/weekly-schedule/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/receipt-generator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/receipt-generator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/receipt-generator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/receipt-generator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/receipt-generator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/receipt-generator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/receipt-generator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/receipt-generator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/business-card-maker/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/business-card-maker/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/business-card-maker/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/business-card-maker/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/business-card-maker/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/business-card-maker/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/business-card-maker/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/business-card-maker/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/flashcards/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/flashcards/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/flashcards/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/flashcards/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/flashcards/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/flashcards/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/flashcards/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/flashcards/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/cooking-converter/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/cooking-converter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/cooking-converter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/cooking-converter/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/cooking-converter/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/cooking-converter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/cooking-converter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/cooking-converter/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/electricity-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/electricity-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/electricity-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/electricity-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/electricity-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/electricity-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/electricity-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/electricity-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/ac-btu-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/ac-btu-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/ac-btu-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/ac-btu-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/ac-btu-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/ac-btu-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/ac-btu-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/ac-btu-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/tv-distance-calc/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/tv-distance-calc/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/tv-distance-calc/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/tv-distance-calc/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/tv-distance-calc/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/tv-distance-calc/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/tv-distance-calc/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/tv-distance-calc/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/ring-size-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/ring-size-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/ring-size-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/ring-size-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/ring-size-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/ring-size-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/ring-size-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/ring-size-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/speech-to-text/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/speech-to-text/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/speech-to-text/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/speech-to-text/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/speech-to-text/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/speech-to-text/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/speech-to-text/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/speech-to-text/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/find-and-replace/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/find-and-replace/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/find-and-replace/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/find-and-replace/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/find-and-replace/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/find-and-replace/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/find-and-replace/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/find-and-replace/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/morse-code/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/morse-code/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/morse-code/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/morse-code/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/morse-code/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/morse-code/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/morse-code/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/morse-code/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/fancy-text-generator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/fancy-text-generator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/fancy-text-generator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/fancy-text-generator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/fancy-text-generator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/fancy-text-generator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/fancy-text-generator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/fancy-text-generator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/keyword-density/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/keyword-density/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/keyword-density/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/keyword-density/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/keyword-density/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/keyword-density/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/keyword-density/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/keyword-density/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/contact-extractor/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/contact-extractor/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/contact-extractor/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/contact-extractor/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/contact-extractor/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/contact-extractor/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/contact-extractor/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/contact-extractor/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/keyboard-layout-fixer/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/keyboard-layout-fixer/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/keyboard-layout-fixer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/keyboard-layout-fixer/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/keyboard-layout-fixer/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/keyboard-layout-fixer/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/keyboard-layout-fixer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/keyboard-layout-fixer/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/pomodoro-timer/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/pomodoro-timer/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/pomodoro-timer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/pomodoro-timer/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/pomodoro-timer/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/pomodoro-timer/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/pomodoro-timer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/pomodoro-timer/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/countdown-timer/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/countdown-timer/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/countdown-timer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/countdown-timer/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/countdown-timer/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/countdown-timer/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/countdown-timer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/countdown-timer/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/work-hours-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/work-hours-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/work-hours-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/work-hours-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/work-hours-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/work-hours-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/work-hours-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/work-hours-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/quick-notes/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/quick-notes/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/quick-notes/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/quick-notes/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/quick-notes/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/quick-notes/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/quick-notes/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/quick-notes/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/body-fat-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/body-fat-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/body-fat-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/body-fat-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/body-fat-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/body-fat-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/body-fat-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/body-fat-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/weight-goal-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/weight-goal-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/weight-goal-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/weight-goal-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/weight-goal-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/weight-goal-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/weight-goal-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/weight-goal-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/heart-rate-zones/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/heart-rate-zones/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/heart-rate-zones/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/heart-rate-zones/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/heart-rate-zones/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/heart-rate-zones/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/heart-rate-zones/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/heart-rate-zones/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/color-blind-test/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/color-blind-test/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/color-blind-test/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/color-blind-test/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/color-blind-test/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/color-blind-test/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/color-blind-test/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/color-blind-test/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/breathing-timer/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/breathing-timer/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/breathing-timer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/breathing-timer/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/breathing-timer/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/breathing-timer/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/breathing-timer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/breathing-timer/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/instagram-line-break/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/instagram-line-break/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/instagram-line-break/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/instagram-line-break/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/instagram-line-break/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/instagram-line-break/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/instagram-line-break/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/instagram-line-break/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/quote-card-maker/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/quote-card-maker/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/quote-card-maker/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/quote-card-maker/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/quote-card-maker/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/quote-card-maker/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/quote-card-maker/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/quote-card-maker/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/instagram-engagement/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/instagram-engagement/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/instagram-engagement/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/instagram-engagement/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/instagram-engagement/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/instagram-engagement/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/instagram-engagement/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/instagram-engagement/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/chart-maker/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/chart-maker/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/chart-maker/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/chart-maker/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/chart-maker/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/chart-maker/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/chart-maker/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/chart-maker/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/gdrive-direct-link/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/gdrive-direct-link/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/gdrive-direct-link/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/gdrive-direct-link/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/gdrive-direct-link/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/gdrive-direct-link/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/gdrive-direct-link/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/gdrive-direct-link/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/social-link-builder/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/social-link-builder/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/social-link-builder/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/social-link-builder/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/social-link-builder/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/social-link-builder/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/social-link-builder/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/social-link-builder/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/area-code-lookup/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/area-code-lookup/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/area-code-lookup/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/area-code-lookup/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/area-code-lookup/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/area-code-lookup/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/area-code-lookup/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/area-code-lookup/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/iran-city-distance/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/iran-city-distance/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/iran-city-distance/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/iran-city-distance/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/iran-city-distance/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/iran-city-distance/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/iran-city-distance/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/iran-city-distance/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/gps-converter/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/gps-converter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/gps-converter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/gps-converter/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/gps-converter/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/gps-converter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/gps-converter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/gps-converter/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/mic-webcam-tester/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/mic-webcam-tester/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/mic-webcam-tester/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/mic-webcam-tester/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/mic-webcam-tester/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/mic-webcam-tester/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/mic-webcam-tester/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/mic-webcam-tester/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/typing-speed-test/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/typing-speed-test/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/typing-speed-test/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/typing-speed-test/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/typing-speed-test/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/typing-speed-test/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/typing-speed-test/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/typing-speed-test/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/keyboard-mouse-tester/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/keyboard-mouse-tester/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/keyboard-mouse-tester/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/keyboard-mouse-tester/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/keyboard-mouse-tester/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/keyboard-mouse-tester/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/keyboard-mouse-tester/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/keyboard-mouse-tester/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/dead-pixel-test/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/dead-pixel-test/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/dead-pixel-test/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/dead-pixel-test/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/dead-pixel-test/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/dead-pixel-test/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/dead-pixel-test/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/dead-pixel-test/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/refresh-rate-test/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/refresh-rate-test/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/refresh-rate-test/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/refresh-rate-test/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/refresh-rate-test/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/refresh-rate-test/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/refresh-rate-test/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/refresh-rate-test/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/stereo-sound-test/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/stereo-sound-test/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/stereo-sound-test/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/stereo-sound-test/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/stereo-sound-test/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/stereo-sound-test/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/stereo-sound-test/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/stereo-sound-test/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/device-screen-info/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/device-screen-info/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/device-screen-info/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/device-screen-info/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/device-screen-info/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/device-screen-info/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/device-screen-info/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/device-screen-info/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/travel-packing-list/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/travel-packing-list/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/travel-packing-list/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/travel-packing-list/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/travel-packing-list/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/travel-packing-list/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/travel-packing-list/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/travel-packing-list/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/spin-the-wheel/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/spin-the-wheel/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/spin-the-wheel/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/spin-the-wheel/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/spin-the-wheel/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/spin-the-wheel/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/spin-the-wheel/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/spin-the-wheel/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/image-to-text-ocr/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/image-to-text-ocr/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/image-to-text-ocr/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/image-to-text-ocr/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/image-to-text-ocr/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/image-to-text-ocr/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/image-to-text-ocr/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/image-to-text-ocr/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/zip-tool/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/zip-tool/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/zip-tool/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/zip-tool/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/zip-tool/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/zip-tool/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/zip-tool/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/zip-tool/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/subtitle-shifter/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/subtitle-shifter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/subtitle-shifter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/subtitle-shifter/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/subtitle-shifter/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/subtitle-shifter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/subtitle-shifter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/subtitle-shifter/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/social-security-calc/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/social-security-calc/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/social-security-calc/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/social-security-calc/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/social-security-calc/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/social-security-calc/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/social-security-calc/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/social-security-calc/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/late-payment-penalty/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/late-payment-penalty/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/late-payment-penalty/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/late-payment-penalty/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/late-payment-penalty/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/late-payment-penalty/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/late-payment-penalty/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/late-payment-penalty/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/housing-loan-calc/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/housing-loan-calc/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/housing-loan-calc/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/housing-loan-calc/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/housing-loan-calc/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/housing-loan-calc/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/housing-loan-calc/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/housing-loan-calc/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/break-even-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/break-even-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/break-even-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/break-even-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/break-even-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/break-even-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/break-even-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/break-even-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/salary-converter/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/salary-converter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/salary-converter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/salary-converter/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/salary-converter/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/salary-converter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/salary-converter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/salary-converter/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/quadratic-solver/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/quadratic-solver/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/quadratic-solver/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/quadratic-solver/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/quadratic-solver/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/quadratic-solver/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/quadratic-solver/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/quadratic-solver/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/geometry-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/geometry-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/geometry-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/geometry-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/geometry-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/geometry-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/geometry-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/geometry-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/statistics-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/statistics-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/statistics-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/statistics-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/statistics-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/statistics-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/statistics-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/statistics-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/prime-gcd-lcm/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/prime-gcd-lcm/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/prime-gcd-lcm/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/prime-gcd-lcm/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/prime-gcd-lcm/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/prime-gcd-lcm/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/prime-gcd-lcm/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/prime-gcd-lcm/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/fraction-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/fraction-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/fraction-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/fraction-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/fraction-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/fraction-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/fraction-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/fraction-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/ovulation-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/ovulation-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/ovulation-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/ovulation-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/ovulation-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/ovulation-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/ovulation-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/ovulation-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/macro-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/macro-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/macro-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/macro-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/macro-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/macro-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/macro-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/macro-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/hearing-frequency-test/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/hearing-frequency-test/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/hearing-frequency-test/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/hearing-frequency-test/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/hearing-frequency-test/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/hearing-frequency-test/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/hearing-frequency-test/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/hearing-frequency-test/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/pet-age-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/pet-age-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/pet-age-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/pet-age-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/pet-age-calculator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/pet-age-calculator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/pet-age-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/pet-age-calculator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/text-to-speech/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/text-to-speech/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/text-to-speech/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/text-to-speech/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/text-to-speech/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/text-to-speech/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/text-to-speech/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/text-to-speech/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/meme-generator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/meme-generator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/meme-generator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/meme-generator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/meme-generator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/meme-generator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/meme-generator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/meme-generator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/color-palette-maker/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/color-palette-maker/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/color-palette-maker/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/color-palette-maker/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/color-palette-maker/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/color-palette-maker/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/color-palette-maker/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/color-palette-maker/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/letter-avatar-maker/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/letter-avatar-maker/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/letter-avatar-maker/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/letter-avatar-maker/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/letter-avatar-maker/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/letter-avatar-maker/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/letter-avatar-maker/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/letter-avatar-maker/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/username-generator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/username-generator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/username-generator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/username-generator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/username-generator/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/username-generator/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/username-generator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/username-generator/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/hijri-date-converter/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/hijri-date-converter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/hijri-date-converter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/hijri-date-converter/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/hijri-date-converter/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/hijri-date-converter/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/hijri-date-converter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/hijri-date-converter/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/meeting-time-planner/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/meeting-time-planner/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/meeting-time-planner/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/meeting-time-planner/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/meeting-time-planner/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/meeting-time-planner/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/meeting-time-planner/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/meeting-time-planner/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/reaction-time-test/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/reaction-time-test/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/reaction-time-test/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/reaction-time-test/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/reaction-time-test/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/reaction-time-test/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/reaction-time-test/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/reaction-time-test/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/memory-number-test/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/memory-number-test/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/memory-number-test/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/memory-number-test/" />
+  </url>
+  <url>
+    <loc>https://kit.zebracode.ir/en/memory-number-test/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://kit.zebracode.ir/memory-number-test/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://kit.zebracode.ir/en/memory-number-test/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kit.zebracode.ir/memory-number-test/" />
   </url>
 </urlset>

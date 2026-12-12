@@ -1,11 +1,7 @@
 name: Build and Deploy Blog (Production)
 
 on:
-  push:
-    branches: [ main ]
-    paths:
-      - 'blog/**'
-      - '.github/workflows/deploy-blog-main.yml'
+  workflow_call:
   workflow_dispatch:
     inputs:
       reason:
@@ -16,7 +12,7 @@ on:
     types: [ deploy-blog-production ]
 
 concurrency:
-  group: ftp-deploy-production
+  group: ftp-deploy-blog-production
   cancel-in-progress: false
 
 jobs:
@@ -26,20 +22,21 @@ jobs:
     environment:
       name: production
     env:
-      NODE_ENV: production
-      NEXT_PUBLIC_BLOG_URL: ${{ vars.NEXT_PUBLIC_BLOG_URL || 'https://blog.zebracode.ir/' }}
+      NEXT_PUBLIC_BLOG_URL: ${{ vars.NEXT_PUBLIC_BLOG_URL || 'https://blog.zebracode.ir' }}
+      NEXT_PUBLIC_BLOG_BASE_PATH: ${{ vars.NEXT_PUBLIC_BLOG_BASE_PATH || '/' }}
       NEXT_PUBLIC_TOOLS_URL: ${{ vars.NEXT_PUBLIC_BASE_URL || 'https://zebracode.ir' }}
       NEXT_PUBLIC_BLOG_INDEXABLE: 'true'
       WORDPRESS_BLOG_API_URL: ${{ vars.WORDPRESS_BLOG_API_URL || 'https://api.zebracode.ir/blog/wp-json/omni-ai/v1' }}
       NEXT_PUBLIC_WORDPRESS_BLOG_API_URL: ${{ vars.WORDPRESS_BLOG_API_URL || 'https://api.zebracode.ir/blog/wp-json/omni-ai/v1' }}
       NEXT_PUBLIC_WORDPRESS_URL: ${{ vars.NEXT_PUBLIC_WORDPRESS_URL || 'https://api.zebracode.ir/blog' }}
+      OMNI_SOCIAL_WEBHOOK_SECRET: ${{ secrets.OMNI_SOCIAL_WEBHOOK_SECRET }}
 
     steps:
       - name: 📥 Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: 🟢 Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: 'npm'
@@ -51,20 +48,21 @@ jobs:
       - name: 🏗️ Build static export
         run: npm --prefix blog run build
 
-      - name: 🚀 Deploy blog to server via FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.4
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USER_MAIN_BLOG }}
-          password: ${{ secrets.FTP_PASS_MAIN_BLOG }}
-          local-dir: ./blog/out/
-          server-dir: ${{ vars.FTP_DIR_BLOG_MAIN || '/blog.zebracode.ir/' }}
-          dangerous-clean-slate: false
+      - name: 🚀 Deploy blog to server via FTP (lftp)
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USER: ${{ secrets.FTP_USER_MAIN_BLOG }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASS_MAIN_BLOG }}
+          FTP_DIR: ${{ vars.FTP_DIR_BLOG_MAIN || '/' }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lftp
+          bash ./scripts/ftp-incremental-deploy.sh ./blog/out "${FTP_DIR:-/}"
 
       - name: 📢 Broadcast newly published articles to Telegram & Bale
-        if: success() && secrets.OMNI_SOCIAL_WEBHOOK_SECRET != ''
+        if: success() && env.OMNI_SOCIAL_WEBHOOK_SECRET != ''
         run: |
           curl -sS -X POST "${{ vars.WORDPRESS_BLOG_API_URL || 'https://api.zebracode.ir/blog/wp-json/omni-ai/v1' }}/social-broadcast/webhook" \
             -H "Content-Type: application/json" \
-            -H "X-Omni-Webhook-Secret: ${{ secrets.OMNI_SOCIAL_WEBHOOK_SECRET }}" \
+            -H "X-Omni-Webhook-Secret: ${{ env.OMNI_SOCIAL_WEBHOOK_SECRET }}" \
             -d '{"source":"github-actions-main"}' || true

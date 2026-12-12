@@ -280,24 +280,44 @@ export default function AppLayout({ children, locale, dict }: { children: React.
         : `/en${cleanPath === '/' ? '/' : cleanPath + '/'}`;
 
     // Both navigation surfaces use the same routes, labels, and active state.
-    const primaryLinks = [
-        { href: locale === 'en' ? '/en/' : '/', label: dict.layout.home, active: isHomeActive },
-        { href: locale === 'en' ? '/en/about/' : '/about/', label: dict.layout.about, active: isAboutActive },
-    ].map(item => (
-        <Link
-            key={item.href}
-            href={item.href}
-            aria-current={item.active ? 'page' : undefined}
-            onClick={() => setIsMobileNavigationOpen(false)}
-            className={`flex min-h-11 items-center rounded-lg px-4 py-2 text-sm transition-colors ${
-                item.active
-                    ? 'bg-action-soft font-bold text-action dark:text-focus ring-1 ring-focus/30'
-                    : 'font-semibold text-text-muted hover:bg-action-soft hover:text-text'
-            } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface`}
-        >
-            {item.label}
-        </Link>
-    ));
+    const primaryLinks = (
+        <>
+            {[
+                { href: locale === 'en' ? '/en/' : '/', label: dict.layout.home, active: isHomeActive },
+                { href: locale === 'en' ? '/en/about/' : '/about/', label: dict.layout.about, active: isAboutActive },
+            ].map(item => (
+                <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={item.active ? 'page' : undefined}
+                    onClick={() => setIsMobileNavigationOpen(false)}
+                    className={`flex min-h-11 items-center rounded-lg px-4 py-2 text-sm transition-colors ${
+                        item.active
+                            ? 'bg-action-soft font-bold text-action dark:text-focus ring-1 ring-focus/30'
+                            : 'font-semibold text-text-muted hover:bg-action-soft hover:text-text'
+                    } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface`}
+                >
+                    {item.label}
+                </Link>
+            ))}
+            <a
+                href={locale === 'en' ? 'https://kit.zebracode.ir/en/' : 'https://kit.zebracode.ir/'}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-11 items-center rounded-lg px-4 py-2 text-sm font-semibold text-text-muted hover:bg-action-soft hover:text-text transition-colors"
+            >
+                {locale === 'en' ? 'General Tools' : 'ابزارهای عمومی'}
+            </a>
+            <a
+                href="https://blog.zebracode.ir/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-11 items-center rounded-lg px-4 py-2 text-sm font-semibold text-text-muted hover:bg-action-soft hover:text-text transition-colors"
+            >
+                {locale === 'en' ? 'Blog' : 'وبلاگ'}
+            </a>
+        </>
+    );
 
     const renderPreferences = (compact: boolean) => (
         <>
@@ -405,8 +425,8 @@ export default function AppLayout({ children, locale, dict }: { children: React.
                         </button>
                     )}
                     <Link ref={brandRef} href={locale === 'en' ? '/en/' : '/'} className="group flex min-w-0 items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
-                        <img src="/logo-light.png" alt="ZebraCode" width={160} height={25} className="h-6 sm:h-7 w-auto object-contain dark:hidden" />
-                        <img src="/logo-dark.png" alt="ZebraCode" width={160} height={25} className="h-6 sm:h-7 w-auto object-contain hidden dark:block" />
+                        <img src="/logo-light.png" alt="ZebraCode" width={145} height={50} className="h-10 sm:h-11 lg:h-[50px] w-auto object-contain dark:hidden" />
+                        <img src="/logo-dark.png" alt="ZebraCode" width={145} height={50} className="h-10 sm:h-11 lg:h-[50px] w-auto object-contain hidden dark:block" />
                         <span className="hidden rounded border border-border-strong bg-surface-raised px-1.5 py-0.5 font-sans text-[10px] font-bold tracking-widest text-text-muted sm:inline">/dev</span>
                     </Link>
                     <nav aria-label={dict.layout.primaryNavigation} className="hidden items-center gap-1 lg:flex lg:ms-6">

@@ -35,7 +35,7 @@ export function CaseConverter({ locale = 'fa', dict }: CaseConverterProps) {
 
   // Compute stats and conversions
   const stats = useMemo(() => calculateTextStatistics(input), [input]);
-  const allResults = useMemo(() => convertToAllCases(input), [input]);
+  const allResults = useMemo(() => convertToAllCases(input, locale), [input, locale]);
 
   const filteredResults = useMemo(() => {
     if (selectedCategory === 'all') return allResults;
@@ -123,7 +123,7 @@ export function CaseConverter({ locale = 'fa', dict }: CaseConverterProps) {
         <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-4 font-mono">
             <span>
-              {isEn ? 'Characters:' : 'کاراکتر:'} <strong className="text-slate-900 dark:text-white">{stats.characters}</strong>
+              {isEn ? 'Characters:' : 'کاراکتر:'} <strong className="text-slate-900 dark:text-white">{stats.charactersWithSpaces}</strong>
             </span>
             <span>•</span>
             <span>
@@ -184,7 +184,7 @@ export function CaseConverter({ locale = 'fa', dict }: CaseConverterProps) {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-xs text-slate-900 dark:text-white">
-                  {isEn ? item.nameEn : item.nameFa}
+                  {item.label}
                 </span>
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">
                   {item.category}
@@ -196,7 +196,7 @@ export function CaseConverter({ locale = 'fa', dict }: CaseConverterProps) {
               </div>
 
               <p className="text-[11px] text-slate-400 leading-relaxed">
-                {isEn ? item.descriptionEn : item.descriptionFa}
+                {item.description}
               </p>
             </div>
 

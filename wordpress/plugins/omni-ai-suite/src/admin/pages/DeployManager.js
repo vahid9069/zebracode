@@ -555,6 +555,8 @@ export default function DeployManager() {
                 </label>
                 <input
                   type="password"
+                  name="omni_github_pat"
+                  autoComplete="new-password"
                   value={inputToken}
                   onChange={(e) => setInputToken(e.target.value)}
                   placeholder={settings.has_token ? settings.masked_token : 'ghp_xxxxxxxxxxxxxxxxxxxx'}
@@ -575,7 +577,8 @@ export default function DeployManager() {
                 </label>
                 <input
                   type="text"
-                  value={settings.staging_workflow || 'deploy-blog-develop.yml'}
+                  value={settings.staging_workflow ?? ''}
+                  placeholder="deploy-blog-develop.yml"
                   onChange={(e) => setSettings({ ...settings, staging_workflow: e.target.value })}
                   style={{ width: '100%', height: '38px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '13px', direction: 'ltr' }}
                 />
@@ -587,7 +590,8 @@ export default function DeployManager() {
                 </label>
                 <input
                   type="text"
-                  value={settings.staging_branch || 'develop'}
+                  value={settings.staging_branch ?? ''}
+                  placeholder="develop"
                   onChange={(e) => setSettings({ ...settings, staging_branch: e.target.value })}
                   style={{ width: '100%', height: '38px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '13px', direction: 'ltr' }}
                 />
@@ -599,7 +603,8 @@ export default function DeployManager() {
                 </label>
                 <input
                   type="text"
-                  value={settings.production_workflow || 'deploy-blog-main.yml'}
+                  value={settings.production_workflow ?? ''}
+                  placeholder="deploy-blog-main.yml"
                   onChange={(e) => setSettings({ ...settings, production_workflow: e.target.value })}
                   style={{ width: '100%', height: '38px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '13px', direction: 'ltr' }}
                 />
@@ -611,7 +616,8 @@ export default function DeployManager() {
                 </label>
                 <input
                   type="text"
-                  value={settings.production_branch || 'main'}
+                  value={settings.production_branch ?? ''}
+                  placeholder="main"
                   onChange={(e) => setSettings({ ...settings, production_branch: e.target.value })}
                   style={{ width: '100%', height: '38px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '13px', direction: 'ltr' }}
                 />

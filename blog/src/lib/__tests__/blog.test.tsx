@@ -102,7 +102,7 @@ describe('blog routing and metadata', () => {
     it('generates every article/category with no API requests', async () => {
         expect(await generateStaticParams()).toHaveLength(8);
         expect(await categoryParams()).toHaveLength(6);
-        expect(await sitemap()).toHaveLength(15);
+        expect(await sitemap()).toHaveLength(8);
         expect(postPath('json-debugging')).toBe('/json-debugging/');
         expect(categoryPath('data')).toBe('/category/data/');
         expect(new URL(absoluteUrl(postPath('json-debugging'))).pathname).toBe('/blog/json-debugging/');
@@ -231,5 +231,46 @@ describe('server-rendered Persian reading experience', () => {
                 ],
             },
         ]);
+    });
+
+    it('renders the Google preferred source badge in article headers', async () => {
+        const post = (await getPostBySlug('json-debugging'))!;
+        const html = renderToStaticMarkup(<ArticleReader post={post} categories={await getCategories()} related={[]} />);
+        expect(html).toContain('google-follow-badge');
+        expect(html).toContain('ما رو در گوگل ببین');
+        expect(html).toContain('https://www.google.com/preferences/source?q=blog.zebracode.ir');
+    });
+
+    it('recovers and merges TypeScript code blocks split across paragraphs by WordPress wpautop', () => {
+        const brokenHtml =
+            '<pre class="wp-block-code"><code class="language-typescript">import { create } from &#8216;zustand&#8217;;</code></pre>' +
+            '<p>interface FilterState { query: string; selectedIds: string[]; reset: () => void; }</p>' +
+            '<pre class="wp-block-code"><code>export const useFilterStore = create((set) => ({ query: “”, items: […prev] }));</code></pre>' +
+            '<p>توضیح فارسی درباره مدیریت استیت با <code>useFilterStore</code> در پروژه.</p>' +
+            '<pre class="wp-block-code"><code class="language-typescript">import { createSlice, PayloadAction } from &#8216;@reduxjs/toolkit&#8217;;</code></pre>' +
+            '<p>interface FilterSliceState { query: string; selectedIds: string[]; }</p>' +
+            '<p>const initialState: FilterSliceState = { query: ””, selectedIds: [], };</p>' +
+            '<p>export const filterSlice = createSlice({ name: ‘filters’, initialState, reducers: {} });</p>' +
+            '<pre class="wp-block-code"><code>export default filterSlice.reducer;</code></pre>';
+
+        const blocks = htmlToBlocks(brokenHtml);
+        expect(blocks).toHaveLength(3);
+        expect(blocks[0]).toMatchObject({ type: 'code', language: 'typescript' });
+        if (blocks[0].type === 'code') {
+            expect(blocks[0].code).toContain("import { create } from 'zustand';");
+            expect(blocks[0].code).toContain('interface FilterState');
+            expect(blocks[0].code).toContain('export const useFilterStore');
+            expect(blocks[0].code).toContain('[...prev]');
+            expect(blocks[0].code).toContain('query: ""');
+        }
+        expect(blocks[1]).toMatchObject({ type: 'paragraph' });
+        expect(blocks[2]).toMatchObject({ type: 'code', language: 'typescript' });
+        if (blocks[2].type === 'code') {
+            expect(blocks[2].code).toContain("import { createSlice, PayloadAction } from '@reduxjs/toolkit';");
+            expect(blocks[2].code).toContain('interface FilterSliceState');
+            expect(blocks[2].code).toContain('const initialState: FilterSliceState');
+            expect(blocks[2].code).toContain("name: 'filters'");
+            expect(blocks[2].code).toContain('export default filterSlice.reducer;');
+        }
     });
 });

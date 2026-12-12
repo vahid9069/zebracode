@@ -1,15 +1,11 @@
 name: Build and Deploy General Tools - Kit (Production)
 
 on:
-  push:
-    branches: [ main ]
-    paths:
-      - 'kit/**'
-      - '.github/workflows/deploy-kit-main.yml'
+  workflow_call:
   workflow_dispatch:
 
 concurrency:
-  group: ftp-deploy-production
+  group: ftp-deploy-kit-production
   cancel-in-progress: false
 
 jobs:
@@ -20,13 +16,14 @@ jobs:
       name: production
     env:
       NEXT_PUBLIC_BASE_URL: ${{ vars.NEXT_PUBLIC_KIT_BASE_URL || 'https://kit.zebracode.ir' }}
+      NEXT_PUBLIC_KIT_INDEXABLE: 'true'
 
     steps:
       - name: 📥 Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: 🟢 Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: 'npm'
@@ -40,12 +37,17 @@ jobs:
       - name: 🏗️ Build static export for kit
         run: npm --prefix kit run build
 
-      - name: 🚀 Deploy kit to server via FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.4
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USER_KIT_MAIN || secrets.FTP_USER_MAIN }}
-          password: ${{ secrets.FTP_PASS_KIT_MAIN || secrets.FTP_PASS_MAIN }}
-          local-dir: ./kit/out/
-          server-dir: ${{ vars.FTP_DIR_KIT_MAIN || '/' }}
-          dangerous-clean-slate: false
+      - name: 🚀 Deploy kit to server via FTP (lftp)
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USER: ${{ secrets.FTP_USER_KIT_MAIN }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASS_KIT_MAIN }}
+          FTP_DIR: ${{ vars.FTP_DIR_KIT_MAIN || '/' }}
+        run: |
+          if [ -z "$FTP_USER" ] || [ -z "$LFTP_PASSWORD" ]; then
+            echo "Error: FTP_USER_KIT_MAIN or FTP_PASS_KIT_MAIN secret is not set. Aborting to protect main site."
+            exit 1
+          fi
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lftp
+          bash ./scripts/ftp-incremental-deploy.sh ./kit/out "${FTP_DIR:-/}"

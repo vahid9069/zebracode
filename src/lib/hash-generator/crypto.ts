@@ -180,7 +180,8 @@ export async function computeSubtleHash(
     if (typeof crypto === 'undefined' || !crypto.subtle) {
         throw new Error('Web Cryptography API is unavailable');
     }
-    const digest = await crypto.subtle.digest(algorithm, data);
+    const buffer: BufferSource = data instanceof Uint8Array ? new Uint8Array(data) : data;
+    const digest = await crypto.subtle.digest(algorithm, buffer);
     return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
@@ -203,7 +204,7 @@ export async function computeHmac(
         ['sign']
     );
 
-    const signature = await crypto.subtle.sign('HMAC', key, data);
+    const signature = await crypto.subtle.sign('HMAC', key, new Uint8Array(data));
     const uint8 = new Uint8Array(signature);
     const hex = Array.from(uint8, (b) => b.toString(16).padStart(2, '0')).join('');
 

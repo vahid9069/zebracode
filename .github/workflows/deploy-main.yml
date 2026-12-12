@@ -1,16 +1,11 @@
 name: Build and Deploy Developer Tools (Production)
 
 on:
-  push:
-    branches: [ main ]
-    paths-ignore:
-      - 'kit/**'
-      - 'blog/**'
-      - 'wordpress/**'
+  workflow_call:
   workflow_dispatch:
 
 concurrency:
-  group: ftp-deploy-production
+  group: ftp-deploy-main-production
   cancel-in-progress: false
 
 jobs:
@@ -24,10 +19,10 @@ jobs:
 
     steps:
       - name: 📥 Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: 🟢 Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: 'npm'
@@ -38,12 +33,12 @@ jobs:
       - name: 🏗️ Build static export
         run: npm run build
 
-      - name: 🚀 Deploy to server via FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.4
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USER_MAIN }}
-          password: ${{ secrets.FTP_PASS_MAIN }}
-          local-dir: ./out/
-          server-dir: ./
-          dangerous-clean-slate: false
+      - name: 🚀 Deploy to server via FTP (lftp)
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USER: ${{ secrets.FTP_USER_MAIN }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASS_MAIN }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lftp
+          bash ./scripts/ftp-incremental-deploy.sh ./out /

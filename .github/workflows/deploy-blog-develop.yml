@@ -1,11 +1,7 @@
 name: Build and Deploy Blog (Staging)
 
 on:
-  push:
-    branches: [ develop ]
-    paths:
-      - 'blog/**'
-      - '.github/workflows/deploy-blog-develop.yml'
+  workflow_call:
   workflow_dispatch:
     inputs:
       reason:
@@ -16,7 +12,7 @@ on:
     types: [ deploy-blog-staging ]
 
 concurrency:
-  group: ftp-deploy-staging
+  group: ftp-deploy-blog-staging
   cancel-in-progress: false
 
 jobs:
@@ -26,8 +22,8 @@ jobs:
     environment:
       name: staging
     env:
-      NODE_ENV: production
       NEXT_PUBLIC_BLOG_URL: ${{ vars.NEXT_PUBLIC_BLOG_DEV_URL || 'https://test.zebracode.ir/blog' }}
+      NEXT_PUBLIC_BLOG_BASE_PATH: '/blog'
       NEXT_PUBLIC_TOOLS_URL: ${{ vars.NEXT_PUBLIC_BASE_URL || 'https://test.zebracode.ir' }}
       NEXT_PUBLIC_BLOG_INDEXABLE: 'false'
       WORDPRESS_BLOG_API_URL: ${{ vars.WORDPRESS_BLOG_DEV_API_URL || 'https://test.zebracode.ir/blog-admin/wp-json/omni-ai/v1' }}
@@ -36,10 +32,10 @@ jobs:
 
     steps:
       - name: 📥 Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: 🟢 Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: 'npm'
@@ -69,12 +65,13 @@ jobs:
           echo "3. Injecting <meta name=\"robots\" content=\"noindex, nofollow\"> into all HTML files"
           find ./blog/out -name "*.html" -exec sed -i 's/<head>/<head><meta name="robots" content="noindex, nofollow">/g' {} +
 
-      - name: 🚀 Deploy blog to server via FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.4
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USER_DEV }}
-          password: ${{ secrets.FTP_PASS_DEV }}
-          local-dir: ./blog/out/
-          server-dir: ${{ vars.FTP_DIR_BLOG_DEV || '/blog/' }}
-          dangerous-clean-slate: false
+      - name: 🚀 Deploy blog to server via FTP (lftp)
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USER: ${{ secrets.FTP_USER_DEV }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASS_DEV }}
+          FTP_DIR: ${{ vars.FTP_DIR_BLOG_DEV || '/blog/' }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lftp
+          bash ./scripts/ftp-incremental-deploy.sh ./blog/out "${FTP_DIR:-/blog/}"

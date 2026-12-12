@@ -1,10 +1,21 @@
-export const BLOG_BASE_PATH = '/blog';
+const normalizeBasePath = (value: string | undefined): string => {
+    if (value === undefined) return '/blog';
+    const trimmed = value.trim().replace(/\/+$/, '');
+    if (!trimmed || trimmed === '/') return '';
+    return trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+};
+
+export const BLOG_BASE_PATH = normalizeBasePath(process.env.NEXT_PUBLIC_BLOG_BASE_PATH);
 export const site = {
     name: 'وبلاگ زبراکد',
     description: 'راهنماهای کاربردی برنامه‌نویسی، ابزارهای توسعه و بهره‌وری؛ از مسئله تا راه‌حل، با مثال‌های قابل استفاده.',
     url: (process.env.NEXT_PUBLIC_BLOG_URL || 'https://zebracode.ir/blog').replace(/\/+$/, ''),
     toolsUrl: (process.env.NEXT_PUBLIC_TOOLS_URL || 'https://zebracode.ir').replace(/\/+$/, ''),
     kitUrl: (process.env.NEXT_PUBLIC_KIT_URL || 'https://kit.zebracode.ir').replace(/\/+$/, ''),
+    googlePreferredSourceUrl: (
+        process.env.NEXT_PUBLIC_GOOGLE_PREFERRED_SOURCE_URL ||
+        'https://www.google.com/preferences/source?q=blog.zebracode.ir'
+    ).trim(),
     indexable: process.env.NEXT_PUBLIC_BLOG_INDEXABLE === 'true',
 };
 

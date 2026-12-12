@@ -42,8 +42,7 @@ class Mcp_Server {
             'count'  => is_array($logs) ? count($logs) : 0,
             'logs'   => is_array($logs) ? $logs : [],
         ], 200, [
-            'Access-Control-Allow-Origin' => '*',
-            'Content-Type'                => 'application/json; charset=utf-8',
+            'Content-Type' => 'application/json; charset=utf-8',
         ]);
     }
 
@@ -67,7 +66,36 @@ class Mcp_Server {
             ]));
         }
 
-        // ۱. ثبت ترافیک ورودی سرور جهت عیب‌یابی اتصال کلاینت‌ها (با حذف هدرهای حساس)
+        $settings = get_option('omni_ai_ranking_settings', []);
+        if (!is_array($settings)) {
+            $settings = [];
+        }
+        if (empty($settings['mcp_api_token'])) {
+            $settings['mcp_api_token'] = wp_generate_password(32, false, false);
+            update_option('omni_ai_ranking_settings', $settings);
+        }
+
+        // احراز هویت: کاربر مجاز وردپرس یا Bearer Token معتبر
+        $is_authorized = current_user_can('edit_posts');
+        if (!$is_authorized) {
+            $auth_header = (string) ($request->get_header('authorization') ?: ($_SERVER['HTTP_AUTHORIZATION'] ?? ''));
+            if (preg_match('/^\s*Bearer\s+(.+)\s*$/i', $auth_header, $m)) {
+                $provided_token = trim($m[1]);
+                $stored_token   = (string) ($settings['mcp_api_token'] ?? '');
+                if ($stored_token !== '' && hash_equals($stored_token, $provided_token)) {
+                    $is_authorized = true;
+                }
+            }
+        }
+
+        if (!$is_authorized) {
+            return new \WP_REST_Response([
+                'jsonrpc' => '2.0',
+                'error'   => ['code' => -32001, 'message' => 'Unauthorized: Valid WordPress authentication or Bearer token is required.'],
+            ], 401, $default_cors);
+        }
+
+        // ثبت ترافیک ورودی سرور پس از احراز هویت موفق (با حذف هدرهای حساس)
         $raw_body = $request->get_body();
         $raw_headers = function_exists('getallheaders') ? getallheaders() : [];
         $headers = [];
@@ -99,35 +127,6 @@ class Mcp_Server {
             $logs = array_slice($logs, 0, 40);
         }
         update_option('omni_mcp_traffic_logs', $logs, false);
-
-        $settings = get_option('omni_ai_ranking_settings', []);
-        if (!is_array($settings)) {
-            $settings = [];
-        }
-        if (empty($settings['mcp_api_token'])) {
-            $settings['mcp_api_token'] = wp_generate_password(32, false, false);
-            update_option('omni_ai_ranking_settings', $settings);
-        }
-
-        // احراز هویت: کاربر مجاز وردپرس یا Bearer Token معتبر
-        $is_authorized = current_user_can('edit_posts');
-        if (!$is_authorized) {
-            $auth_header = (string) ($request->get_header('authorization') ?: ($_SERVER['HTTP_AUTHORIZATION'] ?? ''));
-            if (preg_match('/^\s*Bearer\s+(.+)\s*$/i', $auth_header, $m)) {
-                $provided_token = trim($m[1]);
-                $stored_token   = (string) ($settings['mcp_api_token'] ?? '');
-                if ($stored_token !== '' && hash_equals($stored_token, $provided_token)) {
-                    $is_authorized = true;
-                }
-            }
-        }
-
-        if (!$is_authorized) {
-            return new \WP_REST_Response([
-                'jsonrpc' => '2.0',
-                'error'   => ['code' => -32001, 'message' => 'Unauthorized: Valid WordPress authentication or Bearer token is required.'],
-            ], 401, $default_cors);
-        }
 
         $enabled  = $settings['enable_mcp_server'] ?? true;
         if (!$enabled) {
@@ -566,7 +565,7 @@ class Mcp_Server {
                         'image_title'       => ['type' => 'string', 'description' => 'Media library title for the image'],
                         'image_caption'     => ['type' => 'string', 'description' => 'Caption text displayed beneath the image'],
                         'image_description' => ['type' => 'string', 'description' => 'Detailed description of the image in media library'],
-                        'featured_image_prompt' => ['type' => 'string', 'description' => 'Mandatory: Detailed English visual prompt for generating the 16:9 featured image (no text, dark slate and electric cyan styling)'],
+                        'featured_image_prompt' => ['type' => 'string', 'description' => 'Mandatory: Detailed English visual prompt for a 16:9 editorial featured image depicting a concrete visual metaphor specific to the article topic (avoid generic circuit boards, microchips, or repetitive cyber grids; choose topic-matched accent colors; no text, no logos, no watermark)'],
                         'diagram_prompt'        => ['type' => 'string', 'description' => 'Mandatory: Detailed English architecture/flowchart diagram prompt for visual placeholder in content'],
                         'image_prompts'         => [
                             'type'        => 'array',
@@ -1238,7 +1237,7 @@ class Mcp_Server {
     public function render_image_callout_block(int $num, string $prompt = ''): string {
         $clean = trim(html_entity_decode(strip_tags($prompt), ENT_QUOTES, 'UTF-8'));
         if (empty($clean)) {
-            $clean = 'Modern clean lightweight 16:9 web illustration asset with dark slate tech styling, no text, --ar 16:9, --q 1';
+            $clean = 'Clean modern editorial software engineering illustration depicting a clear conceptual workspace, wide 16:9 landscape composition, no text, no typography, no watermark, no logos';
         }
         $safe_code = esc_html($clean);
         $upload_url = admin_url('upload.php');
@@ -1580,11 +1579,14 @@ Write an authoritative, deeply researched, engaging, and comprehensive article i
 - **تنوع ریتمیک در طول جملات:** جملات کوتاه و صریح (۱۰ تا ۱۵ کلمه) را با جملات تحلیلی مرکب (۲۰ تا ۲۵ کلمه) ترکیب کنید تا جریان متن زنده و پویا بماند.
 - **پیوستگی معنایی:** از کلمات پیوند فارسی (مانند بنابراین، همچنین، علاوه بر این، در نتیجه، با این حال، به عنوان مثال) به شکلی طبیعی در جریان متن استفاده کنید.
 
-#### ۵. استاندارد تصاویر سبک و مدرن وب (۱۶:۹ - 1200x675):
-- **تصویر شاخص (featured_image_prompt):** پرامپت انگلیسی برای تصویر سبک و کم‌حجم وب با نسبت ۱۶:۹ متناسب با موضوع:
-  \"16:9 aspect ratio, 1200x675 resolution, wide angle landscape composition, clean modern dark tech vector styling with electric cyan accents, lightweight web asset, --ar 16:9, --q 1, no text, no typography, no watermark, no logos\"
-- **دیاگرام معماری (diagram_prompt):** در صورت ماهیت معماری یا گردشی موضوع، پرامپت انگلیسی معماری/فلوچارت مفهومی با ترکیب افقی ۱۶:۹ بدون متن، به همراه قرار دادن برچسب [DIAGRAM_PLACEHOLDER] در یک خط مجزا در بخش فنی متن مقاله.
-- **تصاویر درون محتوا (image_prompts):** حداقل ۲ پرامپت انگلیسی برای عکس‌های سبک متن با نسبت ۱۶:۹ بدون متن، همراه با قرار دادن برچسب‌های [IMAGE_PLACEHOLDER_1] و [IMAGE_PLACEHOLDER_2] هر کدام در یک خط مجزا در بخش‌های متناسب متن.
+#### ۵. استاندارد تصاویر مفهومی و اختصاصی وب (۱۶:۹ - 1200x675):
+- **تصویر شاخص (featured_image_prompt):** یک پرامپت انگلیسی دقیق و **کاملاً اختصاصی برای موضوع مقاله** (۷۰٪ تمرکز روی استعاره بصری و صحنه ملموس، ۳۰٪ روی سبک):
+  1. **صحنه و استعاره بصری ملموس:** اشیاء اصلی و مفهوم محوری مقاله را به‌صورت دیداری توصیف کنید (مثلاً مقایسه دو ابزار: ترکیب‌بندی دوطرفه split-screen با دو معماری متمایز؛ Proxy/Load Balancer: جریان ورودی از یک دروازه سپردار SSL که به‌طور متوازن بین چند سرور تقسیم می‌شود؛ دیتابیس برداری/RAG: فضای مختصات سه‌بعدی با خوشه‌های نقاط رنگی و پرتو جستجوی معنایی متصل به اسناد).
+  2. **ممنوعیت کلیشه‌های تکراری:** هرگز از `generic circuit board`، `glowing microchip`، `abstract cyber grid` یا `random neon servers` استفاده نکنید (مگر اینکه موضوع مقاله واقعاً سخت‌افزار باشد).
+  3. **پالت رنگی متناسب با موضوع:** رنگ تاکیدی را متناسب با حوزه مقاله انتخاب کنید (سبز/زمردی برای شبکه و زیرساخت، بنفش/نیلی برای هوش مصنوعی و داده، آبی/نارنجی برای فرانت‌اند و مقایسه، طلایی/قرمز برای امنیت).
+  4. **کادربندی استاندارد:** انتهای پرامپت را با `wide 16:9 landscape composition, clean editorial web banner illustration, no text, no typography, no watermark, no logos` ببندید (بدون فلگ‌های `--ar` یا `--q`).
+- **دیاگرام معماری (diagram_prompt):** در صورت ماهیت معماری یا گردشی موضوع، پرامپت انگلیسی معماری/فلوچارت مفهومی اختصاصی همان موضوع با ترکیب افقی ۱۶:۹ بدون متن، به همراه قرار دادن برچسب [DIAGRAM_PLACEHOLDER] در یک خط مجزا در بخش فنی متن مقاله.
+- **تصاویر درون محتوا (image_prompts):** حداقل ۲ پرامپت انگلیسی با صحنه ملموس و متفاوت از تصویر شاخص با نسبت ۱۶:۹ بدون متن، همراه با قرار دادن برچسب‌های [IMAGE_PLACEHOLDER_1] و [IMAGE_PLACEHOLDER_2] هر کدام در یک خط مجزا در بخش‌های متناسب متن.
 
 ### 📐 ساختار سکشن‌های فیلد content (Modular Adaptive Markdown Structure):
 متن درون فیلد `content` باید یک ساختار ماژولار و تطبیقی با **فرمت خالص Markdown** داشته باشد (هرگز از تگ‌های HTML مانند `<p>`، `<h2>`، `<a>` یا `<table>` درون `content` استفاده نکنید؛ فقط Markdown بنویسید و بین هر بخش یک خط خالی `\\n\\n` بگذارید):
@@ -1611,7 +1613,7 @@ Write an authoritative, deeply researched, engaging, and comprehensive article i
   \"slug\": \"database-optimization-guide\",
   \"seo_title\": \"{$clean_kw} چیست؟ راهنمای جامع و کاربردی\",
   \"seo_desc\": \"راهنمای کامل {$clean_kw}؛ بررسی تکنیک‌های بهینه‌سازی، مقایسه روش‌ها و معرفی ابزارهای ضروری برای بهبود راندمان سیستم.\",
-  \"featured_image_prompt\": \"English prompt for 16:9 featured image...\",
+  \"featured_image_prompt\": \"Concrete topic-specific visual scene and metaphor depicting {$clean_kw} (no generic circuit boards or microchips), clear focal objects and composition, topic-matched accent colors, clean editorial web banner illustration, wide 16:9 landscape composition, no text, no typography, no watermark, no logos\",
   \"diagram_prompt\": \"English prompt for technical architecture diagram...\",
   \"image_prompts\": [
     \"English prompt for in-content image 1...\",

@@ -1,4 +1,4 @@
-importScripts('./workers/sass.sync.min.js');
+importScripts('./sass.sync.min.js');
 
 self.onmessage = function (event) {
     console.log("Worker received:", event.data);

@@ -5,17 +5,39 @@ import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { getDictionary } from '@/i18n/getDictionary';
 
+const isIndexable = process.env.NEXT_PUBLIC_KIT_INDEXABLE !== 'false';
+const BASE_URL = (process.env.NEXT_PUBLIC_BASE_URL || 'https://kit.zebracode.ir').replace(/\/+$/, '');
+
 export const metadata: Metadata = {
-  metadataBase: new URL('https://kit.zebracode.ir'),
+  metadataBase: new URL(BASE_URL),
   title: 'ZebraCode Kit | Free Online Daily & Utility Tools',
-  description: 'Fast, client-side, privacy-focused online tools for image compression, file converters, QR code generation, date calculations, and everyday utilities.',
+  description: '51 fast, client-side, privacy-focused online tools for image compression, PDF merging, QR generation, calculators, and everyday utilities with zero uploads.',
+  robots: isIndexable
+    ? { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 } }
+    : { index: false, follow: false },
   alternates: {
-    canonical: 'https://kit.zebracode.ir/en/',
+    canonical: `${BASE_URL}/en/`,
     languages: {
-      'fa-IR': 'https://kit.zebracode.ir/',
-      'en-US': 'https://kit.zebracode.ir/en/',
-      'x-default': 'https://kit.zebracode.ir/',
+      'fa-IR': `${BASE_URL}/`,
+      en: `${BASE_URL}/en/`,
+      'x-default': `${BASE_URL}/`,
     },
+  },
+  openGraph: {
+    type: 'website',
+    siteName: 'ZebraCode Kit',
+    locale: 'en_US',
+    alternateLocale: ['fa_IR'],
+    url: `${BASE_URL}/en/`,
+    title: 'ZebraCode Kit | Free Online Daily & Utility Tools',
+    description: '51 fast, client-side, privacy-focused online utilities with 100% local browser processing.',
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'ZebraCode Kit — 51 Free Client-Side Utility Tools' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'ZebraCode Kit | Free Online Daily & Utility Tools',
+    description: '51 fast, client-side, privacy-focused online utilities with 100% local browser processing.',
+    images: ['/og-image.png'],
   },
   icons: {
     icon: '/favicon.ico',

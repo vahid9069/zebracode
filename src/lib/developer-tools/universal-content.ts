@@ -73,10 +73,17 @@ export function getComprehensiveToolContent(
         },
       ];
 
+  const trimMeta = (text: string, max = 155): string => {
+    if (text.length <= max) return text;
+    const cut = text.slice(0, max);
+    const lastSpace = cut.lastIndexOf(' ');
+    return `${(lastSpace > 90 ? cut.slice(0, lastSpace) : cut).trim()}…`;
+  };
+
   if (isEn) {
     return {
-      seoTitle: `${title} Online Free Developer Tool`,
-      metaDescription: `${shortDescription} - Processed 100% in-browser with zero server uploads, privacy guaranteed for backend & frontend developers.`.slice(0, 165),
+      seoTitle: title,
+      metaDescription: trimMeta(`${shortDescription} Processed 100% in-browser with zero server uploads and full privacy.`),
       answer: `${title} is a dedicated developer utility designed to streamline the transformation of ${inputLang} into ${outputLang}. Running entirely client-side, it enables software engineers, DevOps teams, and technical architects to format, validate, and convert data structures instantly without exposing sensitive configurations or API payloads to remote networks.`,
       steps: [
         `Paste or type your source ${inputLang} payload into the left input editor.`,
@@ -105,8 +112,8 @@ export function getComprehensiveToolContent(
   }
 
   return {
-    seoTitle: `${title} آنلاین و رایگان – ابزار تخصصی توسعه‌دهندگان`,
-    metaDescription: `${shortDescription} - پردازش ۱۰۰٪ محلی در مرورگر بدون ارسال اطلاعات به سرور با امنیت تضمین‌شده برای برنامه‌نویسان.`.slice(0, 165),
+    seoTitle: title,
+    metaDescription: trimMeta(`${shortDescription} پردازش ۱۰۰٪ محلی در مرورگر بدون ارسال اطلاعات به سرور.`),
     answer: `ابزار ${title} یکی از ابزارهای ضروری و پرکاربرد زبراکد برای مهندسین نرم‌افزار، توسعه‌دهندگان فرانت‌اند و بک‌اند است. این ابزار وظیفه پردازش، اعتبارسنجی و تبدیل دقیق ساختارهای ${inputLang} به ${outputLang} را به عهده دارد. تمامی محاسبات و تبدیل‌ها به صورت آنی (Real-Time) و بدون نیاز به نصب هیچ‌گونه پیش‌نیاز یا کتابخانه سنگین در محیط مرورگر شما انجام می‌شود.`,
     steps: [
       `کد یا ساختار اولیه داده‌های ${inputLang} خود را در کادر ویرایشگر سمت چپ قرار دهید.`,

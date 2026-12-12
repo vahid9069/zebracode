@@ -313,7 +313,7 @@ function parseInlineTokens(html: string): InlineToken[] {
 }
 
 export function htmlToBlocks(html: string, stripFaq = false, usedHeadingIds = new Set<string>()): Post['blocks'] {
-    const blocks: Post['blocks'] = [];
+    const blocks: Array<Post['blocks'][number] & { mergedLeaked?: boolean }> = [];
     if (!html || typeof html !== 'string') {
         return [{ type: 'paragraph', text: 'این مقاله هنوز محتوایی ندارد.' }];
     }
@@ -377,8 +377,16 @@ export function htmlToBlocks(html: string, stripFaq = false, usedHeadingIds = ne
             }
         } else if (tag === 'pre') {
             const languageMatch = inner.match(/class=["'][^"']*language-([a-zA-Z0-9_+#.-]+)[^"']*["']/i);
-            const code = inner.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"').trim();
-            if (code) blocks.push({ type: 'code', language: languageMatch?.[1] ?? 'text', code });
+            const code = normalizeExtractedCode(inner).replace(/…/g, '...').replace(/\n{3,}/g, '\n\n');
+            if (code) {
+                const lang = languageMatch?.[1] ?? 'text';
+                const prev = blocks[blocks.length - 1];
+                if (prev && prev.type === 'code' && lang === 'text' && prev.mergedLeaked) {
+                    prev.code = `${prev.code}\n\n${code}`;
+                } else {
+                    blocks.push({ type: 'code', language: lang, code });
+                }
+            }
         } else if (tag === 'ul' || tag === 'ol') {
             const rawItems = [...inner.matchAll(/<li(?:\s[^>]*)?>([\s\S]*?)<\/li>/gi)];
             const items: string[] = [];
@@ -421,7 +429,26 @@ export function htmlToBlocks(html: string, stripFaq = false, usedHeadingIds = ne
         } else {
             const extractedCode = tryExtractCodeBlockFromParagraph(inner);
             if (extractedCode) {
-                blocks.push(extractedCode);
+                const prev = blocks[blocks.length - 1];
+                if (
+                    extractedCode.leakedFragment &&
+                    prev &&
+                    prev.type === 'code' &&
+                    (prev.language === extractedCode.language || extractedCode.language === 'text' || prev.language === 'text')
+                ) {
+                    prev.code = `${prev.code}\n\n${extractedCode.code}`;
+                    if (prev.language === 'text' && extractedCode.language !== 'text') {
+                        prev.language = extractedCode.language;
+                    }
+                    prev.mergedLeaked = true;
+                } else {
+                    blocks.push({
+                        type: 'code',
+                        language: extractedCode.language,
+                        code: extractedCode.code,
+                        ...(extractedCode.leakedFragment ? { mergedLeaked: true } : {}),
+                    });
+                }
             } else {
                 const text = stripHtml(inner);
                 if (text) {
@@ -431,7 +458,13 @@ export function htmlToBlocks(html: string, stripFaq = false, usedHeadingIds = ne
             }
         }
     }
-    return blocks.length ? blocks : [{ type: 'paragraph', text: stripHtml(processedHtml) || 'این مقاله هنوز محتوایی ندارد.' }];
+    const cleanBlocks: Post['blocks'] = blocks.map((block) => {
+        if (block.type === 'code' && 'mergedLeaked' in block) {
+            return { type: 'code', language: block.language, code: block.code };
+        }
+        return block;
+    });
+    return cleanBlocks.length ? cleanBlocks : [{ type: 'paragraph', text: stripHtml(processedHtml) || 'این مقاله هنوز محتوایی ندارد.' }];
 }
 
 const CODE_LANG_HINT_RE = /^(?:php|js|javascript|ts|typescript|tsx|jsx|sql|mysql|postgres|postgresql|python|py|bash|sh|shell|zsh|json|html|css|scss|yaml|yml|xml|go|rust|java|c|cpp|csharp|cs|ruby|rb|swift|kotlin|dart|diff|ini|toml|nginx|apache|dockerfile|graphql)$/i;
@@ -493,6 +526,7 @@ function formatRecoveredCode(raw: string): string {
         .replace(/^`+|`+$/g, '')
         .replace(/[‘’]/g, "'")
         .replace(/[“”]/g, '"')
+        .replace(/…/g, '...')
         .trim();
     return splitCollapsedStatements(cleaned).trim();
 }
@@ -533,7 +567,7 @@ function normalizeExtractedCode(raw: string): string {
         .trim();
 }
 
-function tryExtractCodeBlockFromParagraph(inner: string): { type: 'code'; language: string; code: string } | null {
+function tryExtractCodeBlockFromParagraph(inner: string): { type: 'code'; language: string; code: string; leakedFragment?: boolean } | null {
     const singleCodeMatch = inner.match(
         /^\s*<code(?:\s+[^>]*class=["'][^"']*language-([a-zA-Z0-9_+#.-]+)[^"']*["'][^>]*)?[^>]*>([\s\S]*?)<\/code>\s*$/i
     );
@@ -587,6 +621,20 @@ function tryExtractCodeBlockFromParagraph(inner: string): { type: 'code'; langua
         if (code) {
             const lang = /Header\s+set\s+/i.test(code) ? 'apache' : 'nginx';
             return { type: 'code', language: lang, code };
+        }
+    }
+
+    const CODE_DECL_START_RE = /^(?:export\s+)?(?:default\s+)?(?:async\s+)?(?:import|interface|type|const|let|var|function|class|enum|return|def|pub|fn|struct|package)\b/;
+    if (
+        !(/[\u0600-\u06FF]{2,}/.test(decoded)) &&
+        isMostlyLatin(decoded) &&
+        CODE_DECL_START_RE.test(decoded) &&
+        CODE_STATEMENT_RE.test(decoded)
+    ) {
+        const code = formatRecoveredCode(decoded);
+        if (code) {
+            const isTs = /\b(?:interface|type)\s+[A-Z]|\bPayloadAction\b|:\s*(?:string|number|boolean|void|unknown|any)\b/.test(code);
+            return { type: 'code', language: isTs ? 'typescript' : 'text', code, leakedFragment: true };
         }
     }
 

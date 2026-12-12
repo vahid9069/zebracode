@@ -42,10 +42,16 @@ const sections = [
 
 const content = [
     '# ZebraCode',
-    '> Free, browser-based developer utilities for data conversion and processing.',
+    `> Free, browser-first toolkit with ${tools.length} developer utilities for data conversion, formatting, and validation — 100% local in-browser processing with zero server uploads.`,
+    '',
+    '## ZebraCode Ecosystem',
+    `- [ZebraCode Developer Tools (FA)](${baseUrl}/): ${tools.length} browser-local tools for software engineers in Persian.`,
+    `- [ZebraCode Developer Tools (EN)](${baseUrl}/en/): ${tools.length} browser-local tools for software engineers in English.`,
+    '- [ZebraCode Kit — Public & Daily Tools](https://kit.zebracode.ir/): 51 free client-side image, PDF, financial, text, and daily utilities ([llms.txt](https://kit.zebracode.ir/llms.txt)).',
+    '- [ZebraCode Technical Blog](https://blog.zebracode.ir/): Practical Persian engineering guides, tutorials, and tool walkthroughs ([llms.txt](https://blog.zebracode.ir/llms.txt)).',
     '',
     '## Detailed tool guides',
-    `- [Localized developer utility guides](${baseUrl}/llms-full.txt): Definitions, usage steps, examples, limitations, FAQs and reference links for the 23 new developer utilities in Persian and English.`,
+    `- [Localized developer utility guides](${baseUrl}/llms-full.txt): Definitions, usage steps, examples, limitations, FAQs and reference links in Persian and English.`,
     '',
     ...sections.flatMap((section) => [
         `## ${section.heading}`,

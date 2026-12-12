@@ -43,6 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         title: category.name,
         description: category.description,
         alternates: { canonical: absoluteUrl(categoryPath(category.slug)) },
+        robots: { index: false, follow: true },
         openGraph: {
             title: `${category.name} | وبلاگ زبراکد`,
             description: category.description,

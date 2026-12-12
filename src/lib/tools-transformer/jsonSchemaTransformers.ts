@@ -293,7 +293,8 @@ function generateProtobufMessage(
         const isRequired = required.includes(key);
         const optional = isRequired ? '' : 'optional ';
         const { protoType, nestedName } = resolveProtoType(prop, key, name, messages, generated);
-        const desc = prop.description ? `// ${prop.description}\n  ` : '';
+        const propObj = prop as Record<string, any>;
+        const desc = propObj?.description ? `// ${propObj.description}\n  ` : '';
 
         lines.push(`${desc}${optional}${protoType} ${key} = ${fieldNumber};`);
         fieldNumber++;

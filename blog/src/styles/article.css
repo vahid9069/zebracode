@@ -689,36 +689,78 @@
 }
 .article-faq details {
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 12px;
     margin-bottom: 10px;
-    padding: 4px 18px;
+    padding: 0 18px;
     background: var(--surface);
-    transition: border-color .15s ease, box-shadow .15s ease;
+    transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+.article-faq details:hover {
+    border-color: color-mix(in srgb, var(--brand) 32%, var(--line));
 }
 .article-faq details:last-child {
     margin-bottom: 0;
 }
 .article-faq details[open] {
-    border-color: color-mix(in srgb, var(--brand) 30%, var(--line));
-    box-shadow: 0 4px 12px color-mix(in srgb, var(--ink) 4%, transparent);
+    border-color: color-mix(in srgb, var(--brand) 35%, var(--line));
+    box-shadow: 0 6px 18px -4px color-mix(in srgb, var(--ink) 6%, transparent);
 }
 .article-faq summary {
-    padding: 14px 0;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 0;
     cursor: pointer;
     font-size: .95rem;
     font-weight: 650;
+    line-height: 1.7;
     color: var(--ink);
-    transition: color .15s ease;
+    transition: color .16s ease;
 }
-.article-faq summary::marker {
+.article-faq summary::-webkit-details-marker {
+    display: none;
+}
+.article-faq summary::before {
+    content: "";
+    flex: 0 0 22px;
+    inline-size: 22px;
+    block-size: 22px;
+    border-radius: 6px;
+    background-color: var(--brand);
+    opacity: 0.85;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat center / 16px 16px;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat center / 16px 16px;
+    rotate: 90deg;
+}
+.article-faq details[open] > summary {
     color: var(--brand);
 }
-.article-faq details[open] summary {
-    color: var(--brand);
+.article-faq details[open] > summary::before {
+    rotate: 0deg;
+    opacity: 1;
+}
+.article-faq details::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+}
+.article-faq details:not([open])::details-content {
+    block-size: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .article-faq summary::before {
+        transition: rotate 0.2s ease, opacity 0.2s ease;
+    }
+    .article-faq details::details-content {
+        transition: block-size 0.25s ease, content-visibility 0.25s ease, display 0.25s ease;
+        transition-behavior: allow-discrete;
+    }
 }
 .article-faq details > p {
-    padding-inline: 0;
-    padding-block-end: 12px;
+    padding-inline-start: 34px;
+    padding-inline-end: 0;
+    padding-block: 0 16px;
     font-size: .92rem;
     color: var(--muted);
     line-height: 2.1;
@@ -1304,4 +1346,53 @@
     border-color: color-mix(in srgb, #c084fc 50%, transparent);
     background: color-mix(in srgb, #c084fc 14%, var(--surface));
     color: #c084fc;
+}
+
+/* Google Preferred Source / Follow Badge */
+.article-google-cta {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+.google-follow-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 38px;
+    padding: 6px 18px;
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background:
+        linear-gradient(var(--surface), var(--surface)) padding-box,
+        linear-gradient(90deg, #fbbc05 0%, #4285f4 35%, #34a853 68%, #ea4335 100%) border-box;
+    color: var(--ink);
+    font-size: 0.84rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.google-follow-badge:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px -4px rgba(66, 133, 244, 0.22), 0 2px 6px -2px rgba(234, 67, 53, 0.14);
+}
+.google-follow-badge:active {
+    transform: translateY(0);
+}
+[data-theme="dark"] .google-follow-badge {
+    box-shadow: 0 2px 10px -2px rgba(0, 0, 0, 0.45);
+}
+[data-theme="dark"] .google-follow-badge:hover {
+    box-shadow: 0 8px 20px -4px rgba(66, 133, 244, 0.3), 0 2px 8px -2px rgba(52, 168, 83, 0.2);
+}
+.google-follow-badge-icon {
+    flex: 0 0 auto;
+    display: block;
+}
+.google-follow-badge-label {
+    white-space: nowrap;
 }

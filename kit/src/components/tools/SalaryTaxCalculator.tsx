@@ -20,16 +20,16 @@ interface SalaryTaxCalculatorProps {
 
 export function SalaryTaxCalculator({ locale = 'fa', dict }: SalaryTaxCalculatorProps) {
   const isEn = locale === 'en';
-  const [grossSalary, setGrossSalary] = useState<number>(25000000); // 25M Tomans
-  const [year, setYear] = useState<'1403' | '1404'>('1403');
+  const [grossSalary, setGrossSalary] = useState<number>(32000000); // 32M Tomans
+  const [year, setYear] = useState<'1403' | '1404' | '1405'>('1404');
+  const [customExemption, setCustomExemption] = useState<number | null>(null);
   const [deductInsurance, setDeductInsurance] = useState<boolean>(true); // 7% worker social security insurance
 
   // Tax Brackets according to Iranian Annual Budget Law (in Tomans monthly)
-  // 1403: Exemption up to 12,000,000 Toman
-  // 1404: Exemption proposed up to 24,000,000 Toman (or 144M/288M annual)
   const BRACKETS = {
     '1403': {
       exemption: 12000000,
+      maxInsurable: 50000000,
       tiers: [
         { max: 16500000, rate: 0.10, label: isEn ? '12M to 16.5M (10%)' : '۱۲ تا ۱۶.۵ میلیون (۱۰٪)' },
         { max: 27000000, rate: 0.15, label: isEn ? '16.5M to 27M (15%)' : '۱۶.۵ تا ۲۷ میلیون (۱۵٪)' },
@@ -39,12 +39,24 @@ export function SalaryTaxCalculator({ locale = 'fa', dict }: SalaryTaxCalculator
     },
     '1404': {
       exemption: 24000000,
+      maxInsurable: 72736776,
       tiers: [
         { max: 30000000, rate: 0.10, label: isEn ? '24M to 30M (10%)' : '۲۴ تا ۳۰ میلیون (۱۰٪)' },
         { max: 38000000, rate: 0.15, label: isEn ? '30M to 38M (15%)' : '۳۰ تا ۳۸ میلیون (۱۵٪)' },
         { max: 50000000, rate: 0.20, label: isEn ? '38M to 50M (20%)' : '۳۸ تا ۵۰ میلیون (۲۰٪)' },
         { max: 66000000, rate: 0.25, label: isEn ? '50M to 66M (25%)' : '۵۰ تا ۶۶ میلیون (۲۵٪)' },
         { max: Infinity, rate: 0.30, label: isEn ? 'Over 66M (30%)' : 'بیش از ۶۶ میلیون (۳۰٪)' },
+      ],
+    },
+    '1405': {
+      exemption: 28800000,
+      maxInsurable: 90000000,
+      tiers: [
+        { max: 36000000, rate: 0.10, label: isEn ? '28.8M to 36M (10%)' : '۲۸.۸ تا ۳۶ میلیون (۱۰٪)' },
+        { max: 46000000, rate: 0.15, label: isEn ? '36M to 46M (15%)' : '۳۶ تا ۴۶ میلیون (۱۵٪)' },
+        { max: 60000000, rate: 0.20, label: isEn ? '46M to 60M (20%)' : '۴۶ تا ۶۰ میلیون (۲۰٪)' },
+        { max: 80000000, rate: 0.25, label: isEn ? '60M to 80M (25%)' : '۶۰ تا ۸۰ میلیون (۲۵٪)' },
+        { max: Infinity, rate: 0.30, label: isEn ? 'Over 80M (30%)' : 'بیش از ۸۰ میلیون (۳۰٪)' },
       ],
     },
   };
@@ -54,14 +66,12 @@ export function SalaryTaxCalculator({ locale = 'fa', dict }: SalaryTaxCalculator
     if (salary <= 0) return null;
 
     const currentRules = BRACKETS[year];
-    const exemption = currentRules.exemption;
+    const exemption = customExemption !== null ? customExemption : currentRules.exemption;
 
     // 1. Social Security (7% share of employee, capped at maximum insurable salary ~ 7x minimum base)
-    // 1403 max insurable base ~ 50-60M
-    const insuranceDeduction = deductInsurance ? Math.round(Math.min(salary, 60000000) * 0.07) : 0;
+    const insuranceDeduction = deductInsurance ? Math.round(Math.min(salary, currentRules.maxInsurable) * 0.07) : 0;
 
     // 2. Tax calculation step-by-step
-    let remainingTaxable = salary;
     let totalTax = 0;
     const tierBreakdown: Array<{ label: string; taxableInTier: number; taxAmount: number }> = [];
 
@@ -69,8 +79,9 @@ export function SalaryTaxCalculator({ locale = 'fa', dict }: SalaryTaxCalculator
 
     if (salary > exemption) {
       for (const tier of currentRules.tiers) {
-        if (salary > previousMax) {
-          const taxableInThisTier = Math.min(salary - previousMax, tier.max - previousMax);
+        const tierMax = Math.max(tier.max, previousMax);
+        if (salary > previousMax && tierMax > previousMax) {
+          const taxableInThisTier = Math.min(salary - previousMax, tierMax - previousMax);
           const taxInThisTier = taxableInThisTier * tier.rate;
           totalTax += taxInThisTier;
 
@@ -80,8 +91,8 @@ export function SalaryTaxCalculator({ locale = 'fa', dict }: SalaryTaxCalculator
             taxAmount: Math.round(taxInThisTier),
           });
 
-          previousMax = tier.max;
-        } else {
+          previousMax = tierMax;
+        } else if (salary <= previousMax) {
           break;
         }
       }
@@ -100,7 +111,7 @@ export function SalaryTaxCalculator({ locale = 'fa', dict }: SalaryTaxCalculator
       tierBreakdown,
       exemption,
     };
-  }, [grossSalary, year, deductInsurance]);
+  }, [grossSalary, year, customExemption, deductInsurance]);
 
   return (
     <div className="space-y-6">
@@ -116,32 +127,27 @@ export function SalaryTaxCalculator({ locale = 'fa', dict }: SalaryTaxCalculator
 
           {/* Year selector tabs */}
           <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl">
-            <button
-              type="button"
-              onClick={() => setYear('1403')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                year === '1403'
-                  ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
-              }`}
-            >
-              {isEn ? 'Fiscal Year 1403' : 'قانون بودجه ۱۴۰۳'}
-            </button>
-            <button
-              type="button"
-              onClick={() => setYear('1404')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                year === '1404'
-                  ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
-              }`}
-            >
-              {isEn ? 'Fiscal Year 1404 (Proposed)' : 'لایحه بودجه ۱۴۰۴'}
-            </button>
+            {(['1403', '1404', '1405'] as const).map((yr) => (
+              <button
+                key={yr}
+                type="button"
+                onClick={() => {
+                  setYear(yr);
+                  setCustomExemption(null);
+                }}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                  year === yr
+                    ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                }`}
+              >
+                {isEn ? `Year ${yr}` : `بودجه ${yr}`}
+              </button>
+            ))}
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Gross Salary */}
           <div>
             <label className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-2">
@@ -154,6 +160,21 @@ export function SalaryTaxCalculator({ locale = 'fa', dict }: SalaryTaxCalculator
             />
             <span className="text-[11px] text-slate-400 mt-1.5 block font-mono">
               {isEn ? `${grossSalary.toLocaleString()} Toman` : `${grossSalary.toLocaleString('fa-IR')} تومان`}
+            </span>
+          </div>
+
+          {/* Editable Exemption Threshold */}
+          <div>
+            <label className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-2">
+              {isEn ? 'Monthly Tax Exemption (Editable):' : 'سقف معافیت ماهانه (قابل ویرایش):'}
+            </label>
+            <NumericInput
+              value={customExemption !== null ? customExemption : BRACKETS[year].exemption}
+              onChange={(val) => setCustomExemption(val)}
+              unit={isEn ? 'Toman' : 'تومان'}
+            />
+            <span className="text-[11px] text-slate-400 mt-1.5 block">
+              {isEn ? 'Adjust if budget law updates' : 'در صورت تغییر مصوبه، قابل تنظیم دستی است'}
             </span>
           </div>
 

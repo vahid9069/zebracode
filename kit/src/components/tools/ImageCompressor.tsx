@@ -246,7 +246,7 @@ export function ImageCompressor({ locale = 'fa', dict }: ImageCompressorProps) {
   };
 
   const handleLoadSample = async () => {
-    const sample = await createSampleImage();
+    const sample = await createSampleImage('landscape');
     handleAddFiles([sample]);
   };
 

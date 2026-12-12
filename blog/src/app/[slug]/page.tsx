@@ -64,12 +64,10 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
         alternates: { canonical: url },
         authors: [{ name: post.author.name }],
         keywords: post.seo?.focusKeyword ? [post.seo.focusKeyword, ...post.tags] : post.tags,
-        ...(isNoindex || isNofollow || !site.indexable ? {
-            robots: {
-                index: site.indexable && !isNoindex,
-                follow: !isNofollow,
-            },
-        } : {}),
+        robots: {
+            index: site.indexable && !isNoindex,
+            follow: !isNofollow,
+        },
         openGraph: {
             type: 'article',
             locale: 'fa_IR',

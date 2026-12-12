@@ -2236,6 +2236,8 @@ export async function GET() {
                       <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                         <input
                           type="password"
+                          name="omni_mcp_bearer_token"
+                          autoComplete="off"
                           readOnly
                           value={rankingSettings.mcp_api_token || ''}
                           placeholder="پس از ذخیره تنظیمات ساخته می‌شود"
