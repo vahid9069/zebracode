@@ -220,5 +220,69 @@
   "color-picker-image": {
     "title": "Image Color Picker & Eyedropper",
     "shortDescription": "Extract HEX and RGB color codes from any uploaded photo using an interactive eyedropper."
+  },
+  "pdf-split": {
+    "title": "Split PDF Pages Online",
+    "shortDescription": "Extract custom page ranges or split every page of a PDF into a ZIP archive locally in your browser.",
+    "badge": "New"
+  },
+  "pdf-rotate": {
+    "title": "Rotate & Delete PDF Pages",
+    "shortDescription": "Rotate individual or all PDF pages by 90°/180° and remove unwanted pages privately in your browser.",
+    "badge": "New"
+  },
+  "pdf-watermark": {
+    "title": "Add Watermark to PDF",
+    "shortDescription": "Stamp custom text watermarks with opacity, color, and angle controls across all PDF pages locally.",
+    "badge": "New"
+  },
+  "rent-mortgage-converter": {
+    "title": "Rent & Deposit (Mortgage) Converter",
+    "shortDescription": "Convert between security deposit and monthly rent with customizable market conversion rates.",
+    "badge": "Popular"
+  },
+  "cheque-maturity": {
+    "title": "Cheque Average Maturity Calculator",
+    "shortDescription": "Calculate weighted average maturity date across multiple cheques with different amounts and dates.",
+    "badge": "New"
+  },
+  "iran-bank-card": {
+    "title": "Iran Bank Card & IBAN Validator",
+    "shortDescription": "Validate 16-digit Shetab cards (Luhn), 24-digit Iranian IBANs (Mod-97), and identify issuing banks.",
+    "badge": "New"
+  },
+  "vat-calculator": {
+    "title": "VAT Calculator (Add & Extract)",
+    "shortDescription": "Instantly add VAT to a net price or extract VAT from a gross invoice total with preset or custom rates."
+  },
+  "compound-interest": {
+    "title": "Compound Interest Calculator",
+    "shortDescription": "Project investment growth with compound interest, monthly additions, and a year-by-year breakdown."
+  },
+  "gpa-calculator": {
+    "title": "GPA Calculator (0-20 & 4.0 Scale)",
+    "shortDescription": "Calculate weighted university or school GPA across courses with custom credit units."
+  },
+  "image-crop": {
+    "title": "Online Image Cropper",
+    "shortDescription": "Crop images to 1:1, 4:5, 16:9, 9:16, or 3:4 ID photo aspect ratios locally in your browser.",
+    "badge": "New"
+  },
+  "image-watermark": {
+    "title": "Image Text Watermark Tool",
+    "shortDescription": "Add customizable text or tiled watermarks to photos privately with zero server uploads."
+  },
+  "iran-plate-lookup": {
+    "title": "Iran License Plate City Lookup",
+    "shortDescription": "Look up Iranian 2-digit vehicle license plate codes by number, city, or province instantly.",
+    "badge": "New"
+  },
+  "persian-number-converter": {
+    "title": "Persian, English & Arabic Digit Converter",
+    "shortDescription": "Convert all numerals in any text between Persian, English, and Arabic digits in one click."
+  },
+  "fuel-consumption": {
+    "title": "Fuel Consumption & Trip Cost Calculator",
+    "shortDescription": "Calculate car fuel economy in L/100km, km/L, and estimate total trip fuel cost."
   }
 }

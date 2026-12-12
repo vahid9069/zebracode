@@ -55,6 +55,12 @@ const TOOL_COMPONENTS: Record<string, React.ComponentType<ToolComponentProps>> =
   'unit-converter': dyn(() => import('@/components/tools/UnitConverter'), 'UnitConverter'),
   'toman-rial-converter': dyn(() => import('@/components/tools/TomanRialConverter'), 'TomanRialConverter'),
   'gharzolhasaneh-loan': dyn(() => import('@/components/tools/GharzolhasanehLoan'), 'GharzolhasanehLoan'),
+  'rent-mortgage-converter': dyn(() => import('@/components/tools/RentMortgageConverter'), 'RentMortgageConverter'),
+  'cheque-maturity': dyn(() => import('@/components/tools/ChequeMaturity'), 'ChequeMaturity'),
+  'iran-bank-card': dyn(() => import('@/components/tools/IranBankCard'), 'IranBankCard'),
+  'vat-calculator': dyn(() => import('@/components/tools/VatCalculator'), 'VatCalculator'),
+  'compound-interest': dyn(() => import('@/components/tools/CompoundInterest'), 'CompoundInterest'),
+  'gpa-calculator': dyn(() => import('@/components/tools/GpaCalculator'), 'GpaCalculator'),
 
   // تصویر و گرافیک
   'image-compressor': dyn(() => import('@/components/tools/ImageCompressor'), 'ImageCompressor'),
@@ -63,6 +69,8 @@ const TOOL_COMPONENTS: Record<string, React.ComponentType<ToolComponentProps>> =
   'image-converter': dyn(() => import('@/components/tools/ImageConverter'), 'ImageConverter'),
   'image-blur': dyn(() => import('@/components/tools/ImageBlur'), 'ImageBlur'),
   'color-picker-image': dyn(() => import('@/components/tools/ColorPickerImage'), 'ColorPickerImage'),
+  'image-crop': dyn(() => import('@/components/tools/ImageCrop'), 'ImageCrop'),
+  'image-watermark': dyn(() => import('@/components/tools/ImageWatermark'), 'ImageWatermark'),
 
   // متن و نگارش
   'persian-editor': dyn(() => import('@/components/tools/PersianEditor'), 'PersianEditor'),
@@ -73,10 +81,14 @@ const TOOL_COMPONENTS: Record<string, React.ComponentType<ToolComponentProps>> =
   'finglish-converter': dyn(() => import('@/components/tools/FinglishConverter'), 'FinglishConverter'),
   'lorem-generator': dyn(() => import('@/components/tools/LoremGenerator'), 'LoremGenerator'),
   'case-converter': dyn(() => import('@/components/tools/CaseConverter'), 'CaseConverter'),
+  'persian-number-converter': dyn(() => import('@/components/tools/PersianNumberConverter'), 'PersianNumberConverter'),
 
   // اسناد و PDF
   'pdf-merge': dyn(() => import('@/components/tools/PdfMerge'), 'PdfMerge'),
   'images-to-pdf': dyn(() => import('@/components/tools/ImagesToPdf'), 'ImagesToPdf'),
+  'pdf-split': dyn(() => import('@/components/tools/PdfSplit'), 'PdfSplit'),
+  'pdf-rotate': dyn(() => import('@/components/tools/PdfRotate'), 'PdfRotate'),
+  'pdf-watermark': dyn(() => import('@/components/tools/PdfWatermark'), 'PdfWatermark'),
 
   // کاربردی و روزمره
   'qr-generator': dyn(() => import('@/components/tools/QrGenerator'), 'QrGenerator'),
@@ -92,6 +104,8 @@ const TOOL_COMPONENTS: Record<string, React.ComponentType<ToolComponentProps>> =
   'random-picker': dyn(() => import('@/components/tools/RandomPicker'), 'RandomPicker'),
   'random-number': dyn(() => import('@/components/tools/RandomNumber'), 'RandomNumber'),
   'coin-dice': dyn(() => import('@/components/tools/CoinDice'), 'CoinDice'),
+  'iran-plate-lookup': dyn(() => import('@/components/tools/IranPlateLookup'), 'IranPlateLookup'),
+  'fuel-consumption': dyn(() => import('@/components/tools/FuelConsumption'), 'FuelConsumption'),
 
   // جدول و داده
   'table-builder': dyn(() => import('@/components/tools/TableBuilder'), 'TableBuilder'),

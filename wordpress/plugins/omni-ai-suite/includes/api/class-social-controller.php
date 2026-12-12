@@ -82,6 +82,7 @@ class Social_Controller {
                 'rubika_masked'                   => !empty($rubika_token) ? (substr($rubika_token, 0, 6) . '••••' . substr($rubika_token, -4)) : '',
                 'rubika_chat_id'                  => $settings['rubika_chat_id'],
                 'delete_on_draft'                 => !empty($settings['delete_on_draft']),
+                'sync_on_update'                  => !empty($settings['sync_on_update']),
                 'verify_live_url'                 => !empty($settings['verify_live_url']),
                 'daily_reminder_enabled'          => !empty($settings['daily_reminder_enabled']),
                 'daily_reminder_time'             => $settings['daily_reminder_time'] ?? '20:00',
@@ -120,6 +121,7 @@ class Social_Controller {
                 'rubika_bot_token'                => !empty($new_rubika_token) ? sanitize_text_field($new_rubika_token) : $existing['rubika_bot_token'],
                 'rubika_chat_id'                  => sanitize_text_field(trim((string) ($params['rubika_chat_id'] ?? $existing['rubika_chat_id']))),
                 'delete_on_draft'                 => !empty($params['delete_on_draft']),
+                'sync_on_update'                  => !empty($params['sync_on_update']),
                 'verify_live_url'                 => !empty($params['verify_live_url']),
                 'daily_reminder_enabled'          => !empty($params['daily_reminder_enabled']),
                 'daily_reminder_time'             => preg_match('/^\d{2}:\d{2}$/', trim((string) ($params['daily_reminder_time'] ?? ''))) ? trim((string) $params['daily_reminder_time']) : ($existing['daily_reminder_time'] ?? '20:00'),
@@ -151,6 +153,15 @@ class Social_Controller {
         if ($action === 'broadcast_pending') {
             $res = \OmniAI\Modules\Social_Broadcast::broadcast_pending_posts(10);
             return new \WP_REST_Response($res, 200);
+        }
+
+        if ($action === 'update_post') {
+            $post_id = intval($params['post_id'] ?? 0);
+            if ($post_id <= 0) {
+                return new \WP_REST_Response(['success' => false, 'message' => 'شناسه مقاله نامعتبر است.'], 400);
+            }
+            $res = \OmniAI\Modules\Social_Broadcast::update_existing_broadcast($post_id);
+            return new \WP_REST_Response($res, !empty($res['success']) ? 200 : 400);
         }
 
         if ($action === 'broadcast_post') {

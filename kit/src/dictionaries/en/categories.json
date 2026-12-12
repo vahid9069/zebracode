@@ -21,10 +21,14 @@
   },
   "pdf": {
     "title": "Documents & PDF",
-    "description": "Merge PDF documents and convert images to PDF directly in your browser"
+    "description": "Merge, split, rotate, watermark PDFs and convert images to PDF in your browser"
+  },
+  "health": {
+    "title": "Health & Fitness",
+    "description": "BMI, daily calories, water intake, blood type compatibility and pregnancy calculator"
   },
   "daily": {
     "title": "Daily & Lifestyle",
-    "description": "QR generator, WhatsApp link, BMI, calories, random picker and password generator"
+    "description": "QR & barcode generator, WhatsApp link, license plate lookup, random picker and passwords"
   }
 }

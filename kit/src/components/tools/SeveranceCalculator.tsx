@@ -21,18 +21,21 @@ interface SeveranceCalculatorProps {
 
 export function SeveranceCalculator({ locale = 'fa', dict }: SeveranceCalculatorProps) {
   const isEn = locale === 'en';
-  const [baseSalary, setBaseSalary] = useState<number>(12000000); // 12M Tomans monthly base salary
+  const [year, setYear] = useState<'1403' | '1404' | '1405'>('1404');
+  const MIN_WAGE_PRESETS: Record<'1403' | '1404' | '1405', number> = {
+    '1403': 7166184,
+    '1404': 10390968,
+    '1405': 13500000,
+  };
+  const [minWageBase, setMinWageBase] = useState<number>(MIN_WAGE_PRESETS['1404']);
+  const [baseSalary, setBaseSalary] = useState<number>(15000000); // 15M Tomans monthly base salary
   const [workedMonths, setWorkedMonths] = useState<number>(12); // Months worked in current fiscal year
   const [workedDays, setWorkedDays] = useState<number>(0); // Extra days
   const [totalYears, setTotalYears] = useState<number>(2); // Previous service years for severance
   const [includeMinMaxCheck, setIncludeMinMaxCheck] = useState<boolean>(true);
 
-  // Iran Labor Law thresholds (1403 minimum wage context: ~7,166,184 base daily/monthly)
-  // Min bonus: 60 days of base wage (2x minimum wage)
-  // Max bonus: 90 days of base wage (3x minimum wage)
-  const MIN_WAGE_BASE = 7166184; // Monthly minimum base wage 1403
-  const MIN_BONUS_CEILING = MIN_WAGE_BASE * 2;
-  const MAX_BONUS_CEILING = MIN_WAGE_BASE * 3;
+  const MIN_BONUS_CEILING = minWageBase * 2;
+  const MAX_BONUS_CEILING = minWageBase * 3;
 
   const result = useMemo(() => {
     const salary = Number(baseSalary) || 0;
@@ -79,17 +82,38 @@ export function SeveranceCalculator({ locale = 'fa', dict }: SeveranceCalculator
       totalServiceYears: totalServiceYears.toFixed(2),
       isCappedByMax,
     };
-  }, [baseSalary, workedMonths, workedDays, totalYears, includeMinMaxCheck]);
+  }, [baseSalary, workedMonths, workedDays, totalYears, includeMinMaxCheck, minWageBase]);
 
   return (
     <div className="space-y-6">
       {/* Information Card */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-5">
-        <div className="flex items-center gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
-          <Briefcase className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-          <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
-            {isEn ? 'Employee & Labor Details' : 'مشخصات شغلی و حقوقی کارگر یا کارمند:'}
-          </h3>
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2">
+            <Briefcase className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+              {isEn ? 'Employee & Labor Details' : 'مشخصات شغلی و حقوقی کارگر یا کارمند:'}
+            </h3>
+          </div>
+          <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl">
+            {(['1403', '1404', '1405'] as const).map((yr) => (
+              <button
+                key={yr}
+                type="button"
+                onClick={() => {
+                  setYear(yr);
+                  setMinWageBase(MIN_WAGE_PRESETS[yr]);
+                }}
+                className={`px-3 py-1 rounded-xl text-xs font-bold transition-all ${
+                  year === yr
+                    ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                }`}
+              >
+                {isEn ? `Year ${yr}` : `سال ${yr}`}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -164,7 +188,7 @@ export function SeveranceCalculator({ locale = 'fa', dict }: SeveranceCalculator
         </div>
 
         {/* Legal options */}
-        <div className="pt-2">
+        <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-slate-100 dark:border-slate-800">
           <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700 dark:text-slate-300">
             <input
               type="checkbox"
@@ -178,6 +202,18 @@ export function SeveranceCalculator({ locale = 'fa', dict }: SeveranceCalculator
                 : 'اعمال سقف قانونی عیدی (حداکثر ۳ برابر حداقل دستمزد قانون کار)'}
             </span>
           </label>
+          {includeMinMaxCheck && (
+            <div className="w-full sm:w-64">
+              <label className="block text-[11px] font-bold text-slate-500 mb-1">
+                {isEn ? 'Minimum Monthly Wage Base (Editable):' : 'حداقل دستمزد ماهانه مصوب (قابل ویرایش):'}
+              </label>
+              <NumericInput
+                value={minWageBase}
+                onChange={(val) => setMinWageBase(val)}
+                unit={isEn ? 'Toman' : 'تومان'}
+              />
+            </div>
+          )}
         </div>
       </div>
 

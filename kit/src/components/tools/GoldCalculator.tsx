@@ -25,10 +25,12 @@ export function GoldCalculator({ locale = 'fa', dict }: GoldCalculatorProps) {
 
   // Jewelry calculation states
   const [weight, setWeight] = useState<number>(3.5); // grams
-  const [rawPrice, setRawPrice] = useState<number>(4500000); // 18k price per gram in Tomans
+  const [rawPrice, setRawPrice] = useState<number>(6500000); // 18k price per gram in Tomans
+  const [wageMode, setWageMode] = useState<'percent' | 'fixed'>('percent');
   const [wagePercent, setWagePercent] = useState<number>(12); // manufacturing fee %
+  const [wageFixedPerGram, setWageFixedPerGram] = useState<number>(500000); // fixed Toman per gram
   const [profitPercent, setProfitPercent] = useState<number>(7); // seller profit (union standard 7%)
-  const [taxPercent, setTaxPercent] = useState<number>(9); // 9% VAT on profit and wage only
+  const [taxPercent, setTaxPercent] = useState<number>(10); // 10% VAT on profit and wage only
 
   // Coin bubble calculation states
   const [coinType, setCoinType] = useState<'emami' | 'bahar' | 'half' | 'quarter' | 'gerami'>('emami');
@@ -62,16 +64,17 @@ export function GoldCalculator({ locale = 'fa', dict }: GoldCalculatorProps) {
     },
   };
 
-  // Modern legal formula: VAT 9% only on (wage + profit)
+  // Modern legal formula: VAT 10% only on (wage + profit)
   const calculateJewelry = () => {
     const w = Number(weight) || 0;
     const p = Number(rawPrice) || 0;
     const wage = Number(wagePercent) || 0;
+    const fixedWage = Number(wageFixedPerGram) || 0;
     const profit = Number(profitPercent) || 0;
     const tax = Number(taxPercent) || 0;
 
     const rawTotal = w * p;
-    const wageTotal = rawTotal * (wage / 100);
+    const wageTotal = wageMode === 'percent' ? rawTotal * (wage / 100) : w * fixedWage;
     const profitTotal = (rawTotal + wageTotal) * (profit / 100);
     const taxTotal = (wageTotal + profitTotal) * (tax / 100);
     const finalTotal = rawTotal + wageTotal + profitTotal + taxTotal;
@@ -175,19 +178,49 @@ export function GoldCalculator({ locale = 'fa', dict }: GoldCalculatorProps) {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5">
-                  {isEn ? 'Manufacturing Wage (%):' : 'درصد اجرت ساخت (%):'}
-                </label>
-                <input
-                  type="number"
-                  step={1}
-                  min={0}
-                  value={wagePercent}
-                  onChange={(e) => setWagePercent(Math.max(0, Number(e.target.value)))}
-                  className="w-full px-4 py-2.5 border rounded-2xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold font-mono text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
-                />
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-bold text-slate-600 dark:text-slate-400">
+                    {wageMode === 'percent'
+                      ? (isEn ? 'Manufacturing Wage (%):' : 'اجرت ساخت (درصدی %):')
+                      : (isEn ? 'Wage per Gram (Toman):' : 'اجرت ساخت (تومان/گرم):')}
+                  </label>
+                  <div className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5 text-[10px] font-bold">
+                    <button
+                      type="button"
+                      onClick={() => setWageMode('percent')}
+                      className={`px-2 py-0.5 rounded-md transition-colors ${wageMode === 'percent' ? 'bg-amber-500 text-white' : 'text-slate-500'}`}
+                    >
+                      %
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setWageMode('fixed')}
+                      className={`px-2 py-0.5 rounded-md transition-colors ${wageMode === 'fixed' ? 'bg-amber-500 text-white' : 'text-slate-500'}`}
+                    >
+                      {isEn ? 'Fixed' : 'تومانی'}
+                    </button>
+                  </div>
+                </div>
+                {wageMode === 'percent' ? (
+                  <input
+                    type="number"
+                    step={1}
+                    min={0}
+                    value={wagePercent}
+                    onChange={(e) => setWagePercent(Math.max(0, Number(e.target.value)))}
+                    className="w-full px-4 py-2.5 border rounded-2xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold font-mono text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+                  />
+                ) : (
+                  <NumericInput
+                    value={wageFixedPerGram}
+                    onChange={(val) => setWageFixedPerGram(val)}
+                    unit={isEn ? 'Toman' : 'تومان'}
+                  />
+                )}
                 <span className="text-[11px] text-slate-400 mt-1 block">
-                  {isEn ? 'Usually between 5% and 25%' : 'معمولاً بین ۵٪ تا ۲۵٪'}
+                  {wageMode === 'percent'
+                    ? (isEn ? 'Usually between 5% and 25%' : 'معمولاً بین ۵٪ تا ۲۵٪')
+                    : (isEn ? 'Fixed Toman fee per gram' : 'مبلغ ثابت اجرت به ازای هر گرم')}
                 </span>
               </div>
 
@@ -221,7 +254,7 @@ export function GoldCalculator({ locale = 'fa', dict }: GoldCalculatorProps) {
                   className="w-full px-4 py-2.5 border rounded-2xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold font-mono text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
                 />
                 <span className="text-[11px] text-slate-400 mt-1 block">
-                  {isEn ? '9% only applied on Wage + Profit' : '۹٪ طبق قانون فقط روی اجرت و سود'}
+                  {isEn ? '10% VAT applied legally only on Wage + Profit' : '۱۰٪ طبق قانون فقط روی اجرت و سود فروشنده'}
                 </span>
               </div>
             </div>
@@ -244,7 +277,9 @@ export function GoldCalculator({ locale = 'fa', dict }: GoldCalculatorProps) {
 
               <div className="flex justify-between items-center text-sm py-2 border-b border-slate-100 dark:border-slate-800">
                 <span className="text-slate-600 dark:text-slate-400">
-                  {isEn ? `Manufacturing Wage (${wagePercent}%):` : `مبلغ اجرت ساخت (${wagePercent}٪):`}
+                  {wageMode === 'percent'
+                    ? (isEn ? `Manufacturing Wage (${wagePercent}%):` : `مبلغ اجرت ساخت (${wagePercent}٪):`)
+                    : (isEn ? `Manufacturing Wage (${wageFixedPerGram.toLocaleString()}/g):` : `مبلغ اجرت ساخت (${wageFixedPerGram.toLocaleString('fa-IR')} ت/گرم):`)}
                 </span>
                 <span className="font-bold font-mono">
                   {isEn ? `${jewelryResult.wageTotal.toLocaleString()} Toman` : `${jewelryResult.wageTotal.toLocaleString('fa-IR')} تومان`}

@@ -10,6 +10,7 @@ export default function SocialBroadcastCard() {
   const [testingPlatform, setTestingPlatform] = useState(null);
   const [testingReminder, setTestingReminder] = useState(false);
   const [sendingPostId, setSendingPostId] = useState(null);
+  const [updatingPostId, setUpdatingPostId] = useState(null);
   const [postsPage, setPostsPage] = useState(1);
   const postsPageSize = 8;
   const [notice, setNotice] = useState(null);
@@ -30,6 +31,7 @@ export default function SocialBroadcastCard() {
     rubika_masked: '',
     rubika_chat_id: '',
     delete_on_draft: false,
+    sync_on_update: true,
     verify_live_url: true,
     webhook_secret: '',
     webhook_url: '',
@@ -81,6 +83,7 @@ export default function SocialBroadcastCard() {
           rubika_bot_token: rubikaTokenInput.trim(),
           rubika_chat_id: settings.rubika_chat_id,
           delete_on_draft: settings.delete_on_draft,
+          sync_on_update: settings.sync_on_update,
           verify_live_url: settings.verify_live_url,
           daily_reminder_enabled: settings.daily_reminder_enabled,
           daily_reminder_time: settings.daily_reminder_time,
@@ -171,6 +174,29 @@ export default function SocialBroadcastCard() {
       setNotice({ type: 'error', message: err?.message || 'خطا در ارتباط با سرور' });
     } finally {
       setSendingPostId(null);
+    }
+  };
+
+  const handleUpdateSingle = async (postId) => {
+    setUpdatingPostId(postId);
+    setNotice(null);
+    try {
+      const res = await apiFetch('social-broadcast', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'update_post', post_id: postId }),
+      });
+      const data = await res.json();
+      if (data && data.success) {
+        setNotice({ type: 'success', message: data.message || 'پیام کانال با موفقیت به‌روزرسانی شد.' });
+      } else {
+        setNotice({ type: 'error', message: data?.message || 'خطا در به‌روزرسانی پیام کانال' });
+      }
+      await fetchSocialData();
+    } catch (err) {
+      setNotice({ type: 'error', message: err?.message || 'خطا در ارتباط با سرور' });
+    } finally {
+      setUpdatingPostId(null);
     }
   };
 
@@ -367,6 +393,14 @@ export default function SocialBroadcastCard() {
                     />
                     <span>حذف خودکار پست از کانال در صورت برگشت مقاله به «پیش‌نویس» یا «زباله‌دان»</span>
                   </label>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12.5px', fontWeight: 600, cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(settings.sync_on_update)}
+                      onChange={(e) => setSettings({ ...settings, sync_on_update: e.target.checked })}
+                    />
+                    <span>به‌روزرسانی خودکار پیام کانال (کپشن و تصویر شاخص) هنگام ویرایش مقاله منتشرشده</span>
+                  </label>
                 </div>
               </div>
 
@@ -513,14 +547,26 @@ export default function SocialBroadcastCard() {
                             )}
                           </td>
                           <td style={{ padding: '8px 12px' }}>
-                            <Button
-                              variant="secondary"
-                              size="small"
-                              disabled={sendingPostId === p.id}
-                              onClick={() => handleBroadcastSingle(p.id, p.posted)}
-                            >
-                              {sendingPostId === p.id ? '...' : p.posted ? '🔄 ارسال مجدد' : '📢 ارسال به کانال'}
-                            </Button>
+                            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                              {p.posted && (
+                                <Button
+                                  variant="secondary"
+                                  size="small"
+                                  disabled={updatingPostId === p.id || sendingPostId === p.id}
+                                  onClick={() => handleUpdateSingle(p.id)}
+                                >
+                                  {updatingPostId === p.id ? '...' : '✏️ آپدیت پیام'}
+                                </Button>
+                              )}
+                              <Button
+                                variant="secondary"
+                                size="small"
+                                disabled={sendingPostId === p.id || updatingPostId === p.id}
+                                onClick={() => handleBroadcastSingle(p.id, p.posted)}
+                              >
+                                {sendingPostId === p.id ? '...' : p.posted ? '🔄 ارسال مجدد' : '📢 ارسال به کانال'}
+                              </Button>
+                            </div>
                           </td>
                         </tr>
                       ))}

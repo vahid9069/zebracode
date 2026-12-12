@@ -1,12 +1,12 @@
 # ZebraCode Kit — جعبه ابزار آنلاین عمومی زبراکد
-> A privacy-first collection of 51 free online daily, image, PDF, financial, text, and table utilities that run 100% locally in the browser with zero server uploads. Available in Persian (fa-IR) and English (en).
+> A privacy-first collection of 65 free online daily, image, PDF, financial, text, and table utilities that run 100% locally in the browser with zero server uploads. Available in Persian (fa-IR) and English (en).
 
 ## ZebraCode Ecosystem
-- [ZebraCode Kit (Public & Daily Tools — FA)](https://kit.zebracode.ir/): 51 client-side utilities in Persian.
-- [ZebraCode Kit (Public & Daily Tools — EN)](https://kit.zebracode.ir/en/): 51 client-side utilities in English.
+- [ZebraCode Kit (Public & Daily Tools — FA)](https://kit.zebracode.ir/): 65 client-side utilities in Persian.
+- [ZebraCode Kit (Public & Daily Tools — EN)](https://kit.zebracode.ir/en/): 65 client-side utilities in English.
 - [ZebraCode Developer Tools](https://zebracode.ir/): Browser-first toolkit for software engineers (JSON, JWT, SQL, Regex, CSS, Docker, etc.).
 - [ZebraCode Technical Blog](https://blog.zebracode.ir/): Practical engineering guides, tutorials, and tool walkthroughs.
-- [Full Tool Reference (llms-full.txt)](https://kit.zebracode.ir/llms-full.txt): Complete bilingual specifications, URLs, and FAQs for all 51 tools.
+- [Full Tool Reference (llms-full.txt)](https://kit.zebracode.ir/llms-full.txt): Complete bilingual specifications, URLs, and FAQs for all 65 tools.
 
 ## Persian Tools (فارسی)
 ### تصویر و گرافیک
@@ -17,6 +17,8 @@
 - [تبدیل فرمت عکس](https://kit.zebracode.ir/image-converter/): تبدیل فرمت تصاویر بین JPG، PNG و WebP بدون آپلود به سرور
 - [مات‌کردن و سانسور عکس](https://kit.zebracode.ir/image-blur/): شطرنجی و محو کردن بخش‌های حساس اسکرین‌شات‌ها و عکس‌ها
 - [استخراج رنگ و پالت از عکس](https://kit.zebracode.ir/color-picker-image/): قطره‌چکان آنلاین و شناسایی کدهای رنگی HEX و RGB از هر نقطه تصویر
+- [برش عکس (اینستاگرام و ۳×۴ پرسنلی)](https://kit.zebracode.ir/image-crop/): برش سریع تصویر با نسبت‌های آماده ۱:۱، ۴:۵، ۱۶:۹، ۹:۱۶ و سایز پرسنلی ۳×۴
+- [درج واترمارک متنی روی عکس](https://kit.zebracode.ir/image-watermark/): افزودن متن یا آیدی روی تصاویر به صورت تکی یا تکرار مورب بدون آپلود به سرور
 
 ### جدول و داده
 > جدول‌ساز آنلاین، تبدیل جدول وب به اکسل، نمایشگر CSV و مارک‌داون
@@ -39,13 +41,18 @@
 - [مبدل جامع واحدها](https://kit.zebracode.ir/unit-converter/): تبدیل واحدهای وزن (مثقال، گرم، اونس)، طول (اینچ، متر)، دما، مساحت و حجم
 - [تبدیل تومان به ریال و برعکس](https://kit.zebracode.ir/toman-rial-converter/): تبدیل آسان مبالغ بین تومان و ریال با حذف/افزودن صفر و نمایش حروف برای چک و فاکتور
 - [محاسبه وام قرض‌الحسنه ۴٪](https://kit.zebracode.ir/gharzolhasaneh-loan/): محاسبه اقساط و کارمزد سالانه وام‌های قرض‌الحسنه بانک مهر ایران و رسالت
+- [تبدیل رهن و اجاره به هم](https://kit.zebracode.ir/rent-mortgage-converter/): محاسبه سریع تبدیل ودیعه به اجاره ماهانه، رهن کامل و اجاره کامل با نرخ دلخواه
+- [رأس‌گیری چک (میانگین تاریخ چک‌ها)](https://kit.zebracode.ir/cheque-maturity/): محاسبه دقیق تاریخ رأس چند چک با مبالغ و سررسیدهای مختلف در تقویم شمسی
+- [اعتبارسنجی شماره کارت و شبا (IBAN)](https://kit.zebracode.ir/iran-bank-card/): بررسی صحت شماره کارت ۱۶ رقمی، شبا ۲۴ رقمی و تشخیص خودکار نام بانک ایرانی
+- [محاسبه مالیات بر ارزش افزوده (VAT)](https://kit.zebracode.ir/vat-calculator/): افزودن یا استخراج سریع مالیات بر ارزش افزوده ۱۰٪ (یا نرخ دلخواه) از مبلغ فاکتور
+- [محاسبه سود مرکب و رشد سرمایه](https://kit.zebracode.ir/compound-interest/): شبیه‌سازی رشد سرمایه‌گذاری با سود مرکب و واریز ماهانه به همراه جدول سالانه
+- [محاسبه معدل دانشگاه و مدرسه](https://kit.zebracode.ir/gpa-calculator/): محاسبه دقیق معدل وزنی کل (سیستم ۲۰ و ۴.۰) بر اساس نمرات و تعداد واحد دروس
 
 ### زمان و تاریخ
 > تبدیل تقویم، محاسبه سن، فاصله تاریخ‌ها و سن بارداری
 - [محاسبه سن دقیق](https://kit.zebracode.ir/age-calculator/): محاسبه سن بر حسب سال، ماه، روز و زمان مانده تا تولد بعدی
 - [تبدیل تاریخ سه‌گانه](https://kit.zebracode.ir/date-converter/): تبدیل تاریخ‌های شمسی و میلادی با نمایش روز هفته و سال کبیسه
 - [محاسبه اختلاف دو تاریخ شمسی](https://kit.zebracode.ir/date-diff/): محاسبه فاصله زمانی دقیق بین دو تاریخ به روز، هفته و تفکیک روزهای کاری
-- [محاسبه سن بارداری و زایمان](https://kit.zebracode.ir/pregnancy-calculator/): تعیین هفته‌های بارداری و زمان تقریبی زایمان بر اساس تقویم شمسی
 - [تایمر، کرونومتر و پومودورو](https://kit.zebracode.ir/timer-stopwatch/): زمان‌سنج دقیق، شمارش معکوس و زمان‌بندی تکنیک پومودورو برای مطالعه و کار
 - [ساعت جهانی و اختلاف زمان](https://kit.zebracode.ir/world-clock/): مشاهده ساعت رسمی و اختلاف زمانی تهران با استانبول، دبی، تورنتو، لندن و فرانکفورت
 
@@ -59,27 +66,37 @@
 - [تبدیل فینگلیش به فارسی](https://kit.zebracode.ir/finglish-converter/): تبدیل هوشمند متون نوشته‌شده با حروف انگلیسی (Finglish) به خط فارسی
 - [تولیدکننده لورم ایپسوم فارسی](https://kit.zebracode.ir/lorem-generator/): تولید متن ساختگی و آزمایشی فارسی و انگلیسی برای طراحان وب و گرافیست‌ها
 - [تغییر حروف انگلیسی (Case)](https://kit.zebracode.ir/case-converter/): تبدیل سریع حروف متن به حروف بزرگ (UPPERCASE)، کوچک (lowercase) و Title Case
+- [تبدیل اعداد فارسی، انگلیسی و عربی](https://kit.zebracode.ir/persian-number-converter/): تبدیل آنی تمام ارقام موجود در متن به اعداد فارسی (۰-۹)، انگلیسی (0-9) یا عربی
 
 ### اسناد و PDF
-> ادغام صفحات PDF و تبدیل تصاویر به یک فایل PDF در مرورگر
+> ادغام، جداسازی، چرخش، واترمارک و تبدیل تصاویر به PDF در مرورگر
 - [ادغام فایل‌های PDF](https://kit.zebracode.ir/pdf-merge/): ترکیب و چسباندن چند فایل PDF به یک سند واحد به صورت آفلاین در مرورگر
 - [تبدیل عکس به PDF](https://kit.zebracode.ir/images-to-pdf/): تبدیل یک یا چند تصویر JPG و PNG به یک فایل PDF منسجم برای چاپ و ارسال
+- [جدا کردن صفحات PDF](https://kit.zebracode.ir/pdf-split/): استخراج صفحات دلخواه از فایل PDF یا تقسیم تک‌تک صفحات با خروجی ZIP در مرورگر
+- [چرخش و حذف صفحات PDF](https://kit.zebracode.ir/pdf-rotate/): چرخاندن ۹۰ یا ۱۸۰ درجه صفحات PDF و حذف صفحات اضافی بدون آپلود فایل
+- [درج واترمارک روی PDF](https://kit.zebracode.ir/pdf-watermark/): افزودن متن واترمارک فارسی یا انگلیسی با کنترل شفافیت و زاویه روی تمام صفحات PDF
+
+### سلامت و تناسب اندام
+> محاسبه BMI، کالری روزانه، آب مصرفی بدن، گروه خونی و سن بارداری
+- [محاسبه سن بارداری و زایمان](https://kit.zebracode.ir/pregnancy-calculator/): تعیین هفته‌های بارداری و زمان تقریبی زایمان بر اساس تقویم شمسی
+- [محاسبه شاخص توده بدنی (BMI)](https://kit.zebracode.ir/bmi-calculator/): بررسی وضعیت تناسب اندام، کمبود یا اضافه وزن و وزن ایده‌آل
+- [محاسبه کالری روزانه (BMR / TDEE)](https://kit.zebracode.ir/calorie-calculator/): محاسبه کالری مصرفی بر اساس وزن، قد و میزان تحرک برای لاغری یا تثبیت
+- [محاسبه آب مصرفی روزانه بدن](https://kit.zebracode.ir/water-intake/): محاسبه لیتر و لیوان آب مورد نیاز روزانه بر اساس وزن، قد و میزان فعالیت ورزشی
+- [سازگاری گروه‌های خونی](https://kit.zebracode.ir/blood-type/): بررسی علمی سازگاری اهدا و دریافت خون و فاکتور Rh بین تمامی گروه‌ها
 
 ### کاربردی و روزمره
-> تولید بارکد، لینک واتساپ، BMI، کالری، قرعه‌کشی و رمز عبور
+> تولید QR و بارکد، لینک واتساپ، تشخیص پلاک خودرو، کد ملی، قرعه‌کشی و رمز عبور
 - [ساخت بارکد QR آنلاین](https://kit.zebracode.ir/qr-generator/): تولید رایگان QR Code برای لینک، وای‌فای، شماره تماس و متن دلخواه
 - [تولید بارکد میله‌ای (Barcode)](https://kit.zebracode.ir/barcode-generator/): ساخت بارکدهای استاندارد فروشگاهی Code 128 و EAN-13 با امکان دانلود SVG
 - [ساخت لینک چت مستقیم واتساپ](https://kit.zebracode.ir/whatsapp-link-generator/): ایجاد لینک شروع گفتگو در واتساپ بدون نیاز به ذخیره شماره در مخاطبین
 - [شمارنده بیو و کپشن شبکه‌های اجتماعی](https://kit.zebracode.ir/social-counter/): بررسی محدودیت طول کاراکتر بیو و کپشن اینستاگرام، توییتر و تلگرام
-- [محاسبه شاخص توده بدنی (BMI)](https://kit.zebracode.ir/bmi-calculator/): بررسی وضعیت تناسب اندام، کمبود یا اضافه وزن و وزن ایده‌آل
-- [محاسبه کالری روزانه (BMR / TDEE)](https://kit.zebracode.ir/calorie-calculator/): محاسبه کالری مصرفی بر اساس وزن، قد و میزان تحرک برای لاغری یا تثبیت
 - [ساخت رمز عبور قوی آنلاین](https://kit.zebracode.ir/password-generator/): تولید کلمه عبور غیرقابل حدس و مطمئن برای اینستاگرام، ایمیل و اکانت‌ها
 - [بررسی صحت کد ملی و کارت بانکی](https://kit.zebracode.ir/national-code/): اعتبارسنجی الگوریتمی کد ملی، تشخیص شهر و بررسی کارت شتاب با فرمول Luhn
 - [قرعه‌کشی و انتخاب تصادفی](https://kit.zebracode.ir/random-picker/): انتخاب رندوم برنده از بین لیست اسامی، شماره‌ها و شرکت‌کنندگان مسابقه
 - [شیر یا خط و پرتاب تاس آنلاین](https://kit.zebracode.ir/coin-dice/): ابزار شبیه‌ساز پرتاب سکه و تاس تصادفی برای بازی و تصمیم‌گیری سریع
-- [محاسبه آب مصرفی روزانه بدن](https://kit.zebracode.ir/water-intake/): محاسبه لیتر و لیوان آب مورد نیاز روزانه بر اساس وزن، قد و میزان فعالیت ورزشی
-- [سازگاری گروه‌های خونی](https://kit.zebracode.ir/blood-type/): بررسی علمی سازگاری اهدا و دریافت خون و فاکتور Rh بین تمامی گروه‌ها
 - [تولید عدد تصادفی آنلاین](https://kit.zebracode.ir/random-number/): تولید سریع اعداد رندوم در بازه دلخواه بدون تکرار برای قرعه‌کشی و بازی
+- [تشخیص شهر از روی کد پلاک ایران](https://kit.zebracode.ir/iran-plate-lookup/): جستجوی سریع کد دو رقمی پلاک خودروهای ایران و مشاهده استان و شهر مربوطه
+- [محاسبه مصرف سوخت خودرو و هزینه سفر](https://kit.zebracode.ir/fuel-consumption/): محاسبه میزان مصرف بنزین در هر ۱۰۰ کیلومتر و برآورد هزینه سوخت سفر
 
 ## English Tools
 ### Image & Graphics
@@ -90,6 +107,8 @@
 - [Image Format Converter](https://kit.zebracode.ir/en/image-converter/): Convert images between JPG, PNG, WebP, AVIF, and ICO locally in your browser.
 - [Blur & Pixelate Image](https://kit.zebracode.ir/en/image-blur/): Censor sensitive information or blur faces in photos and screenshots privately.
 - [Image Color Picker & Eyedropper](https://kit.zebracode.ir/en/color-picker-image/): Extract HEX and RGB color codes from any uploaded photo using an interactive eyedropper.
+- [Online Image Cropper](https://kit.zebracode.ir/en/image-crop/): Crop images to 1:1, 4:5, 16:9, 9:16, or 3:4 ID photo aspect ratios locally in your browser.
+- [Image Text Watermark Tool](https://kit.zebracode.ir/en/image-watermark/): Add customizable text or tiled watermarks to photos privately with zero server uploads.
 
 ### Table & Data
 > Online table builder, HTML table to Excel, CSV viewer and Markdown
@@ -112,13 +131,18 @@
 - [Comprehensive Unit Converter](https://kit.zebracode.ir/en/unit-converter/): Convert length, weight, temperature, area, volume, and data storage units instantly.
 - [Toman to Rial Converter](https://kit.zebracode.ir/en/toman-rial-converter/): Quickly convert between Iranian Toman and Rial currency amounts with digit formatting.
 - [Interest-Free Loan Calculator](https://kit.zebracode.ir/en/gharzolhasaneh-loan/): Calculate annual 4% administrative fee installments for interest-free loans.
+- [Rent & Deposit (Mortgage) Converter](https://kit.zebracode.ir/en/rent-mortgage-converter/): Convert between security deposit and monthly rent with customizable market conversion rates.
+- [Cheque Average Maturity Calculator](https://kit.zebracode.ir/en/cheque-maturity/): Calculate weighted average maturity date across multiple cheques with different amounts and dates.
+- [Iran Bank Card & IBAN Validator](https://kit.zebracode.ir/en/iran-bank-card/): Validate 16-digit Shetab cards (Luhn), 24-digit Iranian IBANs (Mod-97), and identify issuing banks.
+- [VAT Calculator (Add & Extract)](https://kit.zebracode.ir/en/vat-calculator/): Instantly add VAT to a net price or extract VAT from a gross invoice total with preset or custom rates.
+- [Compound Interest Calculator](https://kit.zebracode.ir/en/compound-interest/): Project investment growth with compound interest, monthly additions, and a year-by-year breakdown.
+- [GPA Calculator (0-20 & 4.0 Scale)](https://kit.zebracode.ir/en/gpa-calculator/): Calculate weighted university or school GPA across courses with custom credit units.
 
 ### Date & Time
 > Calendar conversion, exact age calculator, date difference and pregnancy
 - [Exact Age Calculator](https://kit.zebracode.ir/en/age-calculator/): Calculate your exact age in years, months, days, hours, and find out your next birthday countdown.
 - [Calendar & Date Converter](https://kit.zebracode.ir/en/date-converter/): Convert dates between Gregorian, Solar Hijri (Jalali), and Islamic Lunar calendars.
 - [Date Difference Calculator](https://kit.zebracode.ir/en/date-diff/): Calculate exact days, weeks, and months between two calendar dates.
-- [Pregnancy Due Date Calculator](https://kit.zebracode.ir/en/pregnancy-calculator/): Calculate estimated due date, gestational age, and fetal development milestones.
 - [Online Stopwatch & Interval Timer](https://kit.zebracode.ir/en/timer-stopwatch/): Digital stopwatch with lap times, countdown timer, and audible alert sounds.
 - [World Clock & Time Zone Converter](https://kit.zebracode.ir/en/world-clock/): Compare live times across global cities, UTC, Tehran, London, New York, and Tokyo.
 
@@ -132,24 +156,34 @@
 - [Finglish to Persian Converter](https://kit.zebracode.ir/en/finglish-converter/): Convert Latin Finglish (Pinglish) writing into proper Persian script.
 - [Lorem Ipsum Dummy Text Generator](https://kit.zebracode.ir/en/lorem-generator/): Generate placeholder text in Persian and English by paragraphs, words, or sentences.
 - [Text Case Converter](https://kit.zebracode.ir/en/case-converter/): Convert text between UPPERCASE, lowercase, Title Case, Sentence case, and camelCase.
+- [Persian, English & Arabic Digit Converter](https://kit.zebracode.ir/en/persian-number-converter/): Convert all numerals in any text between Persian, English, and Arabic digits in one click.
 
 ### Documents & PDF
-> Merge PDF documents and convert images to PDF directly in your browser
+> Merge, split, rotate, watermark PDFs and convert images to PDF in your browser
 - [Merge PDF Files](https://kit.zebracode.ir/en/pdf-merge/): Combine multiple PDF documents into one single file with drag-and-drop page sorting.
 - [Images to PDF Converter](https://kit.zebracode.ir/en/images-to-pdf/): Convert multiple JPG and PNG images into a clean, unified PDF document.
+- [Split PDF Pages Online](https://kit.zebracode.ir/en/pdf-split/): Extract custom page ranges or split every page of a PDF into a ZIP archive locally in your browser.
+- [Rotate & Delete PDF Pages](https://kit.zebracode.ir/en/pdf-rotate/): Rotate individual or all PDF pages by 90°/180° and remove unwanted pages privately in your browser.
+- [Add Watermark to PDF](https://kit.zebracode.ir/en/pdf-watermark/): Stamp custom text watermarks with opacity, color, and angle controls across all PDF pages locally.
+
+### Health & Fitness
+> BMI, daily calories, water intake, blood type compatibility and pregnancy calculator
+- [Pregnancy Due Date Calculator](https://kit.zebracode.ir/en/pregnancy-calculator/): Calculate estimated due date, gestational age, and fetal development milestones.
+- [BMI Body Mass Index Calculator](https://kit.zebracode.ir/en/bmi-calculator/): Calculate Body Mass Index (BMI), ideal weight range, and nutritional status categories.
+- [Daily Calorie & BMR Calculator](https://kit.zebracode.ir/en/calorie-calculator/): Calculate Basal Metabolic Rate (BMR) and daily calorie intake for weight loss or gain.
+- [Daily Water Intake Calculator](https://kit.zebracode.ir/en/water-intake/): Calculate recommended daily water intake based on body weight and activity levels.
+- [Blood Type Compatibility Checker](https://kit.zebracode.ir/en/blood-type/): Check blood type compatibility for blood donations, transfusions, and inheritance.
 
 ### Daily & Lifestyle
-> QR generator, WhatsApp link, BMI, calories, random picker and password generator
+> QR & barcode generator, WhatsApp link, license plate lookup, random picker and passwords
 - [QR Code Generator](https://kit.zebracode.ir/en/qr-generator/): Create custom QR codes for URLs, WiFi passwords, vCards, text, and WhatsApp with colors.
 - [Barcode Generator](https://kit.zebracode.ir/en/barcode-generator/): Generate standard Code128, EAN-13, UPC, and Code39 barcodes for products and labels.
 - [WhatsApp Direct Chat Link](https://kit.zebracode.ir/en/whatsapp-link-generator/): Create instant WhatsApp chat links with pre-filled messages without saving contacts.
 - [Social Media Character Counter](https://kit.zebracode.ir/en/social-counter/): Check character limits for X (Twitter), Instagram captions, LinkedIn, and SMS.
-- [BMI Body Mass Index Calculator](https://kit.zebracode.ir/en/bmi-calculator/): Calculate Body Mass Index (BMI), ideal weight range, and nutritional status categories.
-- [Daily Calorie & BMR Calculator](https://kit.zebracode.ir/en/calorie-calculator/): Calculate Basal Metabolic Rate (BMR) and daily calorie intake for weight loss or gain.
 - [Secure Password Generator](https://kit.zebracode.ir/en/password-generator/): Generate strong, uncrackable random passwords with symbols, numbers, and custom length.
 - [National ID Validator & Generator](https://kit.zebracode.ir/en/national-code/): Validate and check checksum algorithms for Iranian National ID numbers.
 - [Random Item Picker & Raffle](https://kit.zebracode.ir/en/random-picker/): Pick a random winner from a list of names, items, or raffle entries fairly.
 - [Coin Flipper & Dice Roller](https://kit.zebracode.ir/en/coin-dice/): Flip virtual coins (Heads or Tails) and roll 6-sided dice with sound and physics.
-- [Daily Water Intake Calculator](https://kit.zebracode.ir/en/water-intake/): Calculate recommended daily water intake based on body weight and activity levels.
-- [Blood Type Compatibility Checker](https://kit.zebracode.ir/en/blood-type/): Check blood type compatibility for blood donations, transfusions, and inheritance.
 - [Random Number Generator](https://kit.zebracode.ir/en/random-number/): Generate cryptographically random numbers within a custom minimum and maximum range.
+- [Iran License Plate City Lookup](https://kit.zebracode.ir/en/iran-plate-lookup/): Look up Iranian 2-digit vehicle license plate codes by number, city, or province instantly.
+- [Fuel Consumption & Trip Cost Calculator](https://kit.zebracode.ir/en/fuel-consumption/): Calculate car fuel economy in L/100km, km/L, and estimate total trip fuel cost.

@@ -7,7 +7,7 @@ export interface Tool {
   slug: string;
   title: string;
   shortDescription: string;
-  category: 'calc' | 'datetime' | 'text' | 'daily' | 'image' | 'pdf' | 'table';
+  category: 'calc' | 'datetime' | 'text' | 'daily' | 'image' | 'pdf' | 'table' | 'health';
   icon: string;
   badge?: string;
   howTo?: string[];
@@ -16,7 +16,7 @@ export interface Tool {
 }
 
 export interface Category {
-  id: 'calc' | 'datetime' | 'text' | 'daily' | 'image' | 'pdf' | 'table';
+  id: 'calc' | 'datetime' | 'text' | 'daily' | 'image' | 'pdf' | 'table' | 'health';
   title: string;
   description: string;
   icon: string;
@@ -56,13 +56,19 @@ export const CATEGORIES: Category[] = [
   {
     id: 'pdf',
     title: 'اسناد و PDF',
-    description: 'ادغام صفحات PDF و تبدیل تصاویر به یک فایل PDF در مرورگر',
+    description: 'ادغام، جداسازی، چرخش، واترمارک و تبدیل تصاویر به PDF در مرورگر',
     icon: 'FileCode2',
+  },
+  {
+    id: 'health',
+    title: 'سلامت و تناسب اندام',
+    description: 'محاسبه BMI، کالری روزانه، آب مصرفی بدن، گروه خونی و سن بارداری',
+    icon: 'HeartPulse',
   },
   {
     id: 'daily',
     title: 'کاربردی و روزمره',
-    description: 'تولید بارکد، لینک واتساپ، BMI، کالری، قرعه‌کشی و رمز عبور',
+    description: 'تولید QR و بارکد، لینک واتساپ، تشخیص پلاک خودرو، کد ملی، قرعه‌کشی و رمز عبور',
     icon: 'Wrench',
   },
 ];
@@ -196,7 +202,7 @@ export const TOOLS: Tool[] = [
     slug: 'pregnancy-calculator',
     title: 'محاسبه سن بارداری و زایمان',
     shortDescription: 'تعیین هفته‌های بارداری و زمان تقریبی زایمان بر اساس تقویم شمسی',
-    category: 'datetime',
+    category: 'health',
     icon: 'Baby',
     badge: 'سلامت',
   },
@@ -297,14 +303,14 @@ export const TOOLS: Tool[] = [
     slug: 'bmi-calculator',
     title: 'محاسبه شاخص توده بدنی (BMI)',
     shortDescription: 'بررسی وضعیت تناسب اندام، کمبود یا اضافه وزن و وزن ایده‌آل',
-    category: 'daily',
+    category: 'health',
     icon: 'Activity',
   },
   {
     slug: 'calorie-calculator',
     title: 'محاسبه کالری روزانه (BMR / TDEE)',
     shortDescription: 'محاسبه کالری مصرفی بر اساس وزن، قد و میزان تحرک برای لاغری یا تثبیت',
-    category: 'daily',
+    category: 'health',
     icon: 'Flame',
   },
   {
@@ -432,7 +438,7 @@ export const TOOLS: Tool[] = [
     slug: 'water-intake',
     title: 'محاسبه آب مصرفی روزانه بدن',
     shortDescription: 'محاسبه لیتر و لیوان آب مورد نیاز روزانه بر اساس وزن، قد و میزان فعالیت ورزشی',
-    category: 'daily',
+    category: 'health',
     icon: 'Droplets',
     badge: 'سلامت',
   },
@@ -440,7 +446,7 @@ export const TOOLS: Tool[] = [
     slug: 'blood-type',
     title: 'سازگاری گروه‌های خونی',
     shortDescription: 'بررسی علمی سازگاری اهدا و دریافت خون و فاکتور Rh بین تمامی گروه‌ها',
-    category: 'daily',
+    category: 'health',
     icon: 'HeartPulse',
   },
   {
@@ -456,6 +462,114 @@ export const TOOLS: Tool[] = [
     shortDescription: 'قطره‌چکان آنلاین و شناسایی کدهای رنگی HEX و RGB از هر نقطه تصویر',
     category: 'image',
     icon: 'Pipette',
+  },
+
+  // --- ابزارهای جدید PDF، مالی، تصویر و روزمره ---
+  {
+    slug: 'pdf-split',
+    title: 'جدا کردن صفحات PDF',
+    shortDescription: 'استخراج صفحات دلخواه از فایل PDF یا تقسیم تک‌تک صفحات با خروجی ZIP در مرورگر',
+    category: 'pdf',
+    icon: 'Scissors',
+    badge: 'جدید',
+  },
+  {
+    slug: 'pdf-rotate',
+    title: 'چرخش و حذف صفحات PDF',
+    shortDescription: 'چرخاندن ۹۰ یا ۱۸۰ درجه صفحات PDF و حذف صفحات اضافی بدون آپلود فایل',
+    category: 'pdf',
+    icon: 'RotateCw',
+    badge: 'جدید',
+  },
+  {
+    slug: 'pdf-watermark',
+    title: 'درج واترمارک روی PDF',
+    shortDescription: 'افزودن متن واترمارک فارسی یا انگلیسی با کنترل شفافیت و زاویه روی تمام صفحات PDF',
+    category: 'pdf',
+    icon: 'Stamp',
+    badge: 'جدید',
+  },
+  {
+    slug: 'rent-mortgage-converter',
+    title: 'تبدیل رهن و اجاره به هم',
+    shortDescription: 'محاسبه سریع تبدیل ودیعه به اجاره ماهانه، رهن کامل و اجاره کامل با نرخ دلخواه',
+    category: 'calc',
+    icon: 'Home',
+    badge: 'پربازدید',
+  },
+  {
+    slug: 'cheque-maturity',
+    title: 'رأس‌گیری چک (میانگین تاریخ چک‌ها)',
+    shortDescription: 'محاسبه دقیق تاریخ رأس چند چک با مبالغ و سررسیدهای مختلف در تقویم شمسی',
+    category: 'calc',
+    icon: 'CalendarCheck',
+    badge: 'جدید',
+  },
+  {
+    slug: 'iran-bank-card',
+    title: 'اعتبارسنجی شماره کارت و شبا (IBAN)',
+    shortDescription: 'بررسی صحت شماره کارت ۱۶ رقمی، شبا ۲۴ رقمی و تشخیص خودکار نام بانک ایرانی',
+    category: 'calc',
+    icon: 'Landmark',
+    badge: 'جدید',
+  },
+  {
+    slug: 'vat-calculator',
+    title: 'محاسبه مالیات بر ارزش افزوده (VAT)',
+    shortDescription: 'افزودن یا استخراج سریع مالیات بر ارزش افزوده ۱۰٪ (یا نرخ دلخواه) از مبلغ فاکتور',
+    category: 'calc',
+    icon: 'Percent',
+  },
+  {
+    slug: 'compound-interest',
+    title: 'محاسبه سود مرکب و رشد سرمایه',
+    shortDescription: 'شبیه‌سازی رشد سرمایه‌گذاری با سود مرکب و واریز ماهانه به همراه جدول سالانه',
+    category: 'calc',
+    icon: 'TrendingUp',
+  },
+  {
+    slug: 'gpa-calculator',
+    title: 'محاسبه معدل دانشگاه و مدرسه',
+    shortDescription: 'محاسبه دقیق معدل وزنی کل (سیستم ۲۰ و ۴.۰) بر اساس نمرات و تعداد واحد دروس',
+    category: 'calc',
+    icon: 'GraduationCap',
+  },
+  {
+    slug: 'image-crop',
+    title: 'برش عکس (اینستاگرام و ۳×۴ پرسنلی)',
+    shortDescription: 'برش سریع تصویر با نسبت‌های آماده ۱:۱، ۴:۵، ۱۶:۹، ۹:۱۶ و سایز پرسنلی ۳×۴',
+    category: 'image',
+    icon: 'Crop',
+    badge: 'جدید',
+  },
+  {
+    slug: 'image-watermark',
+    title: 'درج واترمارک متنی روی عکس',
+    shortDescription: 'افزودن متن یا آیدی روی تصاویر به صورت تکی یا تکرار مورب بدون آپلود به سرور',
+    category: 'image',
+    icon: 'Stamp',
+  },
+  {
+    slug: 'iran-plate-lookup',
+    title: 'تشخیص شهر از روی کد پلاک ایران',
+    shortDescription: 'جستجوی سریع کد دو رقمی پلاک خودروهای ایران و مشاهده استان و شهر مربوطه',
+    category: 'daily',
+    icon: 'Car',
+    badge: 'جدید',
+  },
+  {
+    slug: 'persian-number-converter',
+    title: 'تبدیل اعداد فارسی، انگلیسی و عربی',
+    shortDescription: 'تبدیل آنی تمام ارقام موجود در متن به اعداد فارسی (۰-۹)، انگلیسی (0-9) یا عربی',
+    category: 'text',
+    icon: 'ArrowLeftRight',
+  },
+  {
+    slug: 'fuel-consumption',
+    title: 'محاسبه مصرف سوخت خودرو و هزینه سفر',
+    shortDescription: 'محاسبه میزان مصرف بنزین در هر ۱۰۰ کیلومتر و برآورد هزینه سوخت سفر',
+    category: 'daily',
+    icon: 'Fuel',
   },
 ];
 

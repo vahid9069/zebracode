@@ -1,5 +1,5 @@
 # ZebraCode Kit — Complete Bilingual AI Reference (llms-full.txt)
-> Official machine-readable directory of all 51 client-side tools on ZebraCode Kit (https://kit.zebracode.ir/), part of the ZebraCode ecosystem (https://zebracode.ir/ and https://blog.zebracode.ir/).
+> Official machine-readable directory of all 65 client-side tools on ZebraCode Kit (https://kit.zebracode.ir/), part of the ZebraCode ecosystem (https://zebracode.ir/ and https://blog.zebracode.ir/).
 
 ## Online Image Compressor (فشرده‌ساز آنلاین عکس)
 - Slug: `image-compressor`
@@ -163,7 +163,7 @@
 
 ## Pregnancy Due Date Calculator (محاسبه سن بارداری و زایمان)
 - Slug: `pregnancy-calculator`
-- Category: Date & Time (datetime)
+- Category: Health & Fitness (health)
 - Persian URL: https://kit.zebracode.ir/pregnancy-calculator/
 - English URL: https://kit.zebracode.ir/en/pregnancy-calculator/
 - Summary (EN): Calculate estimated due date, gestational age, and fetal development milestones.
@@ -293,7 +293,7 @@
 
 ## BMI Body Mass Index Calculator (محاسبه شاخص توده بدنی (BMI))
 - Slug: `bmi-calculator`
-- Category: Daily & Lifestyle (daily)
+- Category: Health & Fitness (health)
 - Persian URL: https://kit.zebracode.ir/bmi-calculator/
 - English URL: https://kit.zebracode.ir/en/bmi-calculator/
 - Summary (EN): Calculate Body Mass Index (BMI), ideal weight range, and nutritional status categories.
@@ -303,7 +303,7 @@
 
 ## Daily Calorie & BMR Calculator (محاسبه کالری روزانه (BMR / TDEE))
 - Slug: `calorie-calculator`
-- Category: Daily & Lifestyle (daily)
+- Category: Health & Fitness (health)
 - Persian URL: https://kit.zebracode.ir/calorie-calculator/
 - English URL: https://kit.zebracode.ir/en/calorie-calculator/
 - Summary (EN): Calculate Basal Metabolic Rate (BMR) and daily calorie intake for weight loss or gain.
@@ -473,7 +473,7 @@
 
 ## Daily Water Intake Calculator (محاسبه آب مصرفی روزانه بدن)
 - Slug: `water-intake`
-- Category: Daily & Lifestyle (daily)
+- Category: Health & Fitness (health)
 - Persian URL: https://kit.zebracode.ir/water-intake/
 - English URL: https://kit.zebracode.ir/en/water-intake/
 - Summary (EN): Calculate recommended daily water intake based on body weight and activity levels.
@@ -483,7 +483,7 @@
 
 ## Blood Type Compatibility Checker (سازگاری گروه‌های خونی)
 - Slug: `blood-type`
-- Category: Daily & Lifestyle (daily)
+- Category: Health & Fitness (health)
 - Persian URL: https://kit.zebracode.ir/blood-type/
 - English URL: https://kit.zebracode.ir/en/blood-type/
 - Summary (EN): Check blood type compatibility for blood donations, transfusions, and inheritance.
@@ -508,5 +508,145 @@
 - English URL: https://kit.zebracode.ir/en/color-picker-image/
 - Summary (EN): Extract HEX and RGB color codes from any uploaded photo using an interactive eyedropper.
 - Summary (FA): قطره‌چکان آنلاین و شناسایی کدهای رنگی HEX و RGB از هر نقطه تصویر
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
+---
+
+## Split PDF Pages Online (جدا کردن صفحات PDF)
+- Slug: `pdf-split`
+- Category: Documents & PDF (pdf)
+- Persian URL: https://kit.zebracode.ir/pdf-split/
+- English URL: https://kit.zebracode.ir/en/pdf-split/
+- Summary (EN): Extract custom page ranges or split every page of a PDF into a ZIP archive locally in your browser.
+- Summary (FA): استخراج صفحات دلخواه از فایل PDF یا تقسیم تک‌تک صفحات با خروجی ZIP در مرورگر
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
+---
+
+## Rotate & Delete PDF Pages (چرخش و حذف صفحات PDF)
+- Slug: `pdf-rotate`
+- Category: Documents & PDF (pdf)
+- Persian URL: https://kit.zebracode.ir/pdf-rotate/
+- English URL: https://kit.zebracode.ir/en/pdf-rotate/
+- Summary (EN): Rotate individual or all PDF pages by 90°/180° and remove unwanted pages privately in your browser.
+- Summary (FA): چرخاندن ۹۰ یا ۱۸۰ درجه صفحات PDF و حذف صفحات اضافی بدون آپلود فایل
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
+---
+
+## Add Watermark to PDF (درج واترمارک روی PDF)
+- Slug: `pdf-watermark`
+- Category: Documents & PDF (pdf)
+- Persian URL: https://kit.zebracode.ir/pdf-watermark/
+- English URL: https://kit.zebracode.ir/en/pdf-watermark/
+- Summary (EN): Stamp custom text watermarks with opacity, color, and angle controls across all PDF pages locally.
+- Summary (FA): افزودن متن واترمارک فارسی یا انگلیسی با کنترل شفافیت و زاویه روی تمام صفحات PDF
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
+---
+
+## Rent & Deposit (Mortgage) Converter (تبدیل رهن و اجاره به هم)
+- Slug: `rent-mortgage-converter`
+- Category: Calculators & Finance (calc)
+- Persian URL: https://kit.zebracode.ir/rent-mortgage-converter/
+- English URL: https://kit.zebracode.ir/en/rent-mortgage-converter/
+- Summary (EN): Convert between security deposit and monthly rent with customizable market conversion rates.
+- Summary (FA): محاسبه سریع تبدیل ودیعه به اجاره ماهانه، رهن کامل و اجاره کامل با نرخ دلخواه
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
+---
+
+## Cheque Average Maturity Calculator (رأس‌گیری چک (میانگین تاریخ چک‌ها))
+- Slug: `cheque-maturity`
+- Category: Calculators & Finance (calc)
+- Persian URL: https://kit.zebracode.ir/cheque-maturity/
+- English URL: https://kit.zebracode.ir/en/cheque-maturity/
+- Summary (EN): Calculate weighted average maturity date across multiple cheques with different amounts and dates.
+- Summary (FA): محاسبه دقیق تاریخ رأس چند چک با مبالغ و سررسیدهای مختلف در تقویم شمسی
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
+---
+
+## Iran Bank Card & IBAN Validator (اعتبارسنجی شماره کارت و شبا (IBAN))
+- Slug: `iran-bank-card`
+- Category: Calculators & Finance (calc)
+- Persian URL: https://kit.zebracode.ir/iran-bank-card/
+- English URL: https://kit.zebracode.ir/en/iran-bank-card/
+- Summary (EN): Validate 16-digit Shetab cards (Luhn), 24-digit Iranian IBANs (Mod-97), and identify issuing banks.
+- Summary (FA): بررسی صحت شماره کارت ۱۶ رقمی، شبا ۲۴ رقمی و تشخیص خودکار نام بانک ایرانی
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
+---
+
+## VAT Calculator (Add & Extract) (محاسبه مالیات بر ارزش افزوده (VAT))
+- Slug: `vat-calculator`
+- Category: Calculators & Finance (calc)
+- Persian URL: https://kit.zebracode.ir/vat-calculator/
+- English URL: https://kit.zebracode.ir/en/vat-calculator/
+- Summary (EN): Instantly add VAT to a net price or extract VAT from a gross invoice total with preset or custom rates.
+- Summary (FA): افزودن یا استخراج سریع مالیات بر ارزش افزوده ۱۰٪ (یا نرخ دلخواه) از مبلغ فاکتور
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
+---
+
+## Compound Interest Calculator (محاسبه سود مرکب و رشد سرمایه)
+- Slug: `compound-interest`
+- Category: Calculators & Finance (calc)
+- Persian URL: https://kit.zebracode.ir/compound-interest/
+- English URL: https://kit.zebracode.ir/en/compound-interest/
+- Summary (EN): Project investment growth with compound interest, monthly additions, and a year-by-year breakdown.
+- Summary (FA): شبیه‌سازی رشد سرمایه‌گذاری با سود مرکب و واریز ماهانه به همراه جدول سالانه
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
+---
+
+## GPA Calculator (0-20 & 4.0 Scale) (محاسبه معدل دانشگاه و مدرسه)
+- Slug: `gpa-calculator`
+- Category: Calculators & Finance (calc)
+- Persian URL: https://kit.zebracode.ir/gpa-calculator/
+- English URL: https://kit.zebracode.ir/en/gpa-calculator/
+- Summary (EN): Calculate weighted university or school GPA across courses with custom credit units.
+- Summary (FA): محاسبه دقیق معدل وزنی کل (سیستم ۲۰ و ۴.۰) بر اساس نمرات و تعداد واحد دروس
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
+---
+
+## Online Image Cropper (برش عکس (اینستاگرام و ۳×۴ پرسنلی))
+- Slug: `image-crop`
+- Category: Image & Graphics (image)
+- Persian URL: https://kit.zebracode.ir/image-crop/
+- English URL: https://kit.zebracode.ir/en/image-crop/
+- Summary (EN): Crop images to 1:1, 4:5, 16:9, 9:16, or 3:4 ID photo aspect ratios locally in your browser.
+- Summary (FA): برش سریع تصویر با نسبت‌های آماده ۱:۱، ۴:۵، ۱۶:۹، ۹:۱۶ و سایز پرسنلی ۳×۴
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
+---
+
+## Image Text Watermark Tool (درج واترمارک متنی روی عکس)
+- Slug: `image-watermark`
+- Category: Image & Graphics (image)
+- Persian URL: https://kit.zebracode.ir/image-watermark/
+- English URL: https://kit.zebracode.ir/en/image-watermark/
+- Summary (EN): Add customizable text or tiled watermarks to photos privately with zero server uploads.
+- Summary (FA): افزودن متن یا آیدی روی تصاویر به صورت تکی یا تکرار مورب بدون آپلود به سرور
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
+---
+
+## Iran License Plate City Lookup (تشخیص شهر از روی کد پلاک ایران)
+- Slug: `iran-plate-lookup`
+- Category: Daily & Lifestyle (daily)
+- Persian URL: https://kit.zebracode.ir/iran-plate-lookup/
+- English URL: https://kit.zebracode.ir/en/iran-plate-lookup/
+- Summary (EN): Look up Iranian 2-digit vehicle license plate codes by number, city, or province instantly.
+- Summary (FA): جستجوی سریع کد دو رقمی پلاک خودروهای ایران و مشاهده استان و شهر مربوطه
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
+---
+
+## Persian, English & Arabic Digit Converter (تبدیل اعداد فارسی، انگلیسی و عربی)
+- Slug: `persian-number-converter`
+- Category: Text & Writing (text)
+- Persian URL: https://kit.zebracode.ir/persian-number-converter/
+- English URL: https://kit.zebracode.ir/en/persian-number-converter/
+- Summary (EN): Convert all numerals in any text between Persian, English, and Arabic digits in one click.
+- Summary (FA): تبدیل آنی تمام ارقام موجود در متن به اعداد فارسی (۰-۹)، انگلیسی (0-9) یا عربی
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
+---
+
+## Fuel Consumption & Trip Cost Calculator (محاسبه مصرف سوخت خودرو و هزینه سفر)
+- Slug: `fuel-consumption`
+- Category: Daily & Lifestyle (daily)
+- Persian URL: https://kit.zebracode.ir/fuel-consumption/
+- English URL: https://kit.zebracode.ir/en/fuel-consumption/
+- Summary (EN): Calculate car fuel economy in L/100km, km/L, and estimate total trip fuel cost.
+- Summary (FA): محاسبه میزان مصرف بنزین در هر ۱۰۰ کیلومتر و برآورد هزینه سوخت سفر
 - Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---
