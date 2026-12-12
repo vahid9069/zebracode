@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ChevronLeft } from 'lucide-react';
-import { getCategories, getPostsByCategory } from '@/lib/repository';
-import { absoluteUrl, categoryPath, formatNumber } from '@/lib/site';
+import { getCategories, getPostSummaries } from '@/lib/repository';
+import { absoluteUrl, categoryPath, findCategoryBySlug, formatNumber, slugsMatch } from '@/lib/site';
 import ArticleCatalog from '@/components/ArticleCatalog';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         decodedSlug = decodeURIComponent(slug);
     } catch {}
     const categories = await getCategories();
-    const category = categories.find((item) => item.slug === decodedSlug || item.slug === slug || encodeURIComponent(item.slug) === slug);
+    const category = findCategoryBySlug(categories, decodedSlug) || findCategoryBySlug(categories, slug);
     if (!category) notFound();
     return {
         title: category.name,
@@ -60,10 +60,14 @@ export default async function CategoryPage({ params }: Props) {
     try {
         decodedSlug = decodeURIComponent(slug);
     } catch {}
-    const categories = await getCategories();
-    const category = categories.find((item) => item.slug === decodedSlug || item.slug === slug || encodeURIComponent(item.slug) === slug);
+    const [categories, allPosts] = await Promise.all([getCategories(), getPostSummaries()]);
+    const category = findCategoryBySlug(categories, decodedSlug) || findCategoryBySlug(categories, slug);
     if (!category) notFound();
-    const posts = await getPostsByCategory(category.slug);
+    const posts = allPosts.filter((post) => slugsMatch(post.category, category.slug));
+    const categoryCounts: Record<string, number> = {};
+    for (const cat of categories) {
+        categoryCounts[cat.slug] = allPosts.filter((post) => slugsMatch(post.category, cat.slug)).length;
+    }
 
     return (
         <div className="zc-container zc-category-page">
@@ -84,7 +88,13 @@ export default async function CategoryPage({ params }: Props) {
                     {formatNumber(posts.length)} مقاله
                 </span>
             </header>
-            <ArticleCatalog initialPosts={posts} categories={categories} initialCategory={category.slug} />
+            <ArticleCatalog
+                initialPosts={posts}
+                categories={categories}
+                initialCategory={category.slug}
+                categoryCounts={categoryCounts}
+                totalPostsCount={allPosts.length}
+            />
             <div className="zc-category-return">
                 <Link href="/" className="zc-text-link">
                     دیدن همه موضوعات و مقاله‌ها <ChevronLeft size={16} aria-hidden="true" />

@@ -12,7 +12,7 @@ import ArticleAudioPlayer from '@/components/ArticleAudioPlayer';
 import ArticleEngagementBar from '@/components/ArticleEngagementBar';
 import GoogleFollowBadge from '@/components/GoogleFollowBadge';
 import { AdBanner } from '@/components/AdBanner';
-import { absoluteUrl, categoryPath, formatDate, formatNumber, getToolUrl, postPath } from '@/lib/site';
+import { absoluteUrl, categoryPath, findCategoryBySlug, formatDate, formatNumber, getToolUrl, postPath } from '@/lib/site';
 import type { ArticleBlock, Category, InlineToken, Post, PostSummary } from '@/lib/types';
 
 interface ArticleReaderProps {
@@ -97,7 +97,7 @@ function ArticleContentBlock({ block }: { block: ArticleBlock }) {
 }
 
 export default function ArticleReader({ post, categories, related, commentsApiBase, prevPost, nextPost }: ArticleReaderProps) {
-    const category = categories.find((item) => item.slug === post.category);
+    const category = findCategoryBySlug(categories, post.category);
     const hasContents = post.blocks.some((block) => block.type === 'heading') || post.faq.length > 0 || post.references.length > 0;
 
     return (

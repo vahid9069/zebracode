@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
-import { getPostSummaries, getSiteBranding } from '@/lib/repository';
-import { absoluteUrl, BLOG_BASE_PATH, site } from '@/lib/site';
+import { getCategories, getPostSummaries, getSiteBranding } from '@/lib/repository';
+import { absoluteUrl, BLOG_BASE_PATH, site, slugsMatch } from '@/lib/site';
 import './globals.css';
 
 // Reuse the project's existing local Persian font; Next bundles it into this app's own assets.
@@ -39,15 +39,19 @@ export async function generateMetadata(): Promise<Metadata> {
 const initializeTheme = `(function(){try{var p=localStorage.getItem('zebracode-blog-theme');document.documentElement.dataset.theme=(p==='dark'||(!p&&matchMedia('(prefers-color-scheme: dark)').matches))?'dark':'light'}catch(e){}})()`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-    const [branding, summaries] = await Promise.all([getSiteBranding(), getPostSummaries()]);
+    const [branding, summaries, rawCategories] = await Promise.all([getSiteBranding(), getPostSummaries(), getCategories()]);
     const savedPostsIndex = summaries.map((p) => ({ slug: p.slug, title: p.title }));
+    const categoriesWithCounts = rawCategories.map((cat) => ({
+        ...cat,
+        count: summaries.filter((post) => slugsMatch(post.category, cat.slug)).length,
+    }));
     return <html lang="fa" dir="rtl" suppressHydrationWarning className={persian.variable}>
         <head><script dangerouslySetInnerHTML={{ __html: initializeTheme }} /></head>
         <body>
             <a className="skip-link" href="#main-content">رفتن به محتوای اصلی</a>
-            <SiteHeader logoUrl={branding.logoUrl} savedPostsIndex={savedPostsIndex} />
+            <SiteHeader logoUrl={branding.logoUrl} savedPostsIndex={savedPostsIndex} categories={categoriesWithCounts} />
             <main id="main-content" tabIndex={-1}>{children}</main>
-            <SiteFooter logoUrl={branding.logoUrl} socialLinks={branding.socialLinks} />
+            <SiteFooter logoUrl={branding.logoUrl} socialLinks={branding.socialLinks} categories={categoriesWithCounts} />
         </body>
     </html>;
 }

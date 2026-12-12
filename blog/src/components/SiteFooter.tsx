@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { ArrowUpLeft, ArrowUpRight, Github } from 'lucide-react';
-import { categories } from '@/content/categories';
-import { BLOG_BASE_PATH, site } from '@/lib/site';
-import type { SiteSocialLinks } from '@/lib/types';
+import { categories as fallbackCategories } from '@/content/categories';
+import { BLOG_BASE_PATH, categoryPath, site } from '@/lib/site';
+import type { Category, SiteSocialLinks } from '@/lib/types';
 
 function TelegramIcon({ size = 16, className = '' }: { size?: number; className?: string }) {
     return (
@@ -50,7 +50,8 @@ function RubikaIcon({ size = 16, className = '' }: { size?: number; className?: 
     );
 }
 
-export default function SiteFooter({ logoUrl, socialLinks }: { logoUrl?: string; socialLinks?: SiteSocialLinks }) {
+export default function SiteFooter({ logoUrl, socialLinks, categories }: { logoUrl?: string; socialLinks?: SiteSocialLinks; categories?: Category[] }) {
+    const activeCategories = categories && categories.length > 0 ? categories : fallbackCategories;
     const socials = [
         { key: 'telegram', label: 'تلگرام', url: socialLinks?.telegram, icon: TelegramIcon },
         { key: 'bale', label: 'بله', url: socialLinks?.bale, icon: BaleIcon },
@@ -109,13 +110,12 @@ export default function SiteFooter({ logoUrl, socialLinks }: { logoUrl?: string;
                 <strong>دسترسی سریع</strong>
                 <Link href="/">صفحه اصلی</Link>
                 <Link href="/#articles">همه مقاله‌ها</Link>
-                <Link href="/#topics">موضوعات وبلاگ</Link>
                 <a href={site.toolsUrl}>مجموعه ابزارها <ArrowUpLeft size={14} aria-hidden="true" /></a>
                 <a href={site.kitUrl}>ابزارهای عمومی <ArrowUpLeft size={14} aria-hidden="true" /></a>
             </nav>
             <nav className="zc-footer-links" aria-label="دسته‌بندی مقاله‌ها">
                 <strong>دسته‌بندی‌ها</strong>
-                {categories.map((category) => <Link key={category.slug} href={`/category/${category.slug}/`}>{category.name}</Link>)}
+                {activeCategories.map((category) => <Link key={category.slug} href={categoryPath(category.slug)}>{category.name}</Link>)}
             </nav>
             <div className="zc-footer-newsletter">
                 <strong>همراه وبلاگ بمان</strong>

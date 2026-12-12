@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowUpLeft, Clock3 } from 'lucide-react';
 import type { Category, PostSummary } from '@/lib/types';
-import { formatDate, formatNumber, postPath } from '@/lib/site';
+import { categoryPath, formatDate, formatNumber, postPath } from '@/lib/site';
 import PostArtwork from '@/components/PostArtwork';
 
 const kinds = { guide: 'راهنمای کاربردی', concept: 'مفهوم به زبان ساده', comparison: 'مقایسه و انتخاب' };
@@ -23,7 +23,13 @@ export default function PostCard({ post, category }: { post: PostSummary; catego
             </Link>
             <div className="zc-post-body">
                 <div className="zc-post-labels">
-                    <span className="zc-category-pill">{category?.name || kinds[post.kind]}</span>
+                    {category ? (
+                        <Link href={categoryPath(category.slug)} className="zc-category-pill">
+                            {category.name}
+                        </Link>
+                    ) : (
+                        <span className="zc-category-pill">{kinds[post.kind]}</span>
+                    )}
                     <span className="zc-post-reading">
                         <Clock3 size={12} aria-hidden="true" />
                         {formatNumber(post.readingMinutes)} دقیقه مطالعه

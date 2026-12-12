@@ -5,10 +5,10 @@ import * as repository from '@/lib/repository';
 import { getAllPosts, getCategories, getPostBySlug, getPostSummaries, getPostsByCategory, getRelatedPosts, htmlToBlocks } from '@/lib/repository';
 import { filterPosts } from '@/lib/search';
 import { absoluteUrl, categoryPath, formatDate, getToolUrl, postPath } from '@/lib/site';
-import ArticleCatalog from '@/components/ArticleCatalog';
+import ArticleCatalog, { buildPaginationItems } from '@/components/ArticleCatalog';
 import ArticleReader from '@/components/ArticleReader';
 import ArticlePage, { generateMetadata, generateStaticParams } from '@/app/[slug]/page';
-import { generateStaticParams as categoryParams } from '@/app/category/[slug]/page';
+import CategoryPage, { generateStaticParams as categoryParams } from '@/app/category/[slug]/page';
 import sitemap from '@/app/sitemap';
 
 describe('static Persian blog content', () => {
@@ -272,5 +272,34 @@ describe('server-rendered Persian reading experience', () => {
             expect(blocks[2].code).toContain("name: 'filters'");
             expect(blocks[2].code).toContain('export default filterSlice.reducer;');
         }
+    });
+
+    it('renders clickable category links on cards and paginates large article lists', async () => {
+        const posts = await getPostSummaries();
+        const categories = await getCategories();
+        const html = renderToStaticMarkup(
+            <ArticleCatalog initialPosts={posts} categories={categories} home featured={posts[0]} pageSize={3} />
+        );
+
+        expect(html).toContain('aria-label="صفحه‌بندی مقالات"');
+        expect(html).toContain('صفحه ۱ از ۳');
+        expect(html).toContain('href="/category/data"');
+        expect(html).toContain(posts[0].slug);
+        expect(html).toContain(posts[1].slug);
+        expect(html).toContain(posts[2].slug);
+        expect(html).not.toContain(posts[3].slug);
+
+        expect(buildPaginationItems(1, 3)).toEqual([1, 2, 3]);
+        expect(buildPaginationItems(5, 10)).toEqual([1, 'ellipsis', 4, 5, 6, 'ellipsis', 10]);
+        expect(buildPaginationItems(1, 10)).toEqual([1, 2, 'ellipsis', 10]);
+    });
+
+    it('renders category page with navigable category links and accurate counts', async () => {
+        const html = renderToStaticMarkup(await CategoryPage({ params: Promise.resolve({ slug: 'security' }) }));
+        expect(html).toContain('aria-current="page"');
+        expect(html).toContain('href="/category/data"');
+        expect(html).toContain('توسعه و برنامه‌نویسی</span><span class="zc-filter-count">۳</span>');
+        expect(html).toContain('href="/"');
+        expect(html).toContain('مقالات این موضوع');
     });
 });
