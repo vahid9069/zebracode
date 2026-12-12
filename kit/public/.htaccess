@@ -17,3 +17,4 @@ RewriteRule (^|/)index\.txt$ - [T=text/x-component,L]
     Header set Cache-Control "no-cache, no-store, must-revalidate"
   </FilesMatch>
 </IfModule>
+
