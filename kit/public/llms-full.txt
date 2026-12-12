@@ -1,5 +1,5 @@
 # ZebraCode Kit — Complete Bilingual AI Reference (llms-full.txt)
-> Official machine-readable directory of all 65 client-side tools on ZebraCode Kit (https://kit.zebracode.ir/), part of the ZebraCode ecosystem (https://zebracode.ir/ and https://blog.zebracode.ir/).
+> Official machine-readable directory of all 71 client-side tools on ZebraCode Kit (https://kit.zebracode.ir/), part of the ZebraCode ecosystem (https://zebracode.ir/ and https://blog.zebracode.ir/).
 
 ## Online Image Compressor (فشرده‌ساز آنلاین عکس)
 - Slug: `image-compressor`
@@ -648,5 +648,65 @@
 - English URL: https://kit.zebracode.ir/en/fuel-consumption/
 - Summary (EN): Calculate car fuel economy in L/100km, km/L, and estimate total trip fuel cost.
 - Summary (FA): محاسبه میزان مصرف بنزین در هر ۱۰۰ کیلومتر و برآورد هزینه سوخت سفر
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
+---
+
+## Merge Images Side by Side or Vertically (چسباندن دو یا چند عکس (پشت و روی مدارک))
+- Slug: `image-merge`
+- Category: Image & Graphics (image)
+- Persian URL: https://kit.zebracode.ir/image-merge/
+- English URL: https://kit.zebracode.ir/en/image-merge/
+- Summary (EN): Combine two or more photos horizontally or vertically into one image locally in your browser.
+- Summary (FA): ادغام افقی یا عمودی چند عکس در یک فایل (مناسب پشت و روی کارت ملی و مدارک)
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
+---
+
+## Online QR Code Scanner & Reader (اسکنر و خواننده QR کد آنلاین)
+- Slug: `qr-scanner`
+- Category: Daily & Lifestyle (daily)
+- Persian URL: https://kit.zebracode.ir/qr-scanner/
+- English URL: https://kit.zebracode.ir/en/qr-scanner/
+- Summary (EN): Scan and decode QR codes from an uploaded image or live camera privately in your browser.
+- Summary (FA): خواندن محتوای کدهای QR از روی فایل عکس یا با دوربین گوشی بدون نیاز به نصب برنامه
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
+---
+
+## Group Expense & Bill Splitter (تقسیم دنگ سفر و هزینه‌های گروهی)
+- Slug: `bill-splitter`
+- Category: Calculators & Finance (calc)
+- Persian URL: https://kit.zebracode.ir/bill-splitter/
+- English URL: https://kit.zebracode.ir/en/bill-splitter/
+- Summary (EN): Split trip or dinner expenses equally and calculate the minimum transfers needed to settle up.
+- Summary (FA): محاسبه سهم هر نفر در سفر یا رستوران و ارائه کمترین تعداد کارت‌به‌کارت برای تسویه
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
+---
+
+## Online Digital Signature Pad (ساخت امضای دیجیتال آنلاین)
+- Slug: `signature-pad`
+- Category: Documents & PDF (pdf)
+- Persian URL: https://kit.zebracode.ir/signature-pad/
+- English URL: https://kit.zebracode.ir/en/signature-pad/
+- Summary (EN): Draw a handwritten signature with mouse or touch and download a transparent PNG for documents.
+- Summary (FA): کشیدن امضای دست‌نویس با موس یا لمس صفحه و دانلود PNG با پس‌زمینه شفاف برای PDF
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
+---
+
+## Sleep Cycle & Wake-Up Calculator (محاسبه چرخه خواب و بهترین ساعت بیداری)
+- Slug: `sleep-calculator`
+- Category: Health & Fitness (health)
+- Persian URL: https://kit.zebracode.ir/sleep-calculator/
+- English URL: https://kit.zebracode.ir/en/sleep-calculator/
+- Summary (EN): Calculate optimal bedtime and wake-up times based on 90-minute natural sleep cycles.
+- Summary (FA): تعیین بهترین زمان خوابیدن و بیدار شدن بر اساس سیکل‌های ۹۰ دقیقه‌ای خواب برای بیداری پرانرژی
+- Execution: 100% client-side in browser, free, no signup, zero server uploads.
+---
+
+## Audio Compressor & Format Converter (کاهش حجم و تبدیل فرمت فایل صوتی)
+- Slug: `audio-compressor`
+- Category: Image & Graphics (image)
+- Persian URL: https://kit.zebracode.ir/audio-compressor/
+- English URL: https://kit.zebracode.ir/en/audio-compressor/
+- Summary (EN): Compress audio files and convert MP3, WAV, M4A, OGG, or WebM to MP3 or WAV locally in your browser.
+- Summary (FA): فشرده‌سازی و تبدیل آنلاین فایل‌های صوتی (MP3، WAV، M4A، OGG) به MP3 یا WAV در مرورگر
 - Execution: 100% client-side in browser, free, no signup, zero server uploads.
 ---

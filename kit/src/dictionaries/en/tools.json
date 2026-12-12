@@ -284,5 +284,35 @@
   "fuel-consumption": {
     "title": "Fuel Consumption & Trip Cost Calculator",
     "shortDescription": "Calculate car fuel economy in L/100km, km/L, and estimate total trip fuel cost."
+  },
+  "image-merge": {
+    "title": "Merge Images Side by Side or Vertically",
+    "shortDescription": "Combine two or more photos horizontally or vertically into one image locally in your browser.",
+    "badge": "New"
+  },
+  "qr-scanner": {
+    "title": "Online QR Code Scanner & Reader",
+    "shortDescription": "Scan and decode QR codes from an uploaded image or live camera privately in your browser.",
+    "badge": "New"
+  },
+  "bill-splitter": {
+    "title": "Group Expense & Bill Splitter",
+    "shortDescription": "Split trip or dinner expenses equally and calculate the minimum transfers needed to settle up.",
+    "badge": "New"
+  },
+  "signature-pad": {
+    "title": "Online Digital Signature Pad",
+    "shortDescription": "Draw a handwritten signature with mouse or touch and download a transparent PNG for documents.",
+    "badge": "New"
+  },
+  "sleep-calculator": {
+    "title": "Sleep Cycle & Wake-Up Calculator",
+    "shortDescription": "Calculate optimal bedtime and wake-up times based on 90-minute natural sleep cycles.",
+    "badge": "New"
+  },
+  "audio-compressor": {
+    "title": "Audio Compressor & Format Converter",
+    "shortDescription": "Compress audio files and convert MP3, WAV, M4A, OGG, or WebM to MP3 or WAV locally in your browser.",
+    "badge": "New"
   }
 }

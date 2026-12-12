@@ -61,6 +61,7 @@ const TOOL_COMPONENTS: Record<string, React.ComponentType<ToolComponentProps>> =
   'vat-calculator': dyn(() => import('@/components/tools/VatCalculator'), 'VatCalculator'),
   'compound-interest': dyn(() => import('@/components/tools/CompoundInterest'), 'CompoundInterest'),
   'gpa-calculator': dyn(() => import('@/components/tools/GpaCalculator'), 'GpaCalculator'),
+  'bill-splitter': dyn(() => import('@/components/tools/BillSplitter'), 'BillSplitter'),
 
   // تصویر و گرافیک
   'image-compressor': dyn(() => import('@/components/tools/ImageCompressor'), 'ImageCompressor'),
@@ -71,6 +72,8 @@ const TOOL_COMPONENTS: Record<string, React.ComponentType<ToolComponentProps>> =
   'color-picker-image': dyn(() => import('@/components/tools/ColorPickerImage'), 'ColorPickerImage'),
   'image-crop': dyn(() => import('@/components/tools/ImageCrop'), 'ImageCrop'),
   'image-watermark': dyn(() => import('@/components/tools/ImageWatermark'), 'ImageWatermark'),
+  'image-merge': dyn(() => import('@/components/tools/ImageMerge'), 'ImageMerge'),
+  'audio-compressor': dyn(() => import('@/components/tools/AudioCompressor'), 'AudioCompressor'),
 
   // متن و نگارش
   'persian-editor': dyn(() => import('@/components/tools/PersianEditor'), 'PersianEditor'),
@@ -89,6 +92,7 @@ const TOOL_COMPONENTS: Record<string, React.ComponentType<ToolComponentProps>> =
   'pdf-split': dyn(() => import('@/components/tools/PdfSplit'), 'PdfSplit'),
   'pdf-rotate': dyn(() => import('@/components/tools/PdfRotate'), 'PdfRotate'),
   'pdf-watermark': dyn(() => import('@/components/tools/PdfWatermark'), 'PdfWatermark'),
+  'signature-pad': dyn(() => import('@/components/tools/SignaturePad'), 'SignaturePad'),
 
   // کاربردی و روزمره
   'qr-generator': dyn(() => import('@/components/tools/QrGenerator'), 'QrGenerator'),
@@ -106,6 +110,8 @@ const TOOL_COMPONENTS: Record<string, React.ComponentType<ToolComponentProps>> =
   'coin-dice': dyn(() => import('@/components/tools/CoinDice'), 'CoinDice'),
   'iran-plate-lookup': dyn(() => import('@/components/tools/IranPlateLookup'), 'IranPlateLookup'),
   'fuel-consumption': dyn(() => import('@/components/tools/FuelConsumption'), 'FuelConsumption'),
+  'qr-scanner': dyn(() => import('@/components/tools/QrScanner'), 'QrScanner'),
+  'sleep-calculator': dyn(() => import('@/components/tools/SleepCalculator'), 'SleepCalculator'),
 
   // جدول و داده
   'table-builder': dyn(() => import('@/components/tools/TableBuilder'), 'TableBuilder'),
