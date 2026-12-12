@@ -45,8 +45,9 @@ jobs:
           Disallow: /
           EOF
 
-          echo "2. Adding .htaccess with X-Robots-Tag header"
-          cat << 'EOF' > ./kit/out/.htaccess
+          echo "2. Appending X-Robots-Tag header to .htaccess"
+          cat << 'EOF' >> ./kit/out/.htaccess
+
           <IfModule mod_headers.c>
             Header set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet"
           </IfModule>
@@ -65,18 +66,4 @@ jobs:
           fi
           sudo apt-get update -qq
           sudo apt-get install -y -qq lftp
-          TARGET_DIR="$(printf '%s' "${FTP_DIR:-/}" | tr -d "\"'\r" | xargs)"
-          [ -z "$TARGET_DIR" ] && TARGET_DIR="/"
-          echo "Deploying ./kit/out/ to FTP directory: $TARGET_DIR"
-          lftp -u "$FTP_USER" --env-password "$FTP_SERVER" -e "
-            set cmd:fail-exit true;
-            set ssl:verify-certificate false;
-            set ftp:ssl-allow true;
-            set ftp:ssl-force false;
-            set ftp:passive-mode true;
-            set net:timeout 30;
-            set net:max-retries 5;
-            set net:reconnect-interval-base 5;
-            mirror --reverse --verbose --no-perms --parallel=2 ./kit/out/ $TARGET_DIR;
-            bye
-          "
+          bash ./scripts/ftp-incremental-deploy.sh ./kit/out "${FTP_DIR:-/}"

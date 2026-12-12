@@ -1,0 +1,19 @@
+RewriteEngine On
+
+# 1. Redirect any direct browser navigation to .../index.txt back to the clean page URL
+RewriteCond %{HTTP:RSC} !^1$
+RewriteRule ^(.*)/index\.txt$ /$1/ [R=301,L]
+
+RewriteCond %{HTTP:RSC} !^1$
+RewriteRule ^index\.txt$ / [R=301,L]
+
+# 2. Serve Next.js static export RSC payloads with text/x-component when RSC header is present
+RewriteCond %{HTTP:RSC} ^1$
+RewriteRule (^|/)index\.txt$ - [T=text/x-component,L]
+
+# 3. Avoid stale cached HTML / RSC payloads after new static deploys
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|txt)$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+  </FilesMatch>
+</IfModule>

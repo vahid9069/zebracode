@@ -41,15 +41,4 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq lftp
-          lftp -u "$FTP_USER" --env-password "$FTP_SERVER" -e "
-            set cmd:fail-exit true;
-            set ssl:verify-certificate false;
-            set ftp:ssl-allow true;
-            set ftp:ssl-force false;
-            set ftp:passive-mode true;
-            set net:timeout 30;
-            set net:max-retries 5;
-            set net:reconnect-interval-base 5;
-            mirror --reverse --verbose --no-perms --parallel=2 ./out/ /;
-            bye
-          "
+          bash ./scripts/ftp-incremental-deploy.sh ./out /
