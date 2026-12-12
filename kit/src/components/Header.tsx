@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ThemeToggle } from './ThemeToggle';
 import { LanguageToggle } from './LanguageToggle';
+import { OptionalAuthButton } from './OptionalAuthButton';
 import { Code2 } from 'lucide-react';
 
 interface HeaderProps {
@@ -50,6 +51,7 @@ export function Header({ locale = 'fa', dict }: HeaderProps) {
             <Code2 className="w-3.5 h-3.5" />
             {dict?.common?.devToolsLink || (isEn ? 'Developer Tools' : 'ابزارهای برنامه‌نویسی')}
           </a>
+          <OptionalAuthButton locale={locale} />
           <LanguageToggle currentLocale={locale} />
           <ThemeToggle locale={locale} />
         </div>

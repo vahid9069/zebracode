@@ -7,6 +7,7 @@ import { getLocalizedTools, getToolBySlug } from '@/lib/tools';
 import { DynamicIcon } from '@/components/DynamicIcon';
 import { CrossLinkBanner } from '@/components/CrossLinkBanner';
 import { ToolAeoGuide } from '@/components/seo/ToolAeoGuide';
+import { ToolReportButton } from '@/components/ToolReportButton';
 import { ArrowRight, ArrowLeft, ShieldCheck } from 'lucide-react';
 
 interface ToolComponentProps {
@@ -331,6 +332,9 @@ export function KitToolPageClient({ toolSlug, locale = 'fa', dict }: KitToolPage
 
       {/* بنر لینک هوشمند به ابزارهای برنامه‌نویسی */}
       <CrossLinkBanner slug={tool.slug} locale={locale} />
+
+      {/* دکمه گزارش خطا یا پیشنهاد برای این ابزار */}
+      <ToolReportButton site="kit" toolSlug={tool.slug} toolTitle={tool.title} locale={locale} />
 
       {/* ابزارهای مرتبط (لینک‌سازی داخلی قوی برای SEO و کشف بهتر) */}
       {relatedTools.length > 0 && (

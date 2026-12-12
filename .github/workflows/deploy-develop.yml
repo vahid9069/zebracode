@@ -16,6 +16,7 @@ jobs:
       name: staging
     env:
       NEXT_PUBLIC_BASE_URL: ${{ vars.NEXT_PUBLIC_BASE_URL || 'https://test.zebracode.ir' }}
+      NEXT_PUBLIC_CORE_API_URL: ${{ vars.NEXT_PUBLIC_CORE_API_DEV_URL || 'https://test.zebracode.ir/api-test/api/v1' }}
 
     steps:
       - name: 📥 Checkout repository

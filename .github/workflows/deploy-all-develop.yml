@@ -15,6 +15,7 @@ jobs:
       main: ${{ steps.filter.outputs.main }}
       kit: ${{ steps.filter.outputs.kit }}
       blog: ${{ steps.filter.outputs.blog }}
+      backend: ${{ steps.filter.outputs.backend }}
     steps:
       - name: 📥 Checkout repository
         uses: actions/checkout@v5
@@ -38,11 +39,13 @@ jobs:
           DEPLOY_MAIN="false"
           DEPLOY_KIT="false"
           DEPLOY_BLOG="false"
+          DEPLOY_BACKEND="false"
 
           if [ "$CHANGED" = "ALL" ]; then
             DEPLOY_MAIN="true"
             DEPLOY_KIT="true"
             DEPLOY_BLOG="true"
+            DEPLOY_BACKEND="true"
           else
             while IFS= read -r file; do
               [ -z "$file" ] && continue
@@ -52,6 +55,9 @@ jobs:
                   ;;
                 kit/*|.github/workflows/deploy-kit-develop.yml)
                   DEPLOY_KIT="true"
+                  ;;
+                backend/*|.github/workflows/deploy-backend-develop.yml)
+                  DEPLOY_BACKEND="true"
                   ;;
                 wordpress/*|.github/workflows/deploy-*-main.yml|.github/workflows/deploy-all-main.yml)
                   ;;
@@ -65,7 +71,8 @@ jobs:
           echo "main=$DEPLOY_MAIN" >> "$GITHUB_OUTPUT"
           echo "kit=$DEPLOY_KIT" >> "$GITHUB_OUTPUT"
           echo "blog=$DEPLOY_BLOG" >> "$GITHUB_OUTPUT"
-          echo "Deploy plan -> main=$DEPLOY_MAIN, kit=$DEPLOY_KIT, blog=$DEPLOY_BLOG"
+          echo "backend=$DEPLOY_BACKEND" >> "$GITHUB_OUTPUT"
+          echo "Deploy plan -> main=$DEPLOY_MAIN, kit=$DEPLOY_KIT, blog=$DEPLOY_BLOG, backend=$DEPLOY_BACKEND"
 
   deploy-main:
     needs: [ detect-changes ]
@@ -83,4 +90,10 @@ jobs:
     needs: [ detect-changes, deploy-main, deploy-kit ]
     if: always() && !cancelled() && needs.detect-changes.outputs.blog == 'true'
     uses: ./.github/workflows/deploy-blog-develop.yml
+    secrets: inherit
+
+  deploy-backend:
+    needs: [ detect-changes, deploy-main, deploy-kit, deploy-blog ]
+    if: always() && !cancelled() && needs.detect-changes.outputs.backend == 'true'
+    uses: ./.github/workflows/deploy-backend-develop.yml
     secrets: inherit

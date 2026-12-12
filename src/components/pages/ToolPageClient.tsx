@@ -7,6 +7,7 @@ import UniversalConverterWorkbench from '@/components/tools/UniversalConverterWo
 import DeveloperUtilityWorkbench from '@/components/tools/DeveloperUtilityWorkbench';
 import { getDeveloperTool } from '@/lib/developer-tools';
 import { getToolDefinition } from '@/config/tools';
+import { ToolReportButton } from '@/components/tools/ToolReportButton';
 
 function ToolSkeleton() {
     return (
@@ -100,6 +101,7 @@ export default function ToolPageClient({ toolType, locale = 'fa', dict }: ToolPa
         return (
             <div className="min-h-screen bg-background text-foreground">
                 {dedicatedTool}
+                <ToolReportButton toolSlug={toolType} toolTitle={config.title} locale={locale} />
             </div>
         );
     }
@@ -107,12 +109,15 @@ export default function ToolPageClient({ toolType, locale = 'fa', dict }: ToolPa
     const developerTool = getDeveloperTool(toolType);
     if (developerTool && dict?.developerTools?.[toolType] && dict?.developerUi) {
         return (
-            <DeveloperUtilityWorkbench
-                tool={developerTool}
-                copy={dict.developerTools[toolType]}
-                locale={locale}
-                ui={dict.developerUi}
-            />
+            <>
+                <DeveloperUtilityWorkbench
+                    tool={developerTool}
+                    copy={dict.developerTools[toolType]}
+                    locale={locale}
+                    ui={dict.developerUi}
+                />
+                <ToolReportButton toolSlug={toolType} toolTitle={config.title} locale={locale} />
+            </>
         );
     }
 
@@ -120,15 +125,23 @@ export default function ToolPageClient({ toolType, locale = 'fa', dict }: ToolPa
     const toolDefinition = getToolDefinition(slug);
     if (toolDefinition) {
         return (
-            <UniversalConverterWorkbench
-                tool={toolDefinition}
-                locale={locale}
-                title={config.title}
-                description={config.description}
-                category={dict?.categories?.[toolDefinition.category] || toolDefinition.category}
-            />
+            <>
+                <UniversalConverterWorkbench
+                    tool={toolDefinition}
+                    locale={locale}
+                    title={config.title}
+                    description={config.description}
+                    category={dict?.categories?.[toolDefinition.category] || toolDefinition.category}
+                />
+                <ToolReportButton toolSlug={slug} toolTitle={config.title} locale={locale} />
+            </>
         );
     }
 
-    return <Converter config={config} locale={locale} />;
+    return (
+        <>
+            <Converter config={config} locale={locale} />
+            <ToolReportButton toolSlug={toolType} toolTitle={config.title} locale={locale} />
+        </>
+    );
 }
