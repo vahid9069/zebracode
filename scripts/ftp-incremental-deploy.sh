@@ -57,21 +57,27 @@ lftp -u "$FTP_USER" --env-password "$FTP_SERVER" -e "
 " >/dev/null 2>&1 || true
 
 # Compare old vs new hashes (format: "<sha256>  ./path/to/file")
-awk '
-  NR == FNR {
-    hash = $1
-    sub(/^[^ ]+  /, "")
-    old[$0] = hash
-    next
-  }
-  {
-    hash = $1
-    sub(/^[^ ]+  /, "")
-    if (!($0 in old) || old[$0] != hash) {
-      print $0
+# Note: when OLD_HASHES is empty (first deploy), NR == FNR would match NEW_HASHES too!
+# Using an explicit emptiness check + FILENAME == ARGV[1] avoids that awk pitfall.
+if [ ! -s "$OLD_HASHES" ]; then
+  awk '{ sub(/^[^ ]+  /, ""); print }' "$NEW_HASHES" > "$CHANGED_LIST"
+else
+  awk '
+    FILENAME == ARGV[1] {
+      hash = $1
+      sub(/^[^ ]+  /, "")
+      old[$0] = hash
+      next
     }
-  }
-' "$OLD_HASHES" "$NEW_HASHES" > "$CHANGED_LIST"
+    {
+      hash = $1
+      sub(/^[^ ]+  /, "")
+      if (!($0 in old) || old[$0] != hash) {
+        print $0
+      }
+    }
+  ' "$OLD_HASHES" "$NEW_HASHES" > "$CHANGED_LIST"
+fi
 
 CHANGED_FILES="$(wc -l < "$CHANGED_LIST" | tr -d ' ')"
 SKIPPED_FILES=$((TOTAL_FILES - CHANGED_FILES))
