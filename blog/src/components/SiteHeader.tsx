@@ -3,13 +3,16 @@ import { ArrowUpLeft, Search } from 'lucide-react';
 import { BLOG_BASE_PATH, site } from '@/lib/site';
 import ThemeToggle from '@/components/ThemeToggle';
 import SavedPostsButton from '@/components/SavedPostsButton';
+import CategoryNavDropdown from '@/components/CategoryNavDropdown';
+import type { Category } from '@/lib/types';
 
 interface SiteHeaderProps {
     logoUrl?: string;
     savedPostsIndex?: Array<{ slug: string; title: string }>;
+    categories?: Category[];
 }
 
-export default function SiteHeader({ logoUrl, savedPostsIndex = [] }: SiteHeaderProps) {
+export default function SiteHeader({ logoUrl, savedPostsIndex = [], categories = [] }: SiteHeaderProps) {
     return <header className="zc-site-header" id="site-header">
         <div className="zc-container zc-header-inner">
             <Link href="/" className="zc-brand" aria-label="زبراکد؛ صفحه اصلی وبلاگ">
@@ -36,6 +39,7 @@ export default function SiteHeader({ logoUrl, savedPostsIndex = [] }: SiteHeader
             </Link>
             <nav className="zc-main-nav" aria-label="ناوبری اصلی">
                 <Link href="/" className="zc-nav-active" aria-current="page">خانه</Link>
+                <CategoryNavDropdown categories={categories} />
                 <a href={site.toolsUrl} target="_blank" rel="noopener noreferrer">ابزارهای توسعه دهنده <ArrowUpLeft size={14} aria-hidden="true" /></a>
                 <a href={site.kitUrl} target="_blank" rel="noopener noreferrer">ابزارهای عمومی <ArrowUpLeft size={14} aria-hidden="true" /></a>
                 <a href="#site-footer">تماس</a>

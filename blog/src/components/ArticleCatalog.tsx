@@ -1,14 +1,16 @@
 'use client';
 
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpLeft, Bookmark, Clock3, Search, X } from 'lucide-react';
+import { ArrowUpLeft, Bookmark, ChevronLeft, ChevronRight, Clock3, Search, X } from 'lucide-react';
 import type { Category, PostSummary } from '@/lib/types';
 import { filterPosts } from '@/lib/search';
-import { formatDate, formatNumber, postPath } from '@/lib/site';
+import { categoryPath, findCategoryBySlug, formatDate, formatNumber, postPath, slugsMatch } from '@/lib/site';
 import PostArtwork from '@/components/PostArtwork';
 import PostCard from '@/components/PostCard';
 import { AdBanner } from '@/components/AdBanner';
+
+export const DEFAULT_PAGE_SIZE = 9;
 
 interface ArticleCatalogProps {
     initialPosts: PostSummary[];
@@ -16,6 +18,9 @@ interface ArticleCatalogProps {
     initialCategory?: string;
     home?: boolean;
     featured?: PostSummary;
+    pageSize?: number;
+    categoryCounts?: Record<string, number>;
+    totalPostsCount?: number;
 }
 
 function readSavedSlugs(): string[] {
@@ -27,11 +32,63 @@ function readSavedSlugs(): string[] {
     }
 }
 
-export default function ArticleCatalog({ initialPosts, categories, initialCategory = 'all', home = false, featured }: ArticleCatalogProps) {
+function readPageFromUrl(): number {
+    if (typeof window === 'undefined') return 1;
+    const raw = new URLSearchParams(window.location.search).get('page');
+    const parsed = raw ? Number.parseInt(raw, 10) : 1;
+    return Number.isFinite(parsed) && parsed >= 1 ? parsed : 1;
+}
+
+export function buildPaginationItems(currentPage: number, totalPages: number): Array<number | 'ellipsis'> {
+    if (totalPages <= 7) {
+        return Array.from({ length: totalPages }, (_, index) => index + 1);
+    }
+
+    const items: Array<number | 'ellipsis'> = [1];
+    const windowStart = Math.max(2, currentPage - 1);
+    const windowEnd = Math.min(totalPages - 1, currentPage + 1);
+
+    if (windowStart > 2) items.push('ellipsis');
+    for (let page = windowStart; page <= windowEnd; page++) {
+        items.push(page);
+    }
+    if (windowEnd < totalPages - 1) items.push('ellipsis');
+    items.push(totalPages);
+
+    return items;
+}
+
+export default function ArticleCatalog({
+    initialPosts,
+    categories,
+    initialCategory = 'all',
+    home = false,
+    featured,
+    pageSize = DEFAULT_PAGE_SIZE,
+    categoryCounts,
+    totalPostsCount,
+}: ArticleCatalogProps) {
     const [query, setQuery] = useState('');
     const [category, setCategory] = useState(initialCategory);
     const [savedSlugs, setSavedSlugs] = useState<string[]>([]);
+    const [currentPage, setCurrentPage] = useState(1);
     const searchId = useId();
+    const catalogRef = useRef<HTMLElement>(null);
+    const isInitialMount = useRef(true);
+
+    useEffect(() => {
+        setCategory(initialCategory);
+    }, [initialCategory]);
+
+    useEffect(() => {
+        setCurrentPage(readPageFromUrl());
+
+        const handlePopState = () => {
+            setCurrentPage(readPageFromUrl());
+        };
+        window.addEventListener('popstate', handlePopState);
+        return () => window.removeEventListener('popstate', handlePopState);
+    }, []);
 
     useEffect(() => {
         const sync = () => setSavedSlugs(readSavedSlugs());
@@ -68,6 +125,7 @@ export default function ArticleCatalog({ initialPosts, categories, initialCatego
         () => initialPosts.filter((post) => savedSlugs.includes(post.slug)).length,
         [initialPosts, savedSlugs]
     );
+
     const results = useMemo(() => {
         if (category === 'saved') {
             const savedPosts = initialPosts.filter((post) => savedSlugs.includes(post.slug));
@@ -75,8 +133,62 @@ export default function ArticleCatalog({ initialPosts, categories, initialCatego
         }
         return filterPosts(initialPosts, query, category);
     }, [initialPosts, query, category, savedSlugs]);
-    const categoryFor = (slug: string) => categories.find((item) => item.slug === slug);
-    const visiblePosts = results;
+
+    const safePageSize = Math.max(1, Math.floor(pageSize));
+    const totalPages = Math.max(1, Math.ceil(results.length / safePageSize));
+    const activePage = Math.min(Math.max(1, currentPage), totalPages);
+    const startIndex = (activePage - 1) * safePageSize;
+    const visiblePosts = results.slice(startIndex, startIndex + safePageSize);
+    const paginationItems = useMemo(() => buildPaginationItems(activePage, totalPages), [activePage, totalPages]);
+
+    useEffect(() => {
+        if (isInitialMount.current) {
+            isInitialMount.current = false;
+            return;
+        }
+        if (typeof window === 'undefined') return;
+        const url = new URL(window.location.href);
+        if (activePage <= 1) {
+            url.searchParams.delete('page');
+        } else {
+            url.searchParams.set('page', String(activePage));
+        }
+        const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+        const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+        if (nextUrl !== currentUrl) {
+            window.history.replaceState(null, '', nextUrl);
+        }
+    }, [activePage]);
+
+    const categoryFor = (slug: string) => findCategoryBySlug(categories, slug);
+    const featuredCategory = featured ? categoryFor(featured.category) : undefined;
+    const activeCategoryObj = category !== 'all' && category !== 'saved' ? categoryFor(category) : undefined;
+
+    const getCategoryCount = (slug: string) => {
+        if (categoryCounts && typeof categoryCounts[slug] === 'number') {
+            return categoryCounts[slug];
+        }
+        return initialPosts.filter((post) => slugsMatch(post.category, slug)).length;
+    };
+
+    const handlePageChange = (nextPage: number) => {
+        const clamped = Math.min(Math.max(1, nextPage), totalPages);
+        if (clamped === activePage) return;
+        setCurrentPage(clamped);
+        if (catalogRef.current && typeof catalogRef.current.scrollIntoView === 'function') {
+            catalogRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    };
+
+    const handleCategorySelect = (nextCategory: string) => {
+        setCategory(nextCategory);
+        setCurrentPage(1);
+    };
+
+    const handleQueryChange = (nextQuery: string) => {
+        setQuery(nextQuery);
+        setCurrentPage(1);
+    };
 
     const search = () => (
         <form role="search" className="zc-search-field" onSubmit={(event) => event.preventDefault()}>
@@ -85,20 +197,21 @@ export default function ArticleCatalog({ initialPosts, categories, initialCatego
                 id={`${searchId}-catalog`}
                 type="search"
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                onChange={(event) => handleQueryChange(event.target.value)}
                 placeholder="جست‌وجو در مقالات... (کلید /)"
                 aria-label="جست‌وجو در مقاله‌ها"
                 autoComplete="off"
             />
             {query && (
-                <button type="button" onClick={() => setQuery('')} aria-label="پاک کردن جست‌وجو" className="zc-search-clear">
+                <button type="button" onClick={() => handleQueryChange('')} aria-label="پاک کردن جست‌وجو" className="zc-search-clear">
                     <X size={16} />
                 </button>
             )}
         </form>
     );
 
-    const showFeatured = home && !query.trim() && category === 'all' && Boolean(featured);
+    const showFeatured = home && !query.trim() && category === 'all' && activePage === 1 && Boolean(featured);
+    const allCount = typeof totalPostsCount === 'number' ? totalPostsCount : initialPosts.length;
 
     return (
         <>
@@ -120,8 +233,10 @@ export default function ArticleCatalog({ initialPosts, categories, initialCatego
                         <div className="zc-featured-content">
                             <div className="zc-featured-kicker">
                                 <span className="zc-kicker-badge">مقاله برگزیده</span>
-                                {categoryFor(featured.category) && (
-                                    <span className="zc-kicker-category">{categoryFor(featured.category)?.name}</span>
+                                {featuredCategory && (
+                                    <Link href={categoryPath(featuredCategory.slug)} className="zc-kicker-category">
+                                        {featuredCategory.name}
+                                    </Link>
                                 )}
                                 <span className="zc-kicker-reading">
                                     <Clock3 size={13} aria-hidden="true" />
@@ -149,65 +264,146 @@ export default function ArticleCatalog({ initialPosts, categories, initialCatego
                 </section>
             )}
 
-            <section className="zc-catalog" id="articles" aria-labelledby="catalog-heading">
+            <section className="zc-catalog" id="articles" ref={catalogRef} aria-labelledby="catalog-heading">
                 <div className="zc-section-heading">
                     <h2 id="catalog-heading">{home ? 'آخرین مقالات' : 'مقالات این موضوع'}</h2>
                 </div>
 
                 <div className="zc-catalog-toolbar" id="article-search">
-                    <div className="zc-category-filters" role="group" aria-label="فیلتر موضوع مقاله‌ها">
-                        <button
-                            type="button"
-                            aria-pressed={category === 'all'}
-                            onClick={() => setCategory('all')}
-                            className="zc-filter-pill"
-                        >
-                            <span>همه مقاله‌ها</span>
-                            <span className="zc-filter-count">{formatNumber(initialPosts.length)}</span>
-                        </button>
-                        {categories.map((item) => {
-                            const count = initialPosts.filter((post) => post.category === item.slug).length;
-                            return (
-                                <button
-                                    key={item.slug}
-                                    type="button"
-                                    aria-pressed={category === item.slug}
-                                    onClick={() => setCategory(item.slug)}
-                                    className="zc-filter-pill"
-                                >
-                                    <span>{item.name}</span>
-                                    <span className="zc-filter-count">{formatNumber(count)}</span>
-                                </button>
-                            );
-                        })}
-                        <button
-                            type="button"
-                            aria-pressed={category === 'saved'}
-                            onClick={() => setCategory('saved')}
-                            className="zc-filter-pill"
-                        >
-                            <Bookmark size={13} aria-hidden="true" />
-                            <span>ذخیره‌شده‌ها</span>
-                            <span className="zc-filter-count">{formatNumber(savedCount)}</span>
-                        </button>
-                    </div>
+                    {home ? (
+                        <div className="zc-category-filters" role="group" aria-label="فیلتر موضوع مقاله‌ها">
+                            <button
+                                type="button"
+                                aria-pressed={category === 'all'}
+                                onClick={() => handleCategorySelect('all')}
+                                className="zc-filter-pill"
+                            >
+                                <span>همه مقاله‌ها</span>
+                                <span className="zc-filter-count">{formatNumber(allCount)}</span>
+                            </button>
+                            {categories.map((item) => {
+                                const count = getCategoryCount(item.slug);
+                                return (
+                                    <button
+                                        key={item.slug}
+                                        type="button"
+                                        aria-pressed={slugsMatch(category, item.slug)}
+                                        onClick={() => handleCategorySelect(item.slug)}
+                                        className="zc-filter-pill"
+                                    >
+                                        <span>{item.name}</span>
+                                        <span className="zc-filter-count">{formatNumber(count)}</span>
+                                    </button>
+                                );
+                            })}
+                            <button
+                                type="button"
+                                aria-pressed={category === 'saved'}
+                                onClick={() => handleCategorySelect('saved')}
+                                className="zc-filter-pill"
+                            >
+                                <Bookmark size={13} aria-hidden="true" />
+                                <span>ذخیره‌شده‌ها</span>
+                                <span className="zc-filter-count">{formatNumber(savedCount)}</span>
+                            </button>
+                        </div>
+                    ) : (
+                        <nav className="zc-category-filters" aria-label="دسته‌بندی مقاله‌ها">
+                            <Link href="/" className="zc-filter-pill">
+                                <span>همه مقاله‌ها</span>
+                                <span className="zc-filter-count">{formatNumber(allCount)}</span>
+                            </Link>
+                            {categories.map((item) => {
+                                const isActive = slugsMatch(category, item.slug);
+                                const count = getCategoryCount(item.slug);
+                                return (
+                                    <Link
+                                        key={item.slug}
+                                        href={categoryPath(item.slug)}
+                                        aria-current={isActive ? 'page' : undefined}
+                                        className={`zc-filter-pill${isActive ? ' zc-filter-pill-active' : ''}`}
+                                    >
+                                        <span>{item.name}</span>
+                                        <span className="zc-filter-count">{formatNumber(count)}</span>
+                                    </Link>
+                                );
+                            })}
+                        </nav>
+                    )}
                     {search()}
                 </div>
 
                 <AdBanner placement="catalog_top" categorySlug={category !== 'all' && category !== 'saved' ? category : undefined} />
 
-                <p className="zc-results-count" role="status" aria-live="polite">
-                    {formatNumber(results.length)} مقاله
-                    {query.trim() ? <> برای «{query.trim()}»</> : ''}
-                    {category === 'saved' ? <> در ذخیره‌شده‌ها</> : category !== 'all' ? <> در {categoryFor(category)?.name}</> : ''}
-                </p>
+                <div className="zc-results-bar">
+                    <p className="zc-results-count" role="status" aria-live="polite">
+                        {formatNumber(results.length)} مقاله
+                        {query.trim() ? <> برای «{query.trim()}»</> : ''}
+                        {category === 'saved' ? <> در ذخیره‌شده‌ها</> : activeCategoryObj ? <> در {activeCategoryObj.name}</> : ''}
+                        {totalPages > 1 && results.length > 0 ? (
+                            <> — صفحه {formatNumber(activePage)} از {formatNumber(totalPages)}</>
+                        ) : null}
+                    </p>
+                    {home && activeCategoryObj && (
+                        <Link href={categoryPath(activeCategoryObj.slug)} className="zc-text-link zc-category-page-link">
+                            مشاهده صفحه دسته‌بندی «{activeCategoryObj.name}» <ChevronLeft size={15} aria-hidden="true" />
+                        </Link>
+                    )}
+                </div>
 
                 {visiblePosts.length ? (
-                    <div className="zc-post-grid">
-                        {visiblePosts.map((post) => (
-                            <PostCard key={post.slug} post={post} category={categoryFor(post.category)} />
-                        ))}
-                    </div>
+                    <>
+                        <div className="zc-post-grid">
+                            {visiblePosts.map((post) => (
+                                <PostCard key={post.slug} post={post} category={categoryFor(post.category)} />
+                            ))}
+                        </div>
+
+                        {totalPages > 1 && (
+                            <nav className="zc-pagination" aria-label="صفحه‌بندی مقالات">
+                                <button
+                                    type="button"
+                                    className="zc-page-btn zc-page-nav"
+                                    onClick={() => handlePageChange(activePage - 1)}
+                                    disabled={activePage <= 1}
+                                    aria-label="صفحه قبلی"
+                                >
+                                    <ChevronRight size={16} aria-hidden="true" />
+                                    <span>قبلی</span>
+                                </button>
+
+                                <div className="zc-page-numbers">
+                                    {paginationItems.map((item, idx) =>
+                                        item === 'ellipsis' ? (
+                                            <span key={`ellipsis-${idx}`} className="zc-page-ellipsis" aria-hidden="true">…</span>
+                                        ) : (
+                                            <button
+                                                key={item}
+                                                type="button"
+                                                className={`zc-page-btn${item === activePage ? ' zc-page-btn-active' : ''}`}
+                                                onClick={() => handlePageChange(item)}
+                                                aria-current={item === activePage ? 'page' : undefined}
+                                                aria-label={`صفحه ${formatNumber(item)}`}
+                                            >
+                                                {formatNumber(item)}
+                                            </button>
+                                        )
+                                    )}
+                                </div>
+
+                                <button
+                                    type="button"
+                                    className="zc-page-btn zc-page-nav"
+                                    onClick={() => handlePageChange(activePage + 1)}
+                                    disabled={activePage >= totalPages}
+                                    aria-label="صفحه بعدی"
+                                >
+                                    <span>بعدی</span>
+                                    <ChevronLeft size={16} aria-hidden="true" />
+                                </button>
+                            </nav>
+                        )}
+                    </>
                 ) : (
                     <div className="zc-empty-state">
                         {category === 'saved' && !query.trim() ? (
@@ -228,10 +424,13 @@ export default function ArticleCatalog({ initialPosts, categories, initialCatego
                             className="zc-button"
                             onClick={() => {
                                 setQuery('');
-                                setCategory('all');
+                                setCurrentPage(1);
+                                if (home) {
+                                    setCategory('all');
+                                }
                             }}
                         >
-                            پاک کردن جست‌وجو و فیلترها <X size={15} aria-hidden="true" />
+                            {home ? 'پاک کردن جست‌وجو و فیلترها' : 'پاک کردن جست‌وجو'} <X size={15} aria-hidden="true" />
                         </button>
                     </div>
                 )}

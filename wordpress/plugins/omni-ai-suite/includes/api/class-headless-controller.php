@@ -306,7 +306,9 @@ class Headless_Controller {
         $allowed_origins = array_filter(array_unique([
             $blog_origin,
             'https://blog.zebracode.ir',
+            'https://www.blog.zebracode.ir',
             'https://zebracode.ir',
+            'https://www.zebracode.ir',
             'https://test.zebracode.ir',
             'http://localhost:3004',
             'http://127.0.0.1:3004',

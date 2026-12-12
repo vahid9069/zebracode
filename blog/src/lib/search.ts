@@ -1,4 +1,5 @@
 import type { PostSummary } from '@/lib/types';
+import { slugsMatch } from '@/lib/site';
 
 function normalizeSearch(value: string): string {
     return value.normalize('NFKC').toLowerCase()
@@ -14,7 +15,7 @@ function normalizeSearch(value: string): string {
 export function filterPosts(posts: PostSummary[], query: string, category = 'all'): PostSummary[] {
     const terms = normalizeSearch(query).split(' ').filter(Boolean);
     return posts.filter(post => {
-        if (category !== 'all' && post.category !== category) return false;
+        if (category !== 'all' && !slugsMatch(post.category, category)) return false;
         const fields = [post.title, post.excerpt, ...post.tags].map(normalizeSearch);
         return terms.every(term => fields.some(field => field.includes(term) || field.replace(/ /gu, '').includes(term)));
     });

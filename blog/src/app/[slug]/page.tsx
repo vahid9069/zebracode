@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import ArticleReader from '@/components/ArticleReader';
 import { getAllPosts, getCategories, getPostBySlug, getPostSummaries, getRelatedPosts } from '@/lib/repository';
-import { absoluteUrl, categoryPath, postPath, site } from '@/lib/site';
+import { absoluteUrl, categoryPath, findCategoryBySlug, postPath, site } from '@/lib/site';
 import type { ArticleBlock } from '@/lib/types';
 
 interface ArticlePageProps {
@@ -127,7 +127,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     const currentIdx = allSummaries.findIndex((item) => item.slug === post.slug);
     const nextPost = currentIdx > 0 ? allSummaries[currentIdx - 1] : undefined;
     const prevPost = currentIdx >= 0 && currentIdx < allSummaries.length - 1 ? allSummaries[currentIdx + 1] : undefined;
-    const category = categories.find((item) => item.slug === post.category);
+    const category = findCategoryBySlug(categories, post.category);
     const url = absoluteUrl(postPath(post.slug));
     const breadcrumbItems = [
         { name: 'وبلاگ', item: absoluteUrl('/') },

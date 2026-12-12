@@ -314,6 +314,22 @@ class Rest_Controller {
             ],
         ]);
 
+        // Ensure public /ads responses always keep wildcard CORS after WP core's rest_send_cors_headers (priority 10)
+        // so reverse proxies / CDNs never cache an origin-specific header from another subdomain (e.g. www).
+        add_filter('rest_pre_serve_request', function ($served, $result, $request) {
+            if (
+                $request instanceof \WP_REST_Request
+                && $request->get_method() === 'GET'
+                && $request->get_route() === '/' . self::NAMESPACE . '/ads'
+                && $request->get_param('mode') !== 'admin'
+            ) {
+                header('Access-Control-Allow-Origin: *');
+                header('Access-Control-Allow-Methods: GET, OPTIONS');
+                header('Vary: Origin');
+            }
+            return $served;
+        }, 20, 3);
+
 
         // CI/CD Blog Deployment & GitHub Actions monitor
         register_rest_route(self::NAMESPACE, '/deploy', [
@@ -2125,6 +2141,7 @@ class Rest_Controller {
             'existing_topics' => self::get_existing_posts_and_topics(),
         ], 200, [
             'Access-Control-Allow-Origin' => '*',
+            'Vary'                        => 'Origin',
             'Content-Type'                => 'application/json; charset=utf-8',
         ]);
     }
@@ -2428,6 +2445,7 @@ class Rest_Controller {
             'count'        => count($tools),
         ], 200, [
             'Access-Control-Allow-Origin' => '*',
+            'Vary'                        => 'Origin',
             'Content-Type'                => 'application/json; charset=utf-8',
         ]);
     }
@@ -2515,6 +2533,7 @@ class Rest_Controller {
             'count'               => count($active_ads),
         ], 200, [
             'Access-Control-Allow-Origin' => '*',
+            'Vary'                        => 'Origin',
             'Content-Type'                => 'application/json; charset=utf-8',
         ]);
     }

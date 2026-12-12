@@ -21,6 +21,24 @@ export const site = {
 
 export const postPath = (slug: string) => `/${encodeURIComponent(slug)}/`;
 export const categoryPath = (slug: string) => `/category/${encodeURIComponent(slug)}/`;
+
+export function normalizeSlug(slug: string): string {
+    const trimmed = slug.trim();
+    try {
+        return decodeURIComponent(trimmed);
+    } catch {
+        return trimmed;
+    }
+}
+
+export function slugsMatch(a: string, b: string): boolean {
+    if (a === b) return true;
+    return normalizeSlug(a) === normalizeSlug(b);
+}
+
+export function findCategoryBySlug<T extends { slug: string }>(categories: T[], slug: string): T | undefined {
+    return categories.find((item) => slugsMatch(item.slug, slug));
+}
 export const absoluteUrl = (path = '/') => `${site.url}${path.startsWith('/') ? path : `/${path}`}`;
 export const getToolUrl = (slug: string) => `${site.toolsUrl}/${encodeURIComponent(slug)}/`;
 export const formatDate = (value: string) => new Intl.DateTimeFormat('fa-IR', {
