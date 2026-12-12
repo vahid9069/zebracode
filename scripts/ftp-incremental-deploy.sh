@@ -52,7 +52,7 @@ echo "Fetching previous deploy manifest ($REMOTE_MANIFEST) from FTP..."
 lftp -u "$FTP_USER" --env-password "$FTP_SERVER" -e "
   set cmd:fail-exit false;
   $LFTP_OPTS
-  get \"$REMOTE_MANIFEST\" -o \"$OLD_HASHES\";
+  get $REMOTE_MANIFEST -o $OLD_HASHES;
   bye
 " >/dev/null 2>&1 || true
 
@@ -102,8 +102,8 @@ echo "Uploading $CHANGED_FILES changed file(s) to FTP directory: $TARGET_DIR (pa
 lftp -u "$FTP_USER" --env-password "$FTP_SERVER" -e "
   set cmd:fail-exit true;
   $LFTP_OPTS
-  mirror --reverse --verbose --no-perms --parallel=$PARALLEL \"$DIFF_DIR/\" \"$TARGET_DIR\";
-  put \"$NEW_HASHES\" -o \"$REMOTE_MANIFEST\";
+  mirror --reverse --verbose --no-perms --parallel=$PARALLEL $DIFF_DIR/ $TARGET_DIR;
+  put $NEW_HASHES -o $REMOTE_MANIFEST;
   bye
 "
 
