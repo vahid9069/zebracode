@@ -314,5 +314,421 @@
     "title": "Audio Compressor & Format Converter",
     "shortDescription": "Compress audio files and convert MP3, WAV, M4A, OGG, or WebM to MP3 or WAV locally in your browser.",
     "badge": "New"
+  },
+  "pdf-to-images": {
+    "title": "PDF to Images Converter",
+    "shortDescription": "Convert PDF pages into high-resolution JPG or PNG images with ZIP download locally."
+  },
+  "pdf-page-numbers": {
+    "title": "Add Page Numbers to PDF",
+    "shortDescription": "Insert clean page numbers at the top or bottom of every page in a PDF document."
+  },
+  "text-to-pdf": {
+    "title": "Text to PDF Generator",
+    "shortDescription": "Convert plain text into a formatted A4 PDF document directly in your browser."
+  },
+  "pdf-reorder": {
+    "title": "Reorder PDF Pages",
+    "shortDescription": "Rearrange, reverse, or remove pages inside a PDF file privately in your browser."
+  },
+  "pdf-text-extractor": {
+    "title": "Extract Text from PDF",
+    "shortDescription": "Extract and copy readable text from all pages of any PDF document locally."
+  },
+  "id-photo-sheet": {
+    "title": "ID Photo Print Sheet Maker",
+    "shortDescription": "Arrange 3x4 or 4x6 ID photos onto printable 10x15cm or A4 sheets at 300 DPI."
+  },
+  "image-exif-remover": {
+    "title": "Remove Image EXIF Metadata",
+    "shortDescription": "Strip hidden GPS location, camera model, and EXIF metadata from photos privately."
+  },
+  "image-filters": {
+    "title": "Online Photo Filters & Editor",
+    "shortDescription": "Adjust brightness, contrast, saturation, grayscale, rotation, and flip locally."
+  },
+  "image-effects": {
+    "title": "Creative Image Effects",
+    "shortDescription": "Apply pixel art, sketch, vintage sepia, and negative effects to photos in your browser."
+  },
+  "photo-collage": {
+    "title": "Online Photo Collage Maker",
+    "shortDescription": "Create 2x2 or 3x3 grid photo collages ready for social media locally."
+  },
+  "image-square-blur": {
+    "title": "Square Blur Photo Maker",
+    "shortDescription": "Turn rectangular photos into 1:1 square images with a blurred background without cropping."
+  },
+  "image-compare": {
+    "title": "Image Before/After Comparator",
+    "shortDescription": "Compare two images side by side using an interactive split-screen slider."
+  },
+  "video-frame-capture": {
+    "title": "Video Frame Extractor",
+    "shortDescription": "Capture crisp PNG still frames from any moment of a video file in your browser."
+  },
+  "screen-recorder": {
+    "title": "Online Screen Recorder",
+    "shortDescription": "Record your screen and audio directly in the browser with instant WebM download."
+  },
+  "images-to-gif": {
+    "title": "Images to Animation Maker",
+    "shortDescription": "Combine multiple images into a looping animation with custom frame speed locally."
+  },
+  "audio-trimmer": {
+    "title": "Online Audio Trimmer & Cutter",
+    "shortDescription": "Cut and trim audio clips or ringtones directly in your browser with zero uploads."
+  },
+  "audio-merger": {
+    "title": "Online Audio Merger",
+    "shortDescription": "Join and merge multiple audio tracks into one seamless file locally."
+  },
+  "audio-speed-volume": {
+    "title": "Audio Speed & Volume Booster",
+    "shortDescription": "Change playback speed and boost or reduce audio volume directly in your browser."
+  },
+  "voice-recorder": {
+    "title": "Online Voice Recorder",
+    "shortDescription": "Record voice memos via your microphone privately in the browser and download instantly."
+  },
+  "ambient-noise": {
+    "title": "Ambient Noise & Rain Generator",
+    "shortDescription": "Generate soothing brown, pink, and white noise locally for focus, study, or sleep."
+  },
+  "profit-loss-calculator": {
+    "title": "Profit/Loss & DCA Calculator",
+    "shortDescription": "Calculate average entry price across multiple buys and net profit/loss percentage."
+  },
+  "real-estate-commission": {
+    "title": "Real Estate Commission Calculator",
+    "shortDescription": "Calculate official real estate agency commissions and VAT for sales and rentals."
+  },
+  "inflation-calculator": {
+    "title": "Inflation & Purchasing Power Calculator",
+    "shortDescription": "Estimate future money value and purchasing power loss under annual inflation."
+  },
+  "home-renovation-calc": {
+    "title": "Paint, Tile & Wallpaper Calculator",
+    "shortDescription": "Estimate floor tile area, paint liters, and wallpaper rolls needed for any room."
+  },
+  "profit-margin-calculator": {
+    "title": "Profit Margin & Markup Calculator",
+    "shortDescription": "Calculate net profit, gross profit margin, and markup percentage for products."
+  },
+  "size-converter": {
+    "title": "Shoe Size Converter (CM/EU/US/UK)",
+    "shortDescription": "Convert foot length in centimeters to EU, US Men, US Women, and UK shoe sizes."
+  },
+  "loan-comparison": {
+    "title": "Loan Comparison Calculator",
+    "shortDescription": "Compare monthly payments, total interest, and total cost of two loan offers side by side."
+  },
+  "scientific-calculator": {
+    "title": "Online Scientific Calculator",
+    "shortDescription": "Evaluate trigonometric, logarithmic, power, and complex math expressions instantly."
+  },
+  "inheritance-calculator": {
+    "title": "Inheritance Share Calculator",
+    "shortDescription": "Calculate legal estate shares for spouse, parents, and children accurately."
+  },
+  "mehrieh-calculator": {
+    "title": "Inflation-Adjusted Mehrieh Calculator",
+    "shortDescription": "Calculate inflation-adjusted Mehrieh value using annual Central Bank indices."
+  },
+  "diyeh-calculator": {
+    "title": "Diyeh Compensation Calculator",
+    "shortDescription": "Calculate statutory compensation percentages for standard and Haram months."
+  },
+  "volumetric-weight": {
+    "title": "Volumetric Shipping Weight Calculator",
+    "shortDescription": "Calculate dimensional shipping weight and chargeable weight for courier parcels."
+  },
+  "installment-rate-calc": {
+    "title": "Installment True Interest Calculator",
+    "shortDescription": "Discover the true monthly and annual interest rate behind installment store plans."
+  },
+  "exam-percentage": {
+    "title": "Exam & Test Percentage Calculator",
+    "shortDescription": "Calculate multiple-choice test percentage scores with optional negative marking."
+  },
+  "resume-builder": {
+    "title": "Online Resume & CV Builder",
+    "shortDescription": "Create a clean, printable resume in minutes and export directly to PDF."
+  },
+  "weekly-schedule": {
+    "title": "Weekly Class Schedule Builder",
+    "shortDescription": "Build and print a clean weekly class or study timetable right in your browser."
+  },
+  "receipt-generator": {
+    "title": "Printable Payment Receipt Maker",
+    "shortDescription": "Generate clean, printable payment receipts for everyday transactions instantly."
+  },
+  "business-card-maker": {
+    "title": "Online Business Card Maker",
+    "shortDescription": "Design a modern business card with an automatic QR code and download as PNG."
+  },
+  "flashcards": {
+    "title": "Online Study Flashcards",
+    "shortDescription": "Create and flip interactive study flashcards to memorize vocabulary and concepts."
+  },
+  "cooking-converter": {
+    "title": "Cooking Measurement Converter",
+    "shortDescription": "Convert cups, tablespoons, grams, and milliliters for common kitchen ingredients."
+  },
+  "electricity-calculator": {
+    "title": "Electricity Usage & Cost Calculator",
+    "shortDescription": "Estimate monthly kWh energy consumption and electricity cost for home appliances."
+  },
+  "ac-btu-calculator": {
+    "title": "Air Conditioner BTU Calculator",
+    "shortDescription": "Determine the right AC cooling capacity (BTU) based on room size and sunlight."
+  },
+  "tv-distance-calc": {
+    "title": "TV Viewing Distance Calculator",
+    "shortDescription": "Find the optimal seating distance for any 4K TV screen size."
+  },
+  "ring-size-calculator": {
+    "title": "Ring Size Calculator",
+    "shortDescription": "Convert finger circumference in millimeters to EU, US, and inner diameter ring sizes."
+  },
+  "speech-to-text": {
+    "title": "Voice Typing (Speech to Text)",
+    "shortDescription": "Dictate and transcribe Persian or English speech into text live in your browser."
+  },
+  "find-and-replace": {
+    "title": "Find and Replace Text Tool",
+    "shortDescription": "Batch find and replace words or regex patterns across large text blocks instantly."
+  },
+  "morse-code": {
+    "title": "Morse Code Translator",
+    "shortDescription": "Encode text into international Morse code or decode Morse back into plain text."
+  },
+  "fancy-text-generator": {
+    "title": "Fancy Bio Text Generator",
+    "shortDescription": "Generate bold, italic, monospace, and stylized Unicode text for social media bios."
+  },
+  "keyword-density": {
+    "title": "Keyword Density Analyzer",
+    "shortDescription": "Analyze top recurring words and keyword density percentages for SEO writing."
+  },
+  "contact-extractor": {
+    "title": "Email, Phone & URL Extractor",
+    "shortDescription": "Automatically extract unique emails, phone numbers, and URLs from any text."
+  },
+  "keyboard-layout-fixer": {
+    "title": "Persian/English Keyboard Layout Fixer",
+    "shortDescription": "Fix text accidentally typed in the wrong Persian or English keyboard layout."
+  },
+  "pomodoro-timer": {
+    "title": "Pomodoro Focus Timer",
+    "shortDescription": "Boost productivity with classic 25-minute focus sessions and 5-minute breaks."
+  },
+  "countdown-timer": {
+    "title": "Event Countdown Timer",
+    "shortDescription": "Track days, hours, minutes, and seconds remaining until any target date."
+  },
+  "work-hours-calculator": {
+    "title": "Work Hours & Overtime Calculator",
+    "shortDescription": "Calculate net daily work hours, weekly totals, and overtime hours easily."
+  },
+  "quick-notes": {
+    "title": "Quick Browser Notepad",
+    "shortDescription": "Take instant notes auto-saved privately in your browser local storage."
+  },
+  "body-fat-calculator": {
+    "title": "Body Fat Percentage Calculator",
+    "shortDescription": "Estimate body fat percentage accurately using the US Navy circumference method."
+  },
+  "weight-goal-calculator": {
+    "title": "Weight Goal Timeline Calculator",
+    "shortDescription": "Calculate how many weeks and daily calories it takes to reach your target weight."
+  },
+  "heart-rate-zones": {
+    "title": "Target Heart Rate Zones Calculator",
+    "shortDescription": "Calculate fat-burn, aerobic, and peak workout heart rate zones by age."
+  },
+  "color-blind-test": {
+    "title": "Online Color Blindness Test",
+    "shortDescription": "Take a quick interactive color vision screening test directly in your browser."
+  },
+  "breathing-timer": {
+    "title": "4-7-8 Breathing Exercise Timer",
+    "shortDescription": "Follow a guided visual 4-7-8 breathing cycle to relieve stress and relax."
+  },
+  "instagram-line-break": {
+    "title": "Instagram Caption Line Break Tool",
+    "shortDescription": "Preserve clean blank lines and paragraph spacing in Instagram captions and bios."
+  },
+  "quote-card-maker": {
+    "title": "Quote Story Card Maker",
+    "shortDescription": "Turn quotes or short messages into gradient story cards ready to download as PNG."
+  },
+  "instagram-engagement": {
+    "title": "Instagram Engagement Rate Calculator",
+    "shortDescription": "Calculate your Instagram engagement rate percentage from likes, comments, and followers."
+  },
+  "chart-maker": {
+    "title": "Online Bar & Pie Chart Maker",
+    "shortDescription": "Create clean bar and pie charts from your numbers and export them as PNG images."
+  },
+  "gdrive-direct-link": {
+    "title": "Google Drive Direct Download Link",
+    "shortDescription": "Convert Google Drive share URLs into instant direct download links."
+  },
+  "social-link-builder": {
+    "title": "Social & Messenger Link Builder",
+    "shortDescription": "Generate clean direct profile links for Telegram, Eitaa, Rubika, Bale, and Instagram."
+  },
+  "area-code-lookup": {
+    "title": "Iran & Country Area Code Lookup",
+    "shortDescription": "Look up Iranian provincial telephone area codes and international dialing prefixes."
+  },
+  "iran-city-distance": {
+    "title": "Iran City Distance Calculator",
+    "shortDescription": "Calculate air distance, estimated road distance, and drive time between Iranian cities."
+  },
+  "gps-converter": {
+    "title": "GPS Coordinate & Google Maps Converter",
+    "shortDescription": "Convert decimal latitude/longitude to DMS format with direct Google Maps links."
+  },
+  "mic-webcam-tester": {
+    "title": "Online Webcam & Microphone Tester",
+    "shortDescription": "Test your camera video feed and live microphone audio level before online meetings."
+  },
+  "typing-speed-test": {
+    "title": "Online Typing Speed Test (WPM)",
+    "shortDescription": "Measure your typing speed in words per minute (WPM) and accuracy live."
+  },
+  "keyboard-mouse-tester": {
+    "title": "Keyboard & Mouse Click Tester",
+    "shortDescription": "Test every keyboard key and check left, middle, and right mouse buttons live."
+  },
+  "dead-pixel-test": {
+    "title": "Monitor Dead Pixel Test",
+    "shortDescription": "Inspect your display for dead or stuck pixels with pure fullscreen test colors."
+  },
+  "refresh-rate-test": {
+    "title": "Display Refresh Rate Test (Hz)",
+    "shortDescription": "Measure your monitor or phone live screen refresh rate in Hertz accurately."
+  },
+  "stereo-sound-test": {
+    "title": "Left/Right Stereo Speaker Test",
+    "shortDescription": "Test left, right, and center stereo audio channels on headphones and speakers."
+  },
+  "device-screen-info": {
+    "title": "Screen & Device Info Inspector",
+    "shortDescription": "View your screen resolution, viewport size, pixel ratio, and browser capabilities."
+  },
+  "travel-packing-list": {
+    "title": "Travel Packing Checklist",
+    "shortDescription": "Organize and print an interactive travel packing list so nothing is left behind."
+  },
+  "spin-the-wheel": {
+    "title": "Spin the Wheel Random Picker",
+    "shortDescription": "Spin an interactive colorful wheel to pick random winners for giveaways and games."
+  },
+  "image-to-text-ocr": {
+    "title": "Image to Text (OCR)",
+    "shortDescription": "Extract copyable Persian and English text from screenshots and photos in your browser."
+  },
+  "zip-tool": {
+    "title": "Online ZIP Creator & Extractor",
+    "shortDescription": "Compress multiple files into a ZIP archive or open and extract ZIP files locally."
+  },
+  "subtitle-shifter": {
+    "title": "Subtitle Delay Shifter & Persian Fixer",
+    "shortDescription": "Shift .SRT subtitle timestamps and fix garbled Windows-1256 Persian subtitles to UTF-8."
+  },
+  "social-security-calc": {
+    "title": "Social Security Insurance Calculator",
+    "shortDescription": "Calculate employee (7%), employer (23%), and voluntary insurance contributions."
+  },
+  "late-payment-penalty": {
+    "title": "Late Payment Penalty Calculator",
+    "shortDescription": "Calculate inflation-adjusted late payment damages using annual CPI indices."
+  },
+  "housing-loan-calc": {
+    "title": "Housing Loan & Taseh Bonds Calculator",
+    "shortDescription": "Calculate required Taseh housing bonds, upfront bond cost, and monthly mortgage payment."
+  },
+  "break-even-calculator": {
+    "title": "Business Break-Even Calculator",
+    "shortDescription": "Calculate exact sales units and revenue required to break even on business costs."
+  },
+  "salary-converter": {
+    "title": "Salary to Hourly Rate Converter",
+    "shortDescription": "Convert monthly salary into hourly, daily, and annual income rates instantly."
+  },
+  "quadratic-solver": {
+    "title": "Quadratic Equation Solver",
+    "shortDescription": "Solve linear and quadratic equations with discriminant (delta) and real/complex roots."
+  },
+  "geometry-calculator": {
+    "title": "Geometry Area & Volume Calculator",
+    "shortDescription": "Calculate area, perimeter, circumference, and volume for common geometric shapes."
+  },
+  "statistics-calculator": {
+    "title": "Statistics Mean, Median & StdDev",
+    "shortDescription": "Compute mean, median, sum, count, and standard deviation from any list of numbers."
+  },
+  "prime-gcd-lcm": {
+    "title": "Prime, GCD & LCM Calculator",
+    "shortDescription": "Find greatest common divisor (GCD), least common multiple (LCM), and primality."
+  },
+  "fraction-calculator": {
+    "title": "Fraction Simplifier & Converter",
+    "shortDescription": "Simplify fractions to lowest terms and convert them to decimals and percentages."
+  },
+  "ovulation-calculator": {
+    "title": "Ovulation & Fertility Calculator",
+    "shortDescription": "Estimate ovulation date, peak fertile window, and next period based on cycle length."
+  },
+  "macro-calculator": {
+    "title": "Daily Macro & Protein Calculator",
+    "shortDescription": "Calculate daily grams of protein, carbs, and healthy fats for cutting or bulking."
+  },
+  "hearing-frequency-test": {
+    "title": "Hearing Frequency Tone Test",
+    "shortDescription": "Test your hearing range from 100 Hz to 18,000 Hz using pure browser audio tones."
+  },
+  "pet-age-calculator": {
+    "title": "Pet Age in Human Years Calculator",
+    "shortDescription": "Convert your cat or dog age into equivalent human years instantly."
+  },
+  "text-to-speech": {
+    "title": "Online Text to Speech Reader",
+    "shortDescription": "Read any text aloud directly in your browser with customizable speech speed."
+  },
+  "meme-generator": {
+    "title": "Online Meme Generator",
+    "shortDescription": "Add classic bold top and bottom captions to any image and download locally."
+  },
+  "color-palette-maker": {
+    "title": "Harmonic Color Palette Generator",
+    "shortDescription": "Generate harmonious complementary color palettes with one-click HEX copying."
+  },
+  "letter-avatar-maker": {
+    "title": "Initials Letter Avatar Maker",
+    "shortDescription": "Generate crisp circular or square initial avatars with custom colors as PNG."
+  },
+  "username-generator": {
+    "title": "Creative Username Generator",
+    "shortDescription": "Generate catchy username ideas from any keyword for social media and gaming."
+  },
+  "hijri-date-converter": {
+    "title": "Hijri, Shamsi & Gregorian Converter",
+    "shortDescription": "Convert dates simultaneously across Gregorian, Islamic Hijri, and Persian calendars."
+  },
+  "meeting-time-planner": {
+    "title": "World Meeting Time Planner",
+    "shortDescription": "Compare live meeting hours across Tehran, Dubai, London, Berlin, New York, and Tokyo."
+  },
+  "reaction-time-test": {
+    "title": "Reaction Time Speed Test",
+    "shortDescription": "Measure your visual reaction speed in milliseconds with an interactive test."
+  },
+  "memory-number-test": {
+    "title": "Short-Term Number Memory Test",
+    "shortDescription": "Challenge your short-term memory by recalling progressively longer number sequences."
   }
 }

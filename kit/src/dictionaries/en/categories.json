@@ -3,6 +3,10 @@
     "title": "Image & Graphics",
     "description": "Compress, resize, crop profile avatars and convert image formats"
   },
+  "media": {
+    "title": "Audio & Video",
+    "description": "Audio compressor, trimmer, voice & screen recorder, video frames and subtitles"
+  },
   "table": {
     "title": "Table & Data",
     "description": "Online table builder, HTML table to Excel, CSV viewer and Markdown"
