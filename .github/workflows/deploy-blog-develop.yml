@@ -24,7 +24,7 @@ jobs:
     env:
       NEXT_PUBLIC_BLOG_URL: ${{ vars.NEXT_PUBLIC_BLOG_DEV_URL || 'https://test.zebracode.ir/blog' }}
       NEXT_PUBLIC_BLOG_BASE_PATH: '/blog'
-      NEXT_PUBLIC_TOOLS_URL: ${{ vars.NEXT_PUBLIC_BASE_URL || 'https://test.zebracode.ir' }}
+      NEXT_PUBLIC_TOOLS_URL: ${{ vars.NEXT_PUBLIC_BASE_URL || 'https://test.zebracode.ir/dev' }}
       NEXT_PUBLIC_BLOG_INDEXABLE: 'false'
       WORDPRESS_BLOG_API_URL: ${{ vars.WORDPRESS_BLOG_DEV_API_URL || 'https://test.zebracode.ir/blog-admin/wp-json/omni-ai/v1' }}
       NEXT_PUBLIC_WORDPRESS_BLOG_API_URL: ${{ vars.WORDPRESS_BLOG_DEV_API_URL || 'https://test.zebracode.ir/blog-admin/wp-json/omni-ai/v1' }}
