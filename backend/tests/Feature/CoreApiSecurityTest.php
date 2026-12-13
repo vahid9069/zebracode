@@ -102,6 +102,8 @@ class CoreApiSecurityTest extends TestCase
             'payload' => ['name' => 'Ali', 'skills' => ['PHP', 'Next.js']],
         ]);
         $create->assertCreated();
+        $this->assertNotEmpty($create->json('document.created_at_jalali'));
+        $this->assertNotEmpty($create->json('document.updated_at_jalali'));
         $docId = $create->json('document.id');
 
         // Switch guard context so Sanctum resolves tokenB fresh (simulating a separate HTTP request)

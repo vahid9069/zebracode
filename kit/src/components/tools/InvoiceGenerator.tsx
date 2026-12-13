@@ -26,6 +26,7 @@ import {
   Award,
   Stamp
 } from 'lucide-react';
+import { CloudDocBar } from '@/components/CloudDocBar';
 
 interface InvoiceGeneratorProps {
   locale?: string;
@@ -580,6 +581,20 @@ export function InvoiceGenerator({ locale = 'fa' }: InvoiceGeneratorProps) {
 
   return (
     <div className="space-y-6" dir={isEn ? 'ltr' : 'rtl'}>
+      <CloudDocBar
+        toolSlug="invoice-generator"
+        locale={isEn ? 'en' : 'fa'}
+        defaultTitle={invoice.invoiceNumber ? `${isEn ? 'Invoice' : 'فاکتور'} ${invoice.invoiceNumber}` : (isEn ? 'My Invoice' : 'فاکتور من')}
+        getPayload={() => ({
+          ...invoice,
+          // Keep payload under 100KB limit by omitting large base64 images if >40KB
+          sellerLogo: invoice.sellerLogo && invoice.sellerLogo.length > 40000 ? '' : invoice.sellerLogo,
+          sellerStamp: invoice.sellerStamp && invoice.sellerStamp.length > 40000 ? '' : invoice.sellerStamp,
+        })}
+        onLoadPayload={(p) => {
+          if (p && Array.isArray(p.items)) setInvoice(p as InvoiceData);
+        }}
+      />
       {/* Print isolation stylesheet */}
       <style jsx global>{`
         @media print {

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\JalaliDate;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 
 class ToolReport extends Model
@@ -22,4 +24,13 @@ class ToolReport extends Model
     protected $hidden = [
         'ip_hash',
     ];
+
+    protected $appends = [
+        'created_at_jalali',
+    ];
+
+    protected function createdAtJalali(): Attribute
+    {
+        return Attribute::get(fn () => JalaliDate::format($this->created_at));
+    }
 }

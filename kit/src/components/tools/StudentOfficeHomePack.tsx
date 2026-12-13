@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import QRCode from 'qrcode';
 import { Printer, Download, Plus, Trash2, RotateCw, ChevronLeft, ChevronRight } from 'lucide-react';
 import { NumericInput } from '@/components/ui/NumericInput';
+import { CloudDocBar } from '@/components/CloudDocBar';
 
 interface ToolProps {
   locale?: 'fa' | 'en';
@@ -69,8 +70,45 @@ export function ResumeBuilder({ locale = 'fa' }: ToolProps) {
   const [education, setEducation] = useState(isEn ? 'B.Sc. Computer Engineering — University of Tehran' : 'کارشناسی مهندسی کامپیوتر — دانشگاه تهران');
   const [skills, setSkills] = useState('React, TypeScript, Next.js, Tailwind CSS, Git');
 
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('zc_resume_draft') || 'null');
+      if (saved && typeof saved === 'object') {
+        if (saved.name) setName(saved.name);
+        if (saved.role) setRole(saved.role);
+        if (saved.contact) setContact(saved.contact);
+        if (saved.summary) setSummary(saved.summary);
+        if (saved.experience) setExperience(saved.experience);
+        if (saved.education) setEducation(saved.education);
+        if (saved.skills) setSkills(saved.skills);
+      }
+    } catch { /* ignore */ }
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('zc_resume_draft', JSON.stringify({ name, role, contact, summary, experience, education, skills }));
+    } catch { /* ignore */ }
+  }, [name, role, contact, summary, experience, education, skills]);
+
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div className="space-y-4">
+      <CloudDocBar
+        toolSlug="resume-builder"
+        locale={locale}
+        defaultTitle={name || (isEn ? 'My Resume' : 'رزومه من')}
+        getPayload={() => ({ name, role, contact, summary, experience, education, skills })}
+        onLoadPayload={(p) => {
+          if (typeof p.name === 'string') setName(p.name);
+          if (typeof p.role === 'string') setRole(p.role);
+          if (typeof p.contact === 'string') setContact(p.contact);
+          if (typeof p.summary === 'string') setSummary(p.summary);
+          if (typeof p.experience === 'string') setExperience(p.experience);
+          if (typeof p.education === 'string') setEducation(p.education);
+          if (typeof p.skills === 'string') setSkills(p.skills);
+        }}
+      />
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-3 print:hidden">
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder={isEn ? 'Full Name' : 'نام و نام خانوادگی'} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold" />
         <input value={role} onChange={(e) => setRole(e.target.value)} placeholder={isEn ? 'Job Title' : 'عنوان شغلی'} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold" />
@@ -113,6 +151,7 @@ export function ResumeBuilder({ locale = 'fa' }: ToolProps) {
         </div>
       </div>
     </div>
+    </div>
   );
 }
 
@@ -123,8 +162,29 @@ export function WeeklySchedule({ locale = 'fa' }: ToolProps) {
   const slots = ['08:00 - 10:00', '10:00 - 12:00', '14:00 - 16:00', '16:00 - 18:00'];
   const [cells, setCells] = useState<Record<string, string>>({});
 
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('zc_weekly_schedule') || 'null');
+      if (saved && typeof saved === 'object') setCells(saved);
+    } catch { /* ignore */ }
+  }, []);
+
+  const updateCell = (key: string, val: string) => {
+    const next = { ...cells, [key]: val };
+    setCells(next);
+    try { localStorage.setItem('zc_weekly_schedule', JSON.stringify(next)); } catch { /* ignore */ }
+  };
+
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4">
+    <div className="space-y-4">
+      <CloudDocBar
+        toolSlug="weekly-schedule"
+        locale={locale}
+        defaultTitle={isEn ? 'My Weekly Schedule' : 'برنامه هفتگی من'}
+        getPayload={() => ({ cells })}
+        onLoadPayload={(p) => { if (p.cells && typeof p.cells === 'object') setCells(p.cells); }}
+      />
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4">
       <div className="flex justify-end print:hidden">
         <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">
           <Printer className="w-4 h-4" />
@@ -150,7 +210,7 @@ export function WeeklySchedule({ locale = 'fa' }: ToolProps) {
                       <input
                         type="text"
                         value={cells[key] || ''}
-                        onChange={(e) => setCells({ ...cells, [key]: e.target.value })}
+                        onChange={(e) => updateCell(key, e.target.value)}
                         placeholder="—"
                         className="w-full px-2 py-2 bg-transparent text-center text-xs font-semibold focus:outline-none focus:bg-blue-50/50 dark:focus:bg-blue-950/30 rounded-lg"
                       />
@@ -162,6 +222,7 @@ export function WeeklySchedule({ locale = 'fa' }: ToolProps) {
           </tbody>
         </table>
       </div>
+    </div>
     </div>
   );
 }

@@ -67,6 +67,7 @@ export function OptionalAuthButton({ locale = 'fa' }: OptionalAuthButtonProps) {
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.token) throw new Error(data.message || 'Invalid code');
       localStorage.setItem(TOKEN_KEY, data.token);
+      window.dispatchEvent(new Event('zebracode-auth-change'));
       setUser(data.user);
       setOpen(false);
       setStep('email');
@@ -87,6 +88,7 @@ export function OptionalAuthButton({ locale = 'fa' }: OptionalAuthButtonProps) {
       }).catch(() => {});
     }
     localStorage.removeItem(TOKEN_KEY);
+    window.dispatchEvent(new Event('zebracode-auth-change'));
     setUser(null);
   };
 

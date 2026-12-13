@@ -15,7 +15,8 @@ jobs:
     environment:
       name: staging
     env:
-      NEXT_PUBLIC_BASE_URL: ${{ vars.NEXT_PUBLIC_BASE_URL || 'https://test.zebracode.ir' }}
+      NEXT_PUBLIC_BASE_URL: ${{ vars.NEXT_PUBLIC_BASE_URL || 'https://test.zebracode.ir/dev' }}
+      NEXT_PUBLIC_BASE_PATH: '/dev'
       NEXT_PUBLIC_CORE_API_URL: ${{ vars.NEXT_PUBLIC_CORE_API_DEV_URL || 'https://test.zebracode.ir/api-test/api/v1' }}
 
     steps:
@@ -60,4 +61,4 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq lftp
-          bash ./scripts/ftp-incremental-deploy.sh ./out /
+          bash ./scripts/ftp-incremental-deploy.sh ./out /dev

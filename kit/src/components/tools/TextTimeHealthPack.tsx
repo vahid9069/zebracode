@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Mic, MicOff, Copy, Check, Play, Pause, RotateCcw, Plus, Trash2 } from 'lucide-react';
+import { CloudDocBar } from '@/components/CloudDocBar';
 
 interface ToolProps {
   locale?: 'fa' | 'en';
@@ -401,12 +402,21 @@ export function QuickNotes({ locale = 'fa' }: ToolProps) {
   };
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-3">
-      <div className="flex items-center justify-between text-xs text-slate-500">
-        <span>{isEn ? 'Auto-saved locally in your browser' : 'ذخیره خودکار در مرورگر شما (بدون نیاز به اینترنت)'}</span>
-        <button type="button" onClick={() => update('')} className="text-rose-500 font-bold hover:underline">{isEn ? 'Clear' : 'پاک کردن'}</button>
+    <div className="space-y-4">
+      <CloudDocBar
+        toolSlug="quick-notes"
+        locale={locale}
+        defaultTitle={isEn ? 'My Notes' : 'یادداشت من'}
+        getPayload={() => ({ note })}
+        onLoadPayload={(p) => { if (typeof p.note === 'string') update(p.note); }}
+      />
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-3">
+        <div className="flex items-center justify-between text-xs text-slate-500">
+          <span>{isEn ? 'Auto-saved locally in your browser' : 'ذخیره خودکار در مرورگر شما (بدون نیاز به اینترنت)'}</span>
+          <button type="button" onClick={() => update('')} className="text-rose-500 font-bold hover:underline">{isEn ? 'Clear' : 'پاک کردن'}</button>
+        </div>
+        <textarea rows={12} value={note} onChange={(e) => update(e.target.value)} placeholder={isEn ? 'Write your notes or tasks here...' : 'یادداشت‌ها یا کارهای روزانه خود را اینجا بنویسید...'} className="w-full p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm leading-relaxed" />
       </div>
-      <textarea rows={12} value={note} onChange={(e) => update(e.target.value)} placeholder={isEn ? 'Write your notes or tasks here...' : 'یادداشت‌ها یا کارهای روزانه خود را اینجا بنویسید...'} className="w-full p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm leading-relaxed" />
     </div>
   );
 }
