@@ -50,7 +50,11 @@ export function OptionalAuthButton({ locale = 'fa', compact = true }: OptionalAu
 
     syncUser();
     window.addEventListener('zebracode-auth-change', syncUser);
-    return () => window.removeEventListener('zebracode-auth-change', syncUser);
+    window.addEventListener('storage', syncUser);
+    return () => {
+      window.removeEventListener('zebracode-auth-change', syncUser);
+      window.removeEventListener('storage', syncUser);
+    };
   }, []);
 
   useEffect(() => {

@@ -50,11 +50,14 @@ export default async function FaRootLayout({
   children: React.ReactNode;
 }) {
   const dict = await getDictionary('fa');
+  const basePath = (process.env.NEXT_PUBLIC_BASE_PATH || '').trim().replace(/\/+$/, '');
+  const fontUrl = `${basePath}/fonts/IRANSansWeb.woff2`;
 
   return (
     <html lang="fa-IR" dir="rtl" suppressHydrationWarning>
       <head>
-        <link rel="preload" href="/fonts/IRANSansWeb.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossOrigin="anonymous" />
+        <style dangerouslySetInnerHTML={{ __html: `@font-face{font-family:"IRANSansWeb";src:url("${fontUrl}") format("woff2");font-style:normal;font-weight:400;font-display:swap;}` }} />
       </head>
       <body className="antialiased min-h-screen flex flex-col">
         <ThemeProvider>

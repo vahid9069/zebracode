@@ -36,17 +36,33 @@ export function OptionalAuthButton({ locale = 'fa' }: OptionalAuthButtonProps) {
   }, [open]);
 
   useEffect(() => {
-    const token = localStorage.getItem(TOKEN_KEY);
-    if (!token) return;
-    fetch(`${API_BASE}/auth/me`, {
-      headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
-    })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (data?.user) setUser(data.user);
-        else localStorage.removeItem(TOKEN_KEY);
+    const syncUser = () => {
+      const token = localStorage.getItem(TOKEN_KEY);
+      if (!token) {
+        setUser(null);
+        return;
+      }
+      fetch(`${API_BASE}/auth/me`, {
+        headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
       })
-      .catch(() => {});
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data?.user) setUser(data.user);
+          else {
+            localStorage.removeItem(TOKEN_KEY);
+            setUser(null);
+          }
+        })
+        .catch(() => {});
+    };
+
+    syncUser();
+    window.addEventListener('zebracode-auth-change', syncUser);
+    window.addEventListener('storage', syncUser);
+    return () => {
+      window.removeEventListener('zebracode-auth-change', syncUser);
+      window.removeEventListener('storage', syncUser);
+    };
   }, []);
 
   const requestOtp = async (e: React.FormEvent) => {
