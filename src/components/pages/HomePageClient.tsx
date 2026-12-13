@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
     ArrowUpLeft,
+    Cloud,
     Code2,
     Command,
     Github,
@@ -32,6 +33,13 @@ import { matchesCommandSearch, normalizeCommandSearch } from '@/components/layou
 
 const RECENT_SEARCHES_STORAGE_KEY = 'zebracode-recent-searches';
 const MAX_RECENT_SEARCHES = 5;
+const DEV_FAVORITES_STORAGE_KEY = 'zebracode_dev_favorites';
+const AUTH_TOKEN_KEY = 'zebracode_auth_token';
+const CORE_API_BASE = (
+    process.env.NEXT_PUBLIC_CORE_API_URL || 'https://api.zebracode.ir/core/api/v1'
+).replace(/\/+$/, '');
+
+const getToolSlugKey = (tool: ToolMeta) => tool.href.replace(/^\/+|\/+$/g, '');
 
 export interface HomePageClientProps {
     dict: Dictionary;
@@ -56,11 +64,128 @@ export default function HomePageClient({ dict, locale }: HomePageClientProps) {
     const [activeSearchIndex, setActiveSearchIndex] = useState(-1);
     const [recentSearches, setRecentSearches] = useState<string[]>([]);
     const [recentSearchesLoaded, setRecentSearchesLoaded] = useState(false);
+    const [favorites, setFavorites] = useState<string[]>([]);
+    const [favCloudDocId, setFavCloudDocId] = useState<number | null>(null);
+    const [isSignedIn, setIsSignedIn] = useState(false);
     const { searchTerm, activeCategory, activeTag, activeMode } = filters;
     const allTools = useMemo(() => Object.values(AllToolsList), []);
     const availableModes = useMemo(() => getAvailableHomeModes(allTools), [allTools]);
     const clearAllFilters = useCallback(() => setFilters(createHomeFilters()), []);
     const hasActiveFilters = searchTerm !== '' || activeCategory !== 'all' || activeTag !== '' || activeMode !== 'all';
+
+    useEffect(() => {
+        try {
+            const savedFavs = localStorage.getItem(DEV_FAVORITES_STORAGE_KEY);
+            if (savedFavs) {
+                const parsed = JSON.parse(savedFavs);
+                if (Array.isArray(parsed)) {
+                    setFavorites(parsed.filter((s): s is string => typeof s === 'string'));
+                }
+            }
+        } catch {
+            // ignore
+        }
+    }, []);
+
+    useEffect(() => {
+        let cancelled = false;
+        const syncFromCloud = async () => {
+            const token = typeof window !== 'undefined' ? localStorage.getItem(AUTH_TOKEN_KEY) : null;
+            setIsSignedIn(Boolean(token));
+            if (!token) {
+                setFavCloudDocId(null);
+                return;
+            }
+            try {
+                const res = await fetch(`${CORE_API_BASE}/documents?site=main&tool_slug=favorites`, {
+                    headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+                });
+                if (!res.ok || cancelled) return;
+                const json = await res.json();
+                const docs = Array.isArray(json?.documents) ? json.documents : [];
+                if (docs.length > 0) {
+                    const doc = docs[0];
+                    setFavCloudDocId(doc.id as number);
+                    const remoteSlugs: string[] = Array.isArray(doc?.payload?.slugs)
+                        ? doc.payload.slugs.filter((s: unknown): s is string => typeof s === 'string')
+                        : [];
+                    if (remoteSlugs.length > 0) {
+                        setFavorites((prev) => {
+                            const merged = Array.from(new Set([...remoteSlugs, ...prev]));
+                            try {
+                                localStorage.setItem(DEV_FAVORITES_STORAGE_KEY, JSON.stringify(merged));
+                            } catch {
+                                // ignore
+                            }
+                            return merged;
+                        });
+                    }
+                }
+            } catch {
+                // silent fallback to localStorage
+            }
+        };
+
+        syncFromCloud();
+        const onAuthChange = () => syncFromCloud();
+        window.addEventListener('zebracode-auth-change', onAuthChange);
+        window.addEventListener('storage', onAuthChange);
+        return () => {
+            cancelled = true;
+            window.removeEventListener('zebracode-auth-change', onAuthChange);
+            window.removeEventListener('storage', onAuthChange);
+        };
+    }, []);
+
+    const toggleFavorite = useCallback((slug: string, e: React.MouseEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        setFavorites((prev) => {
+            const updated = prev.includes(slug) ? prev.filter((s) => s !== slug) : [slug, ...prev];
+            try {
+                localStorage.setItem(DEV_FAVORITES_STORAGE_KEY, JSON.stringify(updated));
+            } catch {
+                // ignore
+            }
+
+            const token = typeof window !== 'undefined' ? localStorage.getItem(AUTH_TOKEN_KEY) : null;
+            if (token) {
+                const url = favCloudDocId
+                    ? `${CORE_API_BASE}/documents/${favCloudDocId}`
+                    : `${CORE_API_BASE}/documents`;
+                const method = favCloudDocId ? 'PUT' : 'POST';
+                const body = favCloudDocId
+                    ? { title: 'Dev Favorite Tools', payload: { slugs: updated } }
+                    : { site: 'main', tool_slug: 'favorites', title: 'Dev Favorite Tools', payload: { slugs: updated } };
+
+                fetch(url, {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json',
+                        Authorization: `Bearer ${token}`,
+                    },
+                    body: JSON.stringify(body),
+                })
+                    .then((res) => (res.ok ? res.json() : null))
+                    .then((data) => {
+                        if (!favCloudDocId && data?.document?.id) {
+                            setFavCloudDocId(data.document.id);
+                        }
+                    })
+                    .catch(() => {});
+            }
+
+            return updated;
+        });
+    }, [favCloudDocId]);
+
+    const favoriteTools = useMemo(() => {
+        if (favorites.length === 0) return [];
+        const bySlug = new Map(allTools.map((t) => [getToolSlugKey(t), t]));
+        return favorites.map((slug) => bySlug.get(slug)).filter(Boolean) as ToolMeta[];
+    }, [favorites, allTools]);
     const focusSearch = useCallback(() => {
         const input = searchRef.current;
         if (!input) return;
@@ -368,6 +493,47 @@ export default function HomePageClient({ dict, locale }: HomePageClientProps) {
                     {hasActiveFilters && <Button type="button" variant="ghost" size="sm" onClick={clearAllFilters}>{home.resetFilters}</Button>}
                 </div>
 
+                {favoriteTools.length > 0 && !hasActiveFilters && (
+                    <section className="mt-10 space-y-4">
+                        <div className="flex items-end justify-between border-b border-amber-500/30 pb-3">
+                            <div className="flex items-center gap-3">
+                                <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-500">
+                                    <Star className="h-5 w-5 fill-amber-400" />
+                                </div>
+                                <div>
+                                    <h2 className="flex items-center gap-2 text-lg font-bold text-text md:text-xl">
+                                        {locale === 'en' ? 'My Favorite Tools' : 'ابزارهای نشان‌شده من'}
+                                        <span className="rounded-full bg-surface-inset px-2 py-0.5 font-sans text-xs text-text-muted">{favoriteTools.length}</span>
+                                    </h2>
+                                    <p className="mt-0.5 flex items-center gap-1.5 text-xs text-text-muted">
+                                        {isSignedIn ? (
+                                            <>
+                                                <Cloud className="h-3.5 w-3.5 text-emerald-500" />
+                                                <span>{locale === 'en' ? 'Synced with your account' : 'همگام‌شده با حساب کاربری شما'}</span>
+                                            </>
+                                        ) : (
+                                            <span>{locale === 'en' ? 'Saved locally in your browser (sign in to sync)' : 'ذخیره در مرورگر شما (برای همگام‌سازی بین دستگاه‌ها وارد شوید)'}</span>
+                                        )}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div className={viewMode === 'grid' ? 'grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3' : 'grid grid-cols-1 gap-3'}>
+                            {favoriteTools.map((tool) => (
+                                <ToolCard
+                                    key={`fav-${tool.href}`}
+                                    tool={tool}
+                                    locale={locale}
+                                    dict={dict}
+                                    list={viewMode === 'list'}
+                                    isFavorite={true}
+                                    onToggleFavorite={toggleFavorite}
+                                />
+                            ))}
+                        </div>
+                    </section>
+                )}
+
                 <div className="mt-10 flex items-end justify-between border-b border-border pb-4">
                     <div>
                         <div className="flex items-center gap-3">
@@ -395,7 +561,17 @@ export default function HomePageClient({ dict, locale }: HomePageClientProps) {
                                 <span className="rounded-full bg-surface-inset px-2 py-0.5 font-sans text-[11px] text-text-subtle">{tools.length}</span>
                             </div>
                             <div className={viewMode === 'grid' ? 'grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3' : 'grid grid-cols-1 gap-3'}>
-                                {tools.map((tool) => <ToolCard key={tool.href} tool={tool} locale={locale} dict={dict} list={viewMode === 'list'} />)}
+                                {tools.map((tool) => (
+                                    <ToolCard
+                                        key={tool.href}
+                                        tool={tool}
+                                        locale={locale}
+                                        dict={dict}
+                                        list={viewMode === 'list'}
+                                        isFavorite={favorites.includes(getToolSlugKey(tool))}
+                                        onToggleFavorite={toggleFavorite}
+                                    />
+                                ))}
                             </div>
                         </section>)}
                     </div>
@@ -454,21 +630,70 @@ function ModeButton({ active, onClick, icon, label, count }: { active: boolean; 
     return <button type="button" role="tab" aria-selected={active} onClick={onClick} className={`flex min-w-max flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface-inset ${active ? 'bg-action text-action-foreground shadow-md' : 'text-text-muted hover:bg-surface-raised hover:text-text'}`}>{icon}<span>{label}</span><span className={`rounded-full px-2 py-0.5 font-sans text-[11px] font-bold ${active ? 'bg-black/25 text-white' : 'bg-surface-raised text-text-subtle'}`}>{count}</span></button>;
 }
 
-const ToolCard = React.memo(function ToolCard({ tool, locale, dict, list }: { tool: ToolMeta; locale: 'fa' | 'en'; dict: Dictionary; list: boolean }) {
+const ToolCard = React.memo(function ToolCard({
+    tool,
+    locale,
+    dict,
+    list,
+    isFavorite,
+    onToggleFavorite,
+}: {
+    tool: ToolMeta;
+    locale: 'fa' | 'en';
+    dict: Dictionary;
+    list: boolean;
+    isFavorite: boolean;
+    onToggleFavorite: (slug: string, e: React.MouseEvent) => void;
+}) {
     const localizedTool = localizeTool(tool, dict.tools);
     const Icon = tool.icon;
+    const slugKey = getToolSlugKey(tool);
+    const isEn = locale === 'en';
     return <Card className={`group border-border bg-surface-raised text-text shadow-sm transition-all duration-200 hover:border-focus/60 hover:shadow-lg ${list ? 'rounded-xl' : ''}`}>
         <Link href={getHomeToolHref(tool, locale)} className={`block rounded-xl p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface-raised ${list ? 'flex items-center gap-4' : ''}`}>
             <div className={`flex items-start justify-between ${list ? 'shrink-0' : 'mb-4'}`}>
                 <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-action/40 bg-action-soft text-focus">{renderIcon(Icon, 'h-5 w-5')}</div>
-                {!list && <span className="rounded border border-border bg-surface-inset px-2 py-0.5 font-sans text-[10px] text-text-muted">{localizeCategory(dict.categories, tool.subCategory || tool.category)}</span>}
+                {!list && (
+                    <div className="flex items-center gap-1.5">
+                        <span className="rounded border border-border bg-surface-inset px-2 py-0.5 font-sans text-[10px] text-text-muted">{localizeCategory(dict.categories, tool.subCategory || tool.category)}</span>
+                        <button
+                            type="button"
+                            onClick={(e) => onToggleFavorite(slugKey, e)}
+                            aria-label={isFavorite ? (isEn ? 'Remove from favorites' : 'حذف از علاقه‌مندی‌ها') : (isEn ? 'Pin to favorites' : 'نشان کردن ابزار')}
+                            title={isFavorite ? (isEn ? 'Remove from favorites' : 'حذف از علاقه‌مندی‌ها') : (isEn ? 'Pin to favorites' : 'نشان کردن ابزار')}
+                            className={`rounded-lg p-1.5 transition-colors cursor-pointer ${
+                                isFavorite
+                                    ? 'bg-amber-500/15 text-amber-500 hover:bg-amber-500/25'
+                                    : 'text-text-subtle hover:bg-surface-inset hover:text-amber-500'
+                            }`}
+                        >
+                            <Star className={`h-4 w-4 ${isFavorite ? 'fill-amber-400' : ''}`} />
+                        </button>
+                    </div>
+                )}
             </div>
             <div className={list ? 'min-w-0 flex-1' : ''}>
                 <h3 className="font-semibold text-text transition-colors group-hover:text-focus">{localizedTool.title}</h3>
                 <p className={`mt-1 text-sm leading-6 text-text-muted ${list ? 'truncate' : 'line-clamp-2'}`}>{localizedTool.shortDescription}</p>
                 {!list && <div className="mt-4 flex items-center justify-between border-t border-border pt-3 text-xs text-text-muted"><span>{localizeCategory(dict.categories, tool.category)}</span><span className="flex items-center gap-1 font-semibold text-focus">{dict.home.openTool}<ArrowUpLeft className="h-3.5 w-3.5" /></span></div>}
             </div>
-            {list && <ArrowUpLeft className="h-4 w-4 shrink-0 text-text-subtle transition group-hover:text-focus" />}
+            {list && (
+                <div className="flex items-center gap-2 shrink-0">
+                    <button
+                        type="button"
+                        onClick={(e) => onToggleFavorite(slugKey, e)}
+                        aria-label={isFavorite ? (isEn ? 'Remove from favorites' : 'حذف از علاقه‌مندی‌ها') : (isEn ? 'Pin to favorites' : 'نشان کردن ابزار')}
+                        className={`rounded-lg p-1.5 transition-colors cursor-pointer ${
+                            isFavorite
+                                ? 'bg-amber-500/15 text-amber-500 hover:bg-amber-500/25'
+                                : 'text-text-subtle hover:bg-surface-inset hover:text-amber-500'
+                        }`}
+                    >
+                        <Star className={`h-4 w-4 ${isFavorite ? 'fill-amber-400' : ''}`} />
+                    </button>
+                    <ArrowUpLeft className="h-4 w-4 shrink-0 text-text-subtle transition group-hover:text-focus" />
+                </div>
+            )}
         </Link>
     </Card>;
 });

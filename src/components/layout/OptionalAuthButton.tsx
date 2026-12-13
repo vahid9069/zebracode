@@ -1,27 +1,73 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { User, LogOut, X, Mail, KeyRound, CheckCircle2 } from 'lucide-react';
+import {
+  User,
+  LogOut,
+  X,
+  Mail,
+  KeyRound,
+  ShieldCheck,
+  Cloud,
+  ChevronDown,
+  Trash2,
+  Loader2,
+  Lock,
+  FileText,
+  RefreshCw,
+} from 'lucide-react';
 
 interface OptionalAuthButtonProps {
   locale?: 'fa' | 'en';
   compact?: boolean;
 }
 
+interface CloudDocSummary {
+  id: number;
+  site: 'main' | 'kit';
+  tool_slug: string;
+  title: string;
+  payload_bytes?: number;
+  updated_at?: string;
+  updated_at_jalali?: string | null;
+}
+
 const API_BASE = (process.env.NEXT_PUBLIC_CORE_API_URL || 'https://api.zebracode.ir/core/api/v1').replace(/\/+$/, '');
 const TOKEN_KEY = 'zebracode_auth_token';
+const MAX_DOCS = 25;
+
+const TOOL_LABELS_FA: Record<string, string> = {
+  'resume-builder': 'رزومه‌ساز',
+  'invoice-generator': 'فاکتورساز',
+  'quick-notes': 'یادداشت سریع',
+  'weekly-schedule': 'برنامه هفتگی',
+  favorites: 'ابزارهای نشان‌شده',
+};
+
+const TOOL_LABELS_EN: Record<string, string> = {
+  'resume-builder': 'Resume Builder',
+  'invoice-generator': 'Invoice Generator',
+  'quick-notes': 'Quick Notes',
+  'weekly-schedule': 'Weekly Schedule',
+  favorites: 'Favorite Tools',
+};
 
 export function OptionalAuthButton({ locale = 'fa', compact = true }: OptionalAuthButtonProps) {
   const isEn = locale === 'en';
   const [user, setUser] = useState<{ email: string; name: string } | null>(null);
   const [open, setOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [mounted, setMounted] = useState(false);
+
+  const [docs, setDocs] = useState<CloudDocSummary[]>([]);
+  const [docsLoading, setDocsLoading] = useState(false);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -57,14 +103,41 @@ export function OptionalAuthButton({ locale = 'fa', compact = true }: OptionalAu
     };
   }, []);
 
+  const fetchAccountDocs = useCallback(async () => {
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (!token) return;
+    setDocsLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}/documents`, {
+        headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      setDocs(Array.isArray(data?.documents) ? data.documents : []);
+    } catch {
+      // ignore silently
+    } finally {
+      setDocsLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
-    if (!open) return;
+    if (accountOpen) {
+      fetchAccountDocs();
+    }
+  }, [accountOpen, fetchAccountDocs]);
+
+  useEffect(() => {
+    if (!open && !accountOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') {
+        setOpen(false);
+        setAccountOpen(false);
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open]);
+  }, [open, accountOpen]);
 
   const requestOtp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -111,6 +184,25 @@ export function OptionalAuthButton({ locale = 'fa', compact = true }: OptionalAu
     }
   };
 
+  const deleteDoc = async (id: number) => {
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (!token) return;
+    setDeletingId(id);
+    try {
+      const res = await fetch(`${API_BASE}/documents/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+      });
+      if (res.ok) {
+        setDocs((prev) => prev.filter((d) => d.id !== id));
+      }
+    } catch {
+      // ignore
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   const logout = async () => {
     const token = localStorage.getItem(TOKEN_KEY);
     if (token) {
@@ -121,26 +213,224 @@ export function OptionalAuthButton({ locale = 'fa', compact = true }: OptionalAu
     }
     localStorage.removeItem(TOKEN_KEY);
     window.dispatchEvent(new Event('zebracode-auth-change'));
+    setAccountOpen(false);
     setUser(null);
+    setDocs([]);
+  };
+
+  const getToolLabel = (slug: string) =>
+    (isEn ? TOOL_LABELS_EN[slug] : TOOL_LABELS_FA[slug]) || slug;
+
+  const formatSize = (bytes?: number) => {
+    if (!bytes) return '';
+    if (bytes < 1024) return `${bytes} B`;
+    return `${(bytes / 1024).toFixed(1)} KB`;
   };
 
   if (user) {
+    const initial = (user.name || user.email || 'U').trim().charAt(0).toUpperCase();
+    const usagePercent = Math.min(100, Math.round((docs.length / MAX_DOCS) * 100));
+
     return (
-      <div className="inline-flex items-center gap-1.5">
-        <span className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
-          <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-          <span className="max-w-28 truncate">{user.name}</span>
-        </span>
+      <>
         <button
           type="button"
-          onClick={logout}
-          title={isEn ? 'Sign Out' : 'خروج'}
-          aria-label={isEn ? 'Sign Out' : 'خروج'}
-          className="flex min-h-11 items-center justify-center rounded-lg border border-border-strong bg-surface-raised p-2 text-text-muted transition-colors hover:border-rose-500/40 hover:text-rose-500 cursor-pointer"
+          onClick={() => setAccountOpen(true)}
+          title={isEn ? 'Account & Cloud Privacy' : 'حساب کاربری و مدیریت اسناد ابری'}
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-emerald-500/35 bg-emerald-500/10 hover:bg-emerald-500/15 px-2.5 py-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
         >
-          <LogOut className="h-4 w-4" />
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-[11px] font-black text-white">
+            {initial}
+          </span>
+          <span className={compact ? 'hidden sm:inline max-w-28 truncate' : 'max-w-36 truncate'}>
+            {user.name}
+          </span>
+          <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-70" />
         </button>
-      </div>
+
+        {accountOpen && mounted && createPortal(
+          <div
+            dir={isEn ? 'ltr' : 'rtl'}
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/55 backdrop-blur-sm p-4"
+            onClick={() => setAccountOpen(false)}
+          >
+            <div
+              className="w-full max-w-md rounded-2xl border border-border-strong bg-surface text-text shadow-2xl overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* هدر پروفایل */}
+              <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-border bg-surface-inset/70">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-sm font-black text-white shadow-sm">
+                    {initial}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-sm font-bold text-text truncate">{user.name}</h3>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                        <Cloud className="h-3 w-3" />
+                        {isEn ? 'Connected' : 'متصل'}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-text-muted font-mono truncate" dir="ltr">
+                      {user.email}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setAccountOpen(false)}
+                  aria-label={isEn ? 'Close' : 'بستن'}
+                  className="rounded-lg p-1.5 text-text-muted hover:bg-action-soft hover:text-text transition-colors cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
+                {/* کارت شفافیت حریم خصوصی */}
+                <div className="rounded-xl border border-border bg-surface-inset/80 p-4 space-y-2.5">
+                  <div className="flex items-center gap-2 text-xs font-bold text-text">
+                    <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
+                    <span>{isEn ? 'Data & Privacy Transparency' : 'شفافیت کامل داده‌ها و حریم خصوصی'}</span>
+                  </div>
+                  <ul className="space-y-2 text-[11px] leading-relaxed text-text-muted">
+                    <li className="flex items-start gap-2">
+                      <Lock className="h-3.5 w-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                      <span>
+                        <strong className="text-text">
+                          {isEn ? 'Never sent to server:' : 'هرگز به سرور ارسال نمی‌شود:'}
+                        </strong>{' '}
+                        {isEn
+                          ? 'Developer tool inputs (JSON, JWT, SQL, passwords, keys, code) run 100% locally in your browser.'
+                          : 'ورودی ابزارهای توسعه‌دهنده (JSON، JWT، کدها، رمزها و کلیدها) ۱۰۰٪ در مرورگر شما پردازش می‌شوند.'}
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Cloud className="h-3.5 w-3.5 text-blue-600 shrink-0 mt-0.5" />
+                      <span>
+                        <strong className="text-text">
+                          {isEn ? 'Saved only when you click Save:' : 'ذخیره فقط با کلیک خودتان:'}
+                        </strong>{' '}
+                        {isEn
+                          ? 'Only pinned favorite tools and cloud documents you explicitly save (such as Resume, Invoice, Notes).'
+                          : 'فقط ابزارهای نشان‌شده (علاقه‌مندی‌ها) و اسنادی که خودتان دکمه «ذخیره ابری» را بزنید (مثل رزومه، فاکتور، یادداشت).'}
+                      </span>
+                    </li>
+                  </ul>
+                </div>
+
+                {/* لیست زنده اسناد ابری کاربر */}
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <FileText className="h-4 w-4 text-blue-600" />
+                      <h4 className="text-xs font-bold text-text">
+                        {isEn ? 'Your Cloud Data' : 'داده‌های ذخیره شده روی سرور'}
+                      </h4>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[11px] font-mono font-bold text-text-muted">
+                        {docs.length} / {MAX_DOCS}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={fetchAccountDocs}
+                        disabled={docsLoading}
+                        title={isEn ? 'Refresh' : 'بروزرسانی'}
+                        className="rounded-md p-1 text-text-muted hover:bg-action-soft hover:text-action transition-colors cursor-pointer"
+                      >
+                        <RefreshCw className={`h-3.5 w-3.5 ${docsLoading ? 'animate-spin' : ''}`} />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* نوار ظرفیت */}
+                  <div className="h-1.5 w-full rounded-full bg-surface-inset overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-blue-600 transition-all"
+                      style={{ width: `${usagePercent}%` }}
+                    />
+                  </div>
+
+                  {docsLoading ? (
+                    <div className="flex items-center justify-center gap-2 py-6 text-xs text-text-muted">
+                      <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
+                      <span>{isEn ? 'Loading your cloud data...' : 'در حال بارگذاری داده‌های ابری...'}</span>
+                    </div>
+                  ) : docs.length === 0 ? (
+                    <div className="rounded-xl border border-dashed border-border-strong py-5 px-4 text-center text-xs text-text-muted">
+                      {isEn
+                        ? 'Nothing is stored on the server for your account yet.'
+                        : 'هیچ سندی روی سرور برای حساب شما ذخیره نشده است.'}
+                    </div>
+                  ) : (
+                    <div className="space-y-1.5 max-h-48 overflow-y-auto">
+                      {docs.map((doc) => (
+                        <div
+                          key={doc.id}
+                          className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border border-border bg-surface-raised"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="text-xs font-bold text-text truncate max-w-44">
+                                {doc.title}
+                              </span>
+                              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                                {getToolLabel(doc.tool_slug)}
+                              </span>
+                              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-surface-inset text-text-muted">
+                                {doc.site === 'kit' ? (isEn ? 'Kit' : 'عمومی') : (isEn ? 'Dev' : 'توسعه‌دهنده')}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-2 mt-0.5 text-[10px] text-text-subtle">
+                              <span>
+                                {!isEn && doc.updated_at_jalali
+                                  ? doc.updated_at_jalali
+                                  : doc.updated_at
+                                  ? new Date(doc.updated_at).toLocaleDateString(isEn ? 'en-US' : 'fa-IR')
+                                  : ''}
+                              </span>
+                              {doc.payload_bytes ? <span>• {formatSize(doc.payload_bytes)}</span> : null}
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => deleteDoc(doc.id)}
+                            disabled={deletingId === doc.id}
+                            title={isEn ? 'Delete from server' : 'حذف از سرور'}
+                            aria-label={isEn ? 'Delete from server' : 'حذف از سرور'}
+                            className="rounded-lg p-1.5 text-text-muted hover:bg-rose-500/10 hover:text-rose-500 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                          >
+                            {deletingId === doc.id ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                              <Trash2 className="h-3.5 w-3.5" />
+                            )}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* فوتر خروج */}
+              <div className="px-6 py-3.5 border-t border-border bg-surface-inset/70 flex items-center justify-end">
+                <button
+                  type="button"
+                  onClick={logout}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition-colors cursor-pointer"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  <span>{isEn ? 'Sign Out' : 'خروج از حساب'}</span>
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+      </>
     );
   }
 
@@ -180,11 +470,25 @@ export function OptionalAuthButton({ locale = 'fa', compact = true }: OptionalAu
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <p className="text-xs text-text-muted leading-relaxed">
-              {isEn
-                ? 'Sign in with a 6-digit email code only if you want to sync saved documents and preferences across ZebraCode tools.'
-                : 'فقط در صورت تمایل به همگام‌سازی اسناد و تنظیمات بین ابزارهای زبراکد، با کد ۶ رقمی ایمیل وارد شوید.'}
-            </p>
+
+            <div className="rounded-xl border border-border bg-surface-inset/80 p-3 space-y-1.5 text-[11px] leading-relaxed text-text-muted">
+              <div className="flex items-start gap-2">
+                <Lock className="h-3.5 w-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                <span>
+                  {isEn
+                    ? 'All developer tools still process 100% locally in your browser.'
+                    : 'پردازش تمام ابزارها همچنان ۱۰۰٪ در مرورگر شما انجام می‌شود.'}
+                </span>
+              </div>
+              <div className="flex items-start gap-2">
+                <Cloud className="h-3.5 w-3.5 text-blue-600 shrink-0 mt-0.5" />
+                <span>
+                  {isEn
+                    ? 'Only needed to sync pinned favorite tools and manage your saved cloud documents.'
+                    : 'فقط برای همگام‌سازی ابزارهای نشان‌شده و مدیریت اسناد ابری شما.'}
+                </span>
+              </div>
+            </div>
 
             {step === 'email' ? (
               <form onSubmit={requestOtp} className="space-y-3">
