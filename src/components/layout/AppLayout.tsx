@@ -19,6 +19,9 @@ import renderIcon from '@/components/layout/renderIcon';
 import { I18nProvider } from "@/i18n/I18nProvider";
 import type { Dictionary, Locale } from "@/i18n/getDictionary";
 import { localizeCategory, localizeTool } from "@/i18n/localize";
+import { OptionalAuthButton } from "@/components/layout/OptionalAuthButton";
+
+const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH || '').trim().replace(/\/+$/, '');
 
 interface GroupedSubCategory {
     title: string;
@@ -321,6 +324,7 @@ export default function AppLayout({ children, locale, dict }: { children: React.
 
     const renderPreferences = (compact: boolean) => (
         <>
+            <OptionalAuthButton locale={locale} compact={compact} />
             <Link
                 href={toggleLangPath}
                 onClick={() => {
@@ -425,8 +429,8 @@ export default function AppLayout({ children, locale, dict }: { children: React.
                         </button>
                     )}
                     <Link ref={brandRef} href={locale === 'en' ? '/en/' : '/'} className="group flex min-w-0 items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
-                        <img src="/logo-light.png" alt="ZebraCode" width={145} height={50} className="h-10 sm:h-11 lg:h-[50px] w-auto object-contain dark:hidden" />
-                        <img src="/logo-dark.png" alt="ZebraCode" width={145} height={50} className="h-10 sm:h-11 lg:h-[50px] w-auto object-contain hidden dark:block" />
+                        <img src={`${BASE_PATH}/logo-light.png`} alt="ZebraCode" width={145} height={50} className="h-10 sm:h-11 lg:h-[50px] w-auto object-contain dark:hidden" />
+                        <img src={`${BASE_PATH}/logo-dark.png`} alt="ZebraCode" width={145} height={50} className="h-10 sm:h-11 lg:h-[50px] w-auto object-contain hidden dark:block" />
                         <span className="hidden rounded border border-border-strong bg-surface-raised px-1.5 py-0.5 font-sans text-[10px] font-bold tracking-widest text-text-muted sm:inline">/dev</span>
                     </Link>
                     <nav aria-label={dict.layout.primaryNavigation} className="hidden items-center gap-1 lg:flex lg:ms-6">

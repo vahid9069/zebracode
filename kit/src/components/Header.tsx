@@ -12,20 +12,21 @@ interface HeaderProps {
 export function Header({ locale = 'fa', dict }: HeaderProps) {
   const isEn = locale === 'en';
   const homeHref = isEn ? '/en/' : '/';
+  const basePath = (process.env.NEXT_PUBLIC_BASE_PATH || '').trim().replace(/\/+$/, '');
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md">
       <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
         <Link href={homeHref} className="flex items-center gap-2.5" aria-label={isEn ? 'ZebraCode Kit' : 'زبراکد کیت'}>
           <img
-            src="/logo-light.png"
+            src={`${basePath}/logo-light.png`}
             alt="ZebraCode"
             width={145}
             height={50}
             className="h-10 sm:h-11 lg:h-[50px] w-auto object-contain dark:hidden"
           />
           <img
-            src="/logo-dark.png"
+            src={`${basePath}/logo-dark.png`}
             alt="ZebraCode"
             width={145}
             height={50}

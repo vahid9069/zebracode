@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { Flag, X, Send, CheckCircle2, AlertCircle } from 'lucide-react';
 
 interface ToolReportButtonProps {
@@ -21,6 +22,11 @@ export function ToolReportButton({ site, toolSlug, toolTitle, locale = 'fa' }: T
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,8 +100,8 @@ export function ToolReportButton({ site, toolSlug, toolTitle, locale = 'fa' }: T
         </button>
       </div>
 
-      {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4" onClick={() => setOpen(false)}>
+      {open && mounted && createPortal(
+        <div dir={isEn ? 'ltr' : 'rtl'} className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/55 backdrop-blur-sm p-4" onClick={() => setOpen(false)}>
           <div className="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <div>
@@ -177,7 +183,8 @@ export function ToolReportButton({ site, toolSlug, toolTitle, locale = 'fa' }: T
               </form>
             )}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

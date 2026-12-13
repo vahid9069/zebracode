@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { Flag, X, Send, CheckCircle2, AlertCircle } from 'lucide-react';
 
 interface ToolReportButtonProps {
@@ -20,6 +21,11 @@ export function ToolReportButton({ toolSlug, toolTitle, locale = 'fa' }: ToolRep
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,9 +48,13 @@ export function ToolReportButton({ toolSlug, toolTitle, locale = 'fa' }: ToolRep
     setErrorMsg('');
 
     try {
+      const token = localStorage.getItem('zebracode_auth_token');
+      const headers: Record<string, string> = { 'Content-Type': 'application/json', Accept: 'application/json' };
+      if (token) headers.Authorization = `Bearer ${token}`;
+
       const res = await fetch(`${API_BASE}/reports`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        headers,
         body: JSON.stringify({
           site: 'main',
           tool_slug: toolSlug,
@@ -80,8 +90,8 @@ export function ToolReportButton({ toolSlug, toolTitle, locale = 'fa' }: ToolRep
         </button>
       </div>
 
-      {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs" onClick={() => setOpen(false)}>
+      {open && mounted && createPortal(
+        <div dir={isEn ? 'ltr' : 'rtl'} className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm" onClick={() => setOpen(false)}>
           <div className="w-full max-w-md space-y-4 rounded-2xl border border-border bg-surface p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <div>
@@ -130,7 +140,8 @@ export function ToolReportButton({ toolSlug, toolTitle, locale = 'fa' }: ToolRep
               </form>
             )}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
