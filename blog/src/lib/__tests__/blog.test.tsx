@@ -294,6 +294,43 @@ describe('server-rendered Persian reading experience', () => {
         expect(buildPaginationItems(1, 10)).toEqual([1, 2, 'ellipsis', 10]);
     });
 
+    it('preserves angle-bracket syntax, fixes wptexturize code artifacts, merges unclosed-brace splits, and sanitizes generated hero alt', () => {
+        const html =
+            '<pre class="wp-block-code"><code class="language-sql">— مثال کوئری ترکیبی\nSELECT id FROM document_chunks ORDER BY embedding <=> \'[0.01]\'::vector;</code></pre>' +
+            '<pre class="wp-block-code"><code class="language-typescript">const state = { query: ”, action: (a: PayloadAction<string>) => a };</code></pre>' +
+            '<pre class="wp-block-code"><code class="language-javascript">async function startPasskeyLogin() {\n  const ok = await fetch(\'/api\');</code></pre>' +
+            '<pre class="wp-block-code"><code>  return ok;\n}</code></pre>';
+
+        const blocks = htmlToBlocks(html);
+        expect(blocks).toHaveLength(3);
+        expect(blocks[0]).toMatchObject({ type: 'code', language: 'sql' });
+        if (blocks[0].type === 'code') {
+            expect(blocks[0].code).toContain('-- مثال کوئری ترکیبی');
+            expect(blocks[0].code).toContain('<=>');
+        }
+        expect(blocks[1]).toMatchObject({ type: 'code', language: 'typescript' });
+        if (blocks[1].type === 'code') {
+            expect(blocks[1].code).toContain("query: ''");
+            expect(blocks[1].code).toContain('PayloadAction<string>');
+        }
+        expect(blocks[2]).toMatchObject({ type: 'code', language: 'javascript' });
+        if (blocks[2].type === 'code') {
+            expect(blocks[2].code).toContain('startPasskeyLogin');
+            expect(blocks[2].code).toContain('return ok;\n}');
+        }
+
+        const parsed = repository.toPost({
+            slug: 'alt-check',
+            title: 'معماری دیتابیس برداری',
+            content: '<p>متن تست</p>',
+            featured_image: {
+                url: 'https://example.com/hero.webp',
+                alt: 'Gemini Generated Image v83e89v83e89v83e compressed',
+            },
+        });
+        expect(parsed?.featuredImage?.alt).toBe('معماری دیتابیس برداری');
+    });
+
     it('renders category page with navigable category links and accurate counts', async () => {
         const html = renderToStaticMarkup(await CategoryPage({ params: Promise.resolve({ slug: 'security' }) }));
         expect(html).toContain('aria-current="page"');

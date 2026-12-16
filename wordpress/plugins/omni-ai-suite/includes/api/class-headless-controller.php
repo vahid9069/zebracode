@@ -848,11 +848,16 @@ class Headless_Controller {
         if ($thumb_id) {
             $img_src = wp_get_attachment_image_src($thumb_id, 'full');
             if ($img_src) {
+                $raw_alt = sanitize_text_field((string) get_post_meta($thumb_id, '_wp_attachment_image_alt', true));
+                $is_generated_filename = $raw_alt !== '' && (bool) preg_match(
+                    '/^(?:Gemini[\s_-]+Generated[\s_-]+Image|ChatGPT[\s_-]+Image|DALL[\s_-]*E|IMG[\s_-]*\d+|Screenshot[\s_-]*\d*|image[\s_-]*\d+)/i',
+                    $raw_alt
+                );
                 $featured_image = [
                     'url'    => esc_url_raw($img_src[0]),
                     'width'  => (int) $img_src[1],
                     'height' => (int) $img_src[2],
-                    'alt'    => sanitize_text_field(get_post_meta($thumb_id, '_wp_attachment_image_alt', true) ?: $post->post_title),
+                    'alt'    => ($raw_alt !== '' && !$is_generated_filename) ? $raw_alt : sanitize_text_field($post->post_title),
                 ];
             }
         }
@@ -1001,7 +1006,22 @@ class Headless_Controller {
         $post_ads = $disable_ads ? [] : \OmniAI\Modules\Ads_Manager::get_ads_for_post($post);
 
         // Content (rendered Gutenberg blocks or HTML)
-        $rendered_content = apply_filters('the_content', $post->post_content);
+        // Protect <pre>...</pre> blocks from wpautop (blank-line splitting) and wptexturize ('' -> ” and -- -> —)
+        $pre_blocks = [];
+        $protected_content = preg_replace_callback('/<pre\b[^>]*>[\s\S]*?<\/pre>/i', function ($m) use (&$pre_blocks) {
+            $token = '<!--OMNI_PRE_BLOCK_' . count($pre_blocks) . '-->';
+            $pre_blocks[$token] = $m[0];
+            return "\n\n{$token}\n\n";
+        }, (string) $post->post_content);
+
+        $rendered_content = apply_filters('the_content', $protected_content);
+
+        if (!empty($pre_blocks)) {
+            foreach ($pre_blocks as $token => $pre_html) {
+                $rendered_content = preg_replace('/<p>\s*' . preg_quote($token, '/') . '\s*<\/p>/i', $pre_html, $rendered_content);
+                $rendered_content = str_replace($token, $pre_html, $rendered_content);
+            }
+        }
         $site_settings = self::get_site_settings();
         $is_featured = ($site_settings['featured_mode'] ?? 'latest') === 'custom'
             && (int) ($site_settings['featured_post_id'] ?? 0) === $post_id;

@@ -169,7 +169,9 @@ class Markdown_Parser {
 
         // 9. Inline Markdown: Links, Code, and Bold
         $text = preg_replace('/\[([^\]]+)\]\((https?:\/\/[^\s\)]+)\)/u', '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>', $text);
-        $text = preg_replace('/`([^`\n]+)`/u', '<code>$1</code>', $text);
+        $text = preg_replace_callback('/`([^`\n]+)`/u', function ($m) {
+            return '<code>' . esc_html($m[1]) . '</code>';
+        }, $text);
         $text = preg_replace('/\*\*(.+?)\*\*/us', '<strong>$1</strong>', $text);
 
         // 10. Paragraphs -> Gutenberg Paragraphs
@@ -400,10 +402,89 @@ class Markdown_Parser {
 
     public static function format_inline_markdown(string $text): string {
         $text = preg_replace('/\[([^\]]+)\]\(([^)]+)\)/', '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>', $text);
-        $text = preg_replace('/`([^`]+)`/', '<code>$1</code>', $text);
+        $text = preg_replace_callback('/`([^`]+)`/', function ($m) {
+            return '<code>' . esc_html($m[1]) . '</code>';
+        }, $text);
         $text = preg_replace('/\*\*([^*]+)\*\*/', '<strong>$1</strong>', $text);
         $text = preg_replace('/\*([^*]+)\*/', '<em>$1</em>', $text);
         return $text;
+    }
+
+    /**
+     * Normalize code blocks inside already-HTML content:
+     * 1. Converts any stray Markdown fenced code blocks (```lang ... ```) into Gutenberg code blocks.
+     * 2. Escapes raw angle brackets (<string>, <=>, <picture>, JSX) inside <pre><code> so wp_kses_post
+     *    never strips them.
+     * 3. Ensures <pre><code> blocks are wrapped in <!-- wp:code --> comments so wpautop/wptexturize
+     *    do not split them on blank lines or convert '' / -- into smart typography.
+     */
+    public static function normalize_code_blocks_in_html(string $html): string {
+        if (trim($html) === '') {
+            return $html;
+        }
+
+        // Protect existing <pre>...</pre> blocks while converting stray Markdown fences outside <pre>
+        $pre_placeholders = [];
+        $html = preg_replace_callback('/<pre\b[^>]*>[\s\S]*?<\/pre>/i', function ($m) use (&$pre_placeholders) {
+            $token = '%%OMNI_EXISTING_PRE_' . count($pre_placeholders) . '%%';
+            $pre_placeholders[$token] = $m[0];
+            return $token;
+        }, $html);
+
+        // Convert stray fenced code blocks wrapped in <p>...</p> or bare in HTML
+        $html = preg_replace_callback(
+            '/(?:<p[^>]*>\s*)?```([a-zA-Z0-9_+#.-]*)[ \t]*(?:\r?\n|<br\s*\/?>)([\s\S]*?)```(?:\s*<\/p>)?/i',
+            function ($m) {
+                $lang = trim($m[1]);
+                $raw = preg_replace('/<br\s*\/?>/i', "\n", $m[2]);
+                $raw = preg_replace('/<\/p>\s*<p[^>]*>/i', "\n\n", $raw);
+                $decoded = html_entity_decode(trim($raw, "\r\n"), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                if ($lang === 'mermaid') {
+                    return self::render_diagram_placeholder_block($decoded);
+                }
+                $safe = esc_html($decoded);
+                $class_attr = $lang !== '' ? ' class="language-' . esc_attr($lang) . '"' : '';
+                return "\n\n<!-- wp:code -->\n<pre class=\"wp-block-code\"><code{$class_attr}>{$safe}</code></pre>\n<!-- /wp:code -->\n\n";
+            },
+            $html
+        );
+
+        // Restore existing <pre> blocks and ensure their inner <code> is entity-escaped
+        if (!empty($pre_placeholders)) {
+            foreach ($pre_placeholders as $token => $pre_html) {
+                $normalized_pre = preg_replace_callback(
+                    '/(<pre\b[^>]*>\s*<code\b[^>]*>)([\s\S]*?)(<\/code>\s*<\/pre>)/i',
+                    function ($pm) {
+                        $decoded = html_entity_decode($pm[2], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                        return $pm[1] . esc_html($decoded) . $pm[3];
+                    },
+                    $pre_html
+                );
+                $pre_placeholders[$token] = $normalized_pre;
+            }
+            $html = strtr($html, $pre_placeholders);
+        }
+
+        // Wrap standalone <pre class="wp-block-code"> or <pre><code...> blocks not already inside <!-- wp:code --> or callout cards
+        $html = preg_replace_callback(
+            '/(<!--\s*wp:code\b[\s\S]*?-->\s*)?(<pre\b[^>]*>\s*<code\b[^>]*>[\s\S]*?<\/code>\s*<\/pre>)(\s*<!--\s*\/wp:code\s*-->)?/i',
+            function ($m) {
+                $has_open = !empty($m[1]);
+                $pre_block = $m[2];
+                $has_close = !empty($m[3]);
+                // Skip styled prompt preview <pre> inside callout cards
+                if (stripos($pre_block, 'user-select:all') !== false) {
+                    return $m[0];
+                }
+                if ($has_open && $has_close) {
+                    return $m[0];
+                }
+                return "\n<!-- wp:code -->\n{$pre_block}\n<!-- /wp:code -->\n";
+            },
+            $html
+        );
+
+        return $html;
     }
 
     public static function render_markdown_table(array $table_lines): string {

@@ -585,7 +585,7 @@ class Rest_Controller {
         }
 
         self::debug_log('OMNI DEBUG - Step 5: Calling wp_insert_post...');
-        $post_id = wp_insert_post($post_args);
+        $post_id = wp_insert_post(wp_slash($post_args));
 
         if (is_wp_error($post_id) || !$post_id) {
             $err_msg = is_wp_error($post_id) ? $post_id->get_error_message() : __('Failed to insert post.', 'omni-ai-suite');
@@ -685,10 +685,10 @@ class Rest_Controller {
 
         // 3. Update the post with the new content containing local placeholders
         self::debug_log('OMNI DEBUG - Step 10: Updating post #' . $post_id . ' with new content (length: ' . strlen($updated_content) . ')...');
-        $update_result = wp_update_post([
+        $update_result = wp_update_post(wp_slash([
             'ID'           => $post_id,
             'post_content' => $updated_content,
-        ], true);
+        ]), true);
 
         if (is_wp_error($update_result)) {
             self::debug_log('OMNI DEBUG - Step 10: wp_update_post FAILED: ' . $update_result->get_error_message());
@@ -1163,12 +1163,45 @@ class Rest_Controller {
         $cleaned = trim($raw_input);
         $cleaned = preg_replace('/^```(?:json)?\s*(.*?)\s*```$/ms', '$1', $cleaned);
 
-        // Extract substring between outermost '{' and '}' if surrounded by conversational text
-        if (!str_starts_with($cleaned, '{')) {
-            $first_brace = mb_strpos($cleaned, '{');
-            $last_brace = mb_strrpos($cleaned, '}');
-            if ($first_brace !== false && $last_brace !== false && $last_brace > $first_brace) {
-                $cleaned = mb_substr($cleaned, $first_brace, ($last_brace - $first_brace) + 1);
+        // Extract first balanced top-level JSON object '{...}' (prevents trailing '}{ "title": ...' leakage)
+        $first_brace = strpos($cleaned, '{');
+        if ($first_brace !== false) {
+            $depth = 0;
+            $in_string = false;
+            $escaped = false;
+            $len = strlen($cleaned);
+            $end_brace = false;
+            for ($i = $first_brace; $i < $len; $i++) {
+                $ch = $cleaned[$i];
+                if ($in_string) {
+                    if ($escaped) {
+                        $escaped = false;
+                    } elseif ($ch === '\\') {
+                        $escaped = true;
+                    } elseif ($ch === '"') {
+                        $in_string = false;
+                    }
+                    continue;
+                }
+                if ($ch === '"') {
+                    $in_string = true;
+                } elseif ($ch === '{') {
+                    $depth++;
+                } elseif ($ch === '}') {
+                    $depth--;
+                    if ($depth === 0) {
+                        $end_brace = $i;
+                        break;
+                    }
+                }
+            }
+            if ($end_brace !== false && $end_brace > $first_brace) {
+                $cleaned = substr($cleaned, $first_brace, ($end_brace - $first_brace) + 1);
+            } else {
+                $last_brace = strrpos($cleaned, '}');
+                if ($last_brace !== false && $last_brace > $first_brace) {
+                    $cleaned = substr($cleaned, $first_brace, ($last_brace - $first_brace) + 1);
+                }
             }
         }
 
@@ -1179,9 +1212,9 @@ class Rest_Controller {
         $data = json_decode($cleaned_pre, true);
         $initial_json_error = (json_last_error() !== JSON_ERROR_NONE) ? json_last_error_msg() : '';
 
-        // Fallback 2a: Repair unescaped double quotes inside HTML attributes (e.g. href="...", style="...", class="...")
+        // Fallback 2a: Repair unescaped double quotes inside HTML opening tags only (avoid matching < > in code)
         if (!is_array($data) || empty($data['title'])) {
-            $repaired_html_quotes = preg_replace_callback('/<[^>]+>/s', function ($tag_match) {
+            $repaired_html_quotes = preg_replace_callback('/<[a-zA-Z][a-zA-Z0-9-]*\s+[^>]*>/s', function ($tag_match) {
                 // Replace ="..." with ='...' inside HTML tags
                 return preg_replace('/=(["])(.*?)\1/s', "='$2'", $tag_match[0]);
             }, $cleaned_pre);
@@ -1273,8 +1306,8 @@ class Rest_Controller {
                     if (preg_match('/"\s*,\s*"[a-zA-Z0-9_\x{0600}-\x{06FF}]+"\s*:/u', $rest_of_json, $next_key_m, PREG_OFFSET_CAPTURE)) {
                         $raw_content_val = substr($rest_of_json, 0, $next_key_m[0][1]);
                     } else {
-                        // Content is the last property before final '}'
-                        if (preg_match('/"\s*\}\s*$/u', $rest_of_json, $end_m, PREG_OFFSET_CAPTURE)) {
+                        // Content is the last property before closing '}' (or concatenated '}{')
+                        if (preg_match('/"\s*\}\s*(?:\{|$)/u', $rest_of_json, $end_m, PREG_OFFSET_CAPTURE)) {
                             $raw_content_val = substr($rest_of_json, 0, $end_m[0][1]);
                         } else {
                             $last_quote = strrpos($rest_of_json, '"');
@@ -1391,8 +1424,13 @@ class Rest_Controller {
         $content = implode("\n", $fixed_content_lines);
 
         // 3c-pre. Transform Markdown content to rich Gutenberg HTML blocks BEFORE Auto-Heal checks
-        if (!preg_match('/<p\b|<div\b|<h[1-6]\b/i', $content) && preg_match('/(?:^#{1,6}\s|^\s*[-*•]\s|^\s*\d+\.\s|\*{2}|\[[^\]]+\]\(https?:\/\/)/m', $content)) {
+        // Strip fenced code blocks when checking for HTML tags so JSX/HTML inside ```tsx/```html does not skip Markdown parsing
+        $content_without_fences = preg_replace('/```[\s\S]*?```/u', '', $content);
+        if (!preg_match('/<p\b|<div\b|<h[1-6]\b/i', $content_without_fences) && preg_match('/(?:^#{1,6}\s|^\s*[-*•]\s|^\s*\d+\.\s|\*{2}|\[[^\]]+\]\(https?:\/\/)/m', $content_without_fences)) {
             $content = Markdown_Parser::parse($content, $diagram_prompt);
+        } else {
+            // Even when content is already HTML, convert stray fenced blocks and escape raw angle brackets inside <pre><code>
+            $content = Markdown_Parser::normalize_code_blocks_in_html($content);
         }
 
         // Normalize block tags spacing so paragraph splits and word metrics are accurate
@@ -1527,9 +1565,12 @@ class Rest_Controller {
             }
         }
 
-        // 4. Transform content: if markdown without HTML blocks, convert to rich Gutenberg blocks
-        if (!preg_match('/<p\b|<div\b|<h[1-6]\b/i', $content) && preg_match('/(?:^#{1,6}\s|^\s*[-*]\s|\*{2})/m', $content)) {
+        // 4. Transform content: if markdown without HTML blocks (outside code fences), convert to rich Gutenberg blocks
+        $content_check_no_fences = preg_replace('/```[\s\S]*?```/u', '', $content);
+        if (!preg_match('/<p\b|<div\b|<h[1-6]\b/i', $content_check_no_fences) && preg_match('/(?:^#{1,6}\s|^\s*[-*]\s|\*{2})/m', $content_check_no_fences)) {
             $content = Markdown_Parser::parse($content);
+        } else {
+            $content = Markdown_Parser::normalize_code_blocks_in_html($content);
         }
 
         // 4b. Auto-convert any Mermaid diagrams or [DIAGRAM_PLACEHOLDER] to Gutenberg diagram callouts (No external HTTP calls)
@@ -1645,7 +1686,7 @@ class Rest_Controller {
             $post_args['post_category'] = [$category_id];
         }
 
-        $post_id = wp_insert_post($post_args, true);
+        $post_id = wp_insert_post(wp_slash($post_args), true);
 
         if (is_wp_error($post_id) || !$post_id) {
             $err_msg = is_wp_error($post_id) ? $post_id->get_error_message() : __('خطا در درج نوشته در وردپرس.', 'omni-ai-suite');

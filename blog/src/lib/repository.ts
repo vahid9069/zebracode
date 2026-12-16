@@ -155,11 +155,13 @@ export function toPost(value: unknown): Post | undefined {
     if (item.featured_image && typeof item.featured_image === 'object') {
         const fi = item.featured_image as Record<string, unknown>;
         if (typeof fi.url === 'string' && fi.url.trim()) {
+            const rawAlt = typeof fi.alt === 'string' ? fi.alt.trim() : '';
+            const isGeneratedFilename = /^(?:Gemini[\s_-]+Generated[\s_-]+Image|ChatGPT[\s_-]+Image|DALL[\s_-]*E|IMG[\s_-]*\d+|Screenshot[\s_-]*\d*|image[\s_-]*\d+)/i.test(rawAlt);
             featuredImage = {
                 url: fi.url.trim(),
                 width: typeof fi.width === 'number' ? fi.width : undefined,
                 height: typeof fi.height === 'number' ? fi.height : undefined,
-                alt: typeof fi.alt === 'string' ? fi.alt : title,
+                alt: rawAlt && !isGeneratedFilename ? rawAlt : title,
             };
         }
     }
@@ -381,7 +383,10 @@ export function htmlToBlocks(html: string, stripFaq = false, usedHeadingIds = ne
             if (code) {
                 const lang = languageMatch?.[1] ?? 'text';
                 const prev = blocks[blocks.length - 1];
-                if (prev && prev.type === 'code' && lang === 'text' && prev.mergedLeaked) {
+                const prevOpenBraces = prev && prev.type === 'code'
+                    ? (prev.code.match(/\{/g) || []).length - (prev.code.match(/\}/g) || []).length
+                    : 0;
+                if (prev && prev.type === 'code' && lang === 'text' && (prev.mergedLeaked || prevOpenBraces > 0)) {
                     prev.code = `${prev.code}\n\n${code}`;
                 } else {
                     blocks.push({ type: 'code', language: lang, code });
@@ -557,11 +562,15 @@ function decodeHtmlEntities(value: string): string {
 }
 
 function normalizeExtractedCode(raw: string): string {
-    return decodeHtmlEntities(
-        raw
-            .replace(/<br\s*\/?>/gi, '\n')
-            .replace(/<[^>]+>/g, '')
-    )
+    const unwrapped = raw
+        .replace(/^\s*<code(?:\s[^>]*)?>/i, '')
+        .replace(/<\/code>\s*$/i, '')
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<\/?(?:span|strong|em|b|i)\b[^>]*>/gi, '');
+
+    return decodeHtmlEntities(unwrapped)
+        .replace(/([:=(\[{,\s])”(?=[,;\s)\]}]|$)/g, "$1''")
+        .replace(/^([ \t]*)—([ \t])/gm, '$1--$2')
         .replace(/[‘’]/g, "'")
         .replace(/[“”]/g, '"')
         .trim();
