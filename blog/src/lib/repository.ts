@@ -7,7 +7,8 @@ import { jsonDebugging } from '@/content/json-debugging';
 import { jsonToTypescript } from '@/content/json-to-typescript';
 import { jwtVerification } from '@/content/jwt-verification';
 import { uuidV4V7 } from '@/content/uuid-v4-v7';
-import type { Category, FeaturedImage, InlineToken, Post, PostComment, PostSummary, RankMathSeo, SiteSocialLinks, ToolLink } from '@/lib/types';
+import type { AuthorProfile, Category, FeaturedImage, InlineToken, Post, PostComment, PostSummary, RankMathSeo, SiteSocialLinks, ToolLink } from '@/lib/types';
+import { getAuthorSlug, slugsMatch } from '@/lib/site';
 
 // Static data behind an async repository boundary for a future API; no WordPress connection yet.
 const fallbackPosts: Post[] = [
@@ -98,20 +99,30 @@ export function toPost(value: unknown): Post | undefined {
     const rawAvatarUrl = typeof authorValue.avatar_url === 'string' && /^https?:\/\//i.test(authorValue.avatar_url.trim())
         ? authorValue.avatar_url.trim()
         : undefined;
+    const rawAuthorSlug = typeof authorValue.slug === 'string' && authorValue.slug.trim()
+        ? authorValue.slug.trim()
+        : undefined;
+    const rawAuthorWebsite = typeof authorValue.website === 'string' && /^https?:\/\//i.test(authorValue.website.trim())
+        ? authorValue.website.trim()
+        : undefined;
     const author = isEditorialAuthor
         ? {
+            slug: 'zebracode-editorial',
             name: 'تحریریه زبراکد',
             role: 'تیم فنی و تولید محتوا',
             bio: 'در تحریریه زبراکد، چالش‌های واقعی برنامه‌نویسی و مهندسی نرم‌افزار را با مثال‌های کاربردی و ابزارهای تعاملی بررسی می‌کنیم.',
             initials: 'ZC',
             ...(rawAvatarUrl ? { avatarUrl: rawAvatarUrl } : {}),
+            ...(rawAuthorWebsite ? { website: rawAuthorWebsite } : {}),
         }
         : {
+            slug: getAuthorSlug({ slug: rawAuthorSlug, name: rawAuthorName }),
             name: rawAuthorName,
             role: typeof authorValue.role === 'string' && authorValue.role.trim() ? authorValue.role.trim() : 'نویسنده',
             bio: typeof authorValue.bio === 'string' && authorValue.bio.trim() ? authorValue.bio.trim() : 'یادداشت‌های کاربردی برای ساختن نرم‌افزار بهتر.',
             initials: typeof authorValue.initials === 'string' && authorValue.initials.trim() ? authorValue.initials.trim() : rawAuthorName.slice(0, 2),
             ...(rawAvatarUrl ? { avatarUrl: rawAvatarUrl } : {}),
+            ...(rawAuthorWebsite ? { website: rawAuthorWebsite } : {}),
         };
 
     const faq = Array.isArray(item.faq) ? item.faq.filter((entry): entry is { question: string; answer: string } => Boolean(entry && typeof entry === 'object' && typeof (entry as Record<string, unknown>).question === 'string' && typeof (entry as Record<string, unknown>).answer === 'string')) : [];
@@ -767,6 +778,40 @@ export async function getPostsByCategory(slug: string): Promise<PostSummary[]> {
     } catch {}
     return (await getPosts())
         .filter(post => post.category === slug || post.category === decodedSlug)
+        .map(summarize);
+}
+
+export async function getAuthors(): Promise<AuthorProfile[]> {
+    const posts = await getPosts();
+    const map = new Map<string, AuthorProfile>();
+
+    for (const post of posts) {
+        const slug = getAuthorSlug(post.author);
+        const existing = map.get(slug);
+        if (existing) {
+            existing.postCount += 1;
+            if (!existing.avatarUrl && post.author.avatarUrl) {
+                existing.avatarUrl = post.author.avatarUrl;
+            }
+            if (!existing.website && post.author.website) {
+                existing.website = post.author.website;
+            }
+        } else {
+            map.set(slug, {
+                ...post.author,
+                slug,
+                postCount: 1,
+            });
+        }
+    }
+
+    return Array.from(map.values()).sort((a, b) => b.postCount - a.postCount || a.name.localeCompare(b.name, 'fa'));
+}
+
+export async function getPostsByAuthor(slug: string): Promise<PostSummary[]> {
+    const posts = await getPosts();
+    return posts
+        .filter((post) => slugsMatch(getAuthorSlug(post.author), slug))
         .map(summarize);
 }
 

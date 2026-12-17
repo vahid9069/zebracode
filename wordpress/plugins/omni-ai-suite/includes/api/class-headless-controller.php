@@ -841,6 +841,11 @@ class Headless_Controller {
         $author_id = absint($post->post_author);
         $author_name = sanitize_text_field(get_the_author_meta('display_name', $author_id)) ?: 'تحریریه زبراکد';
         $author_bio = sanitize_text_field(get_the_author_meta('description', $author_id)) ?: 'یادداشت‌های کاربردی برای ساختن نرم‌افزار بهتر.';
+        $author_slug = sanitize_title((string) get_the_author_meta('user_nicename', $author_id));
+        if ($author_slug === '' || strtolower($author_slug) === 'admin') {
+            $author_slug = 'zebracode-editorial';
+        }
+        $author_website = esc_url_raw((string) get_the_author_meta('user_url', $author_id));
 
         // Featured Image
         $featured_image = null;
@@ -1047,11 +1052,13 @@ class Headless_Controller {
             'updated_at'       => get_post_modified_time('c', true, $post_id),
             'featured_image'   => $featured_image,
             'author'           => [
+                'slug'       => $author_slug,
                 'name'       => $author_name,
                 'role'       => 'تحریریه زبراکد',
                 'bio'        => $author_bio,
                 'initials'   => mb_substr($author_name, 0, 2),
                 'avatar_url' => get_avatar_url((int) get_post_field('post_author', $post_id), ['size' => 128]) ?: '',
+                'website'    => $author_website,
             ],
             'meta_description' => $seo_desc,
             'faq'              => $formatted_faq,

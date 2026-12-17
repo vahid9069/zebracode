@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ArrowUpLeft, Bookmark, ChevronLeft, ChevronRight, Clock3, Search, X } from 'lucide-react';
 import type { Category, PostSummary } from '@/lib/types';
 import { filterPosts } from '@/lib/search';
-import { categoryPath, findCategoryBySlug, formatDate, formatNumber, postPath, slugsMatch } from '@/lib/site';
+import { authorPath, categoryPath, findCategoryBySlug, formatDate, formatNumber, getAuthorSlug, postPath, slugsMatch } from '@/lib/site';
 import PostArtwork from '@/components/PostArtwork';
 import PostCard from '@/components/PostCard';
 import { AdBanner } from '@/components/AdBanner';
@@ -251,12 +251,12 @@ export default function ArticleCatalog({
                             </h2>
                             <p>{featured.excerpt}</p>
                             <div className="zc-featured-meta">
-                                <span className="zc-post-author">
+                                <Link href={authorPath(getAuthorSlug(featured.author))} className="zc-post-author zc-author-link">
                                     <span className="zc-author-avatar" aria-hidden="true">
                                         {featured.author.avatarUrl ? <img src={featured.author.avatarUrl} alt={featured.author.name} loading="lazy" /> : featured.author.initials}
                                     </span>
                                     <span className="zc-author-name">{featured.author.name}</span>
-                                </span>
+                                </Link>
                                 <time dateTime={featured.publishedAt}>{formatDate(featured.publishedAt)}</time>
                             </div>
                         </div>

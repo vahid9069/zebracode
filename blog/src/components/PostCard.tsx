@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowUpLeft, Clock3 } from 'lucide-react';
 import type { Category, PostSummary } from '@/lib/types';
-import { categoryPath, formatDate, formatNumber, postPath } from '@/lib/site';
+import { authorPath, categoryPath, formatDate, formatNumber, getAuthorSlug, postPath } from '@/lib/site';
 import PostArtwork from '@/components/PostArtwork';
 
 const kinds = { guide: 'راهنمای کاربردی', concept: 'مفهوم به زبان ساده', comparison: 'مقایسه و انتخاب' };
@@ -43,12 +43,12 @@ export default function PostCard({ post, category }: { post: PostSummary; catego
                 </h3>
                 <p>{post.excerpt}</p>
                 <div className="zc-post-meta">
-                    <span className="zc-post-author">
+                    <Link href={authorPath(getAuthorSlug(post.author))} className="zc-post-author zc-author-link">
                         <span className="zc-author-avatar" aria-hidden="true">
                             {post.author.avatarUrl ? <img src={post.author.avatarUrl} alt={post.author.name} loading="lazy" /> : post.author.initials}
                         </span>
                         <span className="zc-author-name">{post.author.name}</span>
-                    </span>
+                    </Link>
                     <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
                 </div>
             </div>

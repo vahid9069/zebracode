@@ -215,8 +215,8 @@ export default function ModulesManager() {
                   <tr>
                     <th style={{ padding: '10px 12px', fontSize: '12px' }}>پست مرتبط</th>
                     <th style={{ padding: '10px 12px', fontSize: '12px' }}>بخش</th>
-                    <th style={{ padding: '10px 12px', fontSize: '12px' }}>نام فعلی</th>
-                    <th style={{ padding: '10px 12px', fontSize: '12px' }}>نام جدید انگلیسی</th>
+                    <th style={{ padding: '10px 12px', fontSize: '12px' }}>نام / عنوان فعلی</th>
+                    <th style={{ padding: '10px 12px', fontSize: '12px' }}>نام و عنوان جدید</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -227,12 +227,15 @@ export default function ModulesManager() {
                       </td>
                       <td style={{ padding: '8px 12px', fontSize: '12px' }}>
                         {item.role === 'featured' ? '⭐ تصویر شاخص' : '📝 محتوای پست'}
+                        {item.title_only && (
+                          <div style={{ fontSize: '10.5px', color: '#0369a1', marginTop: '2px' }}>فقط اصلاح عنوان</div>
+                        )}
                       </td>
                       <td style={{ padding: '8px 12px', fontSize: '11.5px', direction: 'ltr', textAlign: 'left', color: '#b91c1c' }}>
-                        <code>{item.old_basename}</code>
+                        <code>{item.title_only ? (item.old_title || '-') : item.old_basename}</code>
                       </td>
                       <td style={{ padding: '8px 12px', fontSize: '11.5px', direction: 'ltr', textAlign: 'left', color: '#15803d' }}>
-                        <code>{item.new_basename}</code>
+                        <code>{item.title_only ? item.new_title : item.new_basename}</code>
                       </td>
                     </tr>
                   ))}

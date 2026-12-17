@@ -2970,6 +2970,9 @@ class Rest_Controller {
                 'role'          => $item['role'],
                 'old_basename'  => $item['old_basename'],
                 'new_basename'  => $item['new_basename'],
+                'old_title'     => $item['old_title'] ?? '',
+                'new_title'     => $item['new_title'] ?? '',
+                'title_only'    => !empty($item['title_only']),
             ];
         }, $items);
 

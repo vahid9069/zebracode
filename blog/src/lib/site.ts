@@ -21,6 +21,24 @@ export const site = {
 
 export const postPath = (slug: string) => `/${encodeURIComponent(slug)}/`;
 export const categoryPath = (slug: string) => `/category/${encodeURIComponent(slug)}/`;
+export const authorPath = (slug: string) => `/author/${encodeURIComponent(slug)}/`;
+
+export function getAuthorSlug(author: { slug?: string; name: string }): string {
+    const rawSlug = author.slug?.trim();
+    if (rawSlug && rawSlug.toLowerCase() !== 'admin') {
+        return rawSlug.toLowerCase().replace(/\s+/g, '-');
+    }
+    const name = author.name.trim();
+    if (!name || name === 'تحریریه زبراکد' || name.toLowerCase() === 'admin') {
+        return 'zebracode-editorial';
+    }
+    return name
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}\s-]+/gu, '')
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '') || 'zebracode-editorial';
+}
 
 export function normalizeSlug(slug: string): string {
     const trimmed = slug.trim();
@@ -38,6 +56,10 @@ export function slugsMatch(a: string, b: string): boolean {
 
 export function findCategoryBySlug<T extends { slug: string }>(categories: T[], slug: string): T | undefined {
     return categories.find((item) => slugsMatch(item.slug, slug));
+}
+
+export function findAuthorBySlug<T extends { slug: string }>(authors: T[], slug: string): T | undefined {
+    return authors.find((item) => slugsMatch(item.slug, slug));
 }
 export const absoluteUrl = (path = '/') => `${site.url}${path.startsWith('/') ? path : `/${path}`}`;
 export const getToolUrl = (slug: string) => `${site.toolsUrl}/${encodeURIComponent(slug)}/`;

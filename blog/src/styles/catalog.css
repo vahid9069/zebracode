@@ -1477,3 +1477,153 @@ a.zc-category-pill:hover {
         gap: 28px;
     }
 }
+
+/* ============================================================================
+   Author Profile Page & Author Links
+   ============================================================================ */
+.zc-author-link {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.zc-author-link:hover,
+.zc-author-link:hover .zc-author-name,
+.zc-author-link:hover strong {
+    color: var(--brand);
+}
+
+.zc-author-more-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--brand);
+    text-decoration: none;
+}
+
+.zc-author-more-link:hover {
+    text-decoration: underline;
+}
+
+.zc-author-page {
+    padding-bottom: 48px;
+}
+
+.zc-author-profile-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 28px;
+    margin: 16px 0 32px;
+    border-radius: 20px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+}
+
+.zc-author-profile-main {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-width: 0;
+}
+
+.zc-author-profile-avatar {
+    width: 84px;
+    height: 84px;
+    border-radius: 9999px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--brand);
+    background: var(--brand-soft, rgba(16, 185, 129, 0.12));
+    border: 2px solid var(--line);
+    overflow: hidden;
+}
+
+.zc-author-profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.zc-author-profile-copy {
+    min-width: 0;
+}
+
+.zc-author-profile-heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.zc-author-profile-heading h1 {
+    font-size: 24px;
+    font-weight: 850;
+    margin: 0;
+    color: var(--ink);
+    letter-spacing: -0.5px;
+}
+
+.zc-author-role-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--brand);
+    background: var(--brand-soft, rgba(16, 185, 129, 0.12));
+}
+
+.zc-author-profile-bio {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.85;
+    color: var(--muted);
+    max-width: 68ch;
+}
+
+.zc-author-website-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--brand);
+    text-decoration: none;
+}
+
+.zc-author-website-link:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+    .zc-author-profile-card {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 20px;
+        gap: 16px;
+    }
+
+    .zc-author-profile-main {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .zc-author-profile-avatar {
+        width: 68px;
+        height: 68px;
+        font-size: 22px;
+    }
+}

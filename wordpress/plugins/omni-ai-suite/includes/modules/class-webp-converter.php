@@ -311,7 +311,32 @@ class Webp_Converter implements Module_Interface {
                 continue;
             }
 
-            if (self::is_already_clean_post_filename($old_filename, $parent_post, $role)) {
+            $already_clean_file = self::is_already_clean_post_filename($old_filename, $parent_post, $role);
+            $current_title = trim((string) $att->post_title);
+
+            if ($already_clean_file) {
+                // File is already cleanly named; check if attachment Title still needs to match the filename
+                if ($current_title === $old_filename) {
+                    continue;
+                }
+
+                $items[] = [
+                    'attachment_id' => $attach_id,
+                    'post_id'       => $parent_id,
+                    'post_title'    => $parent_post->post_title ?: ('#' . $parent_id),
+                    'post_type'     => $parent_post->post_type,
+                    'role'          => $role,
+                    'old_basename'  => basename($file_path),
+                    'new_basename'  => basename($file_path),
+                    'old_title'     => $current_title,
+                    'new_title'     => $old_filename,
+                    'title_only'    => true,
+                    'file_path'     => $file_path,
+                ];
+
+                if (count($items) >= $limit) {
+                    break;
+                }
                 continue;
             }
 
@@ -330,6 +355,9 @@ class Webp_Converter implements Module_Interface {
                 'role'          => $role,
                 'old_basename'  => basename($file_path),
                 'new_basename'  => $new_basename,
+                'old_title'     => $current_title,
+                'new_title'     => $new_base,
+                'title_only'    => false,
                 'file_path'     => $file_path,
             ];
 
@@ -364,6 +392,29 @@ class Webp_Converter implements Module_Interface {
             $dir       = dirname($old_path);
             $old_base  = basename($old_path);
             $old_url   = wp_get_attachment_url($attach_id);
+
+            // Fast path: file already has the right English name, only sync attachment Title & slug
+            if (!empty($item['title_only'])) {
+                $clean_title = (string) ($item['new_title'] ?? pathinfo($old_base, PATHINFO_FILENAME));
+                wp_update_post([
+                    'ID'         => $attach_id,
+                    'post_title' => sanitize_text_field($clean_title),
+                    'post_name'  => sanitize_title($clean_title),
+                ]);
+
+                $renamed[] = [
+                    'attachment_id' => $attach_id,
+                    'post_id'       => $item['post_id'],
+                    'post_title'    => $item['post_title'],
+                    'role'          => $item['role'],
+                    'old_basename'  => $old_base,
+                    'new_basename'  => $old_base,
+                    'old_title'     => $item['old_title'] ?? '',
+                    'new_title'     => $clean_title,
+                    'title_only'    => true,
+                ];
+                continue;
+            }
 
             if (!file_exists($old_path) || !is_writable($dir)) {
                 $errors[] = [
@@ -454,10 +505,12 @@ class Webp_Converter implements Module_Interface {
                 wp_update_attachment_metadata($attach_id, $meta);
             }
 
-            // Update attachment slug (post_name)
+            // Update attachment title and slug (post_name) to match the new English filename
+            $final_title = pathinfo($unique_new_base, PATHINFO_FILENAME);
             wp_update_post([
-                'ID'        => $attach_id,
-                'post_name' => sanitize_title(pathinfo($unique_new_base, PATHINFO_FILENAME)),
+                'ID'         => $attach_id,
+                'post_title' => sanitize_text_field($final_title),
+                'post_name'  => sanitize_title($final_title),
             ]);
 
             // Replace old URLs across post_content and post_excerpt in database
@@ -650,12 +703,20 @@ class Webp_Converter implements Module_Interface {
             update_post_meta($attach_id, '_wp_attachment_image_alt', sanitize_text_field($alt_text));
         }
 
-        // 4. Set Title, Caption, Description if empty or raw filename
+        // 4. Set Title (always sync to clean English filename when attached to a post), Caption, Description
         $update_data = ['ID' => $attach_id];
         $needs_update = false;
 
-        if (empty(trim($attachment->post_title)) || is_numeric($attachment->post_title) || preg_replace('/[^a-zA-Z0-9]/', '', $attachment->post_title) === $attachment->post_title) {
-            $update_data['post_title'] = sanitize_text_field($img_title);
+        $attached_file = get_attached_file($attach_id);
+        $file_stem = !empty($attached_file) ? (string) pathinfo($attached_file, PATHINFO_FILENAME) : '';
+
+        if ($parent_id > 0 && $file_stem !== '' && preg_match('/^[a-z0-9\-]+$/', $file_stem)) {
+            if (trim((string) $attachment->post_title) !== $file_stem) {
+                $update_data['post_title'] = sanitize_text_field($file_stem);
+                $needs_update = true;
+            }
+        } elseif (empty(trim($attachment->post_title)) || is_numeric($attachment->post_title) || preg_replace('/[^a-zA-Z0-9]/', '', $attachment->post_title) === $attachment->post_title) {
+            $update_data['post_title'] = sanitize_text_field($file_stem !== '' ? $file_stem : $img_title);
             $needs_update = true;
         }
 
