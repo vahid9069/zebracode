@@ -3041,23 +3041,16 @@ class Rest_Controller {
                     'Cache-Control'        => 'no-cache',
                 ];
 
-                // Query specifically for the active environment's workflow so unrelated repo workflows don't crowd out blog builds
-                $workflow_url = (!empty($active_workflow) && preg_match('/^[A-Za-z0-9_.-]+$/', $active_workflow))
-                    ? "https://api.github.com/repos/{$clean_repo}/actions/workflows/{$active_workflow}/runs?per_page=10"
+                // Query all runs on the active environment's branch so both direct blog workflows (workflow_dispatch)
+                // and sequential push pipelines (e.g. deploy-all-main.yml calling deploy-blog-main.yml) appear together.
+                $runs_url = !empty($active_branch)
+                    ? 'https://api.github.com/repos/' . $clean_repo . '/actions/runs?branch=' . rawurlencode($active_branch) . '&per_page=15'
                     : "https://api.github.com/repos/{$clean_repo}/actions/runs?per_page=15";
 
-                $res = wp_remote_get($workflow_url, [
+                $res = wp_remote_get($runs_url, [
                     'headers' => $headers,
                     'timeout' => 15,
                 ]);
-
-                // Fallback to all repo runs if the specific workflow file returned 404
-                if (!is_wp_error($res) && wp_remote_retrieve_response_code($res) === 404 && str_contains($workflow_url, '/workflows/')) {
-                    $res = wp_remote_get("https://api.github.com/repos/{$clean_repo}/actions/runs?per_page=15", [
-                        'headers' => $headers,
-                        'timeout' => 15,
-                    ]);
-                }
 
                 if (is_wp_error($res)) {
                     $github_error = $res->get_error_message();
