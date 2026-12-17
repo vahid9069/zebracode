@@ -45,7 +45,7 @@ class Social_Controller {
         $recent_posts = get_posts([
             'post_type'      => 'post',
             'post_status'    => 'publish',
-            'posts_per_page' => 15,
+            'posts_per_page' => 50,
             'orderby'        => 'date',
             'order'          => 'DESC',
         ]);
@@ -137,6 +137,14 @@ class Social_Controller {
                 'success' => true,
                 'message' => __('تنظیمات انتشار خودکار در تلگرام، بله و روبیکا ذخیره شد.', 'omni-ai-suite'),
             ], 200);
+        }
+
+        if ($action === 'discover_rubika_chats') {
+            $existing = \OmniAI\Modules\Social_Broadcast::get_settings();
+            $override_token = trim((string) ($params['rubika_bot_token'] ?? ''));
+            $token = $override_token !== '' ? $override_token : (string) ($existing['rubika_bot_token'] ?? '');
+            $res = \OmniAI\Modules\Social_Broadcast::discover_rubika_chats($token);
+            return new \WP_REST_Response($res, !empty($res['success']) ? 200 : 400);
         }
 
         if ($action === 'test_channel') {

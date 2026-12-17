@@ -9,7 +9,7 @@ const kinds = { guide: 'راهنمای کاربردی', concept: 'مفهوم ب�
 export default function PostCard({ post, category }: { post: PostSummary; category?: Category }) {
     return (
         <article className="zc-post-card group">
-            <Link href={postPath(post.slug)} className="zc-post-cover" tabIndex={-1} aria-hidden="true">
+            <Link href={postPath(post.slug)} className="zc-post-cover" tabIndex={-1} aria-label={post.title}>
                 {post.featuredImage?.url ? (
                     <img
                         src={post.featuredImage.url}

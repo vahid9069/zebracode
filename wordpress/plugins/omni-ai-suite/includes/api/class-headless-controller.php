@@ -887,7 +887,7 @@ class Headless_Controller {
                 if (is_array($item) && !empty($item['question']) && !empty($item['answer'])) {
                     $formatted_faq[] = [
                         'question' => sanitize_text_field($item['question']),
-                        'answer'   => sanitize_textarea_field($item['answer']),
+                        'answer'   => sanitize_textarea_field(preg_replace('/`([^`\n]+)`/u', '$1', (string) $item['answer'])),
                     ];
                 }
             }

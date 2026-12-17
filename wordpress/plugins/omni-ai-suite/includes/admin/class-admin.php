@@ -230,7 +230,7 @@ class Admin {
     public function render_admin_app(): void {
         ?>
         <div class="wrap omni-ai-admin-wrap">
-            <div id="omni-ai-admin-root">
+            <div id="omni-ai-admin-root" class="notranslate" translate="no">
                 <div style="padding: 40px 20px; text-align: center; color: #555;">
                     <span class="spinner is-active" style="float: none; margin-bottom: 12px;"></span>
                     <p><?php esc_html_e('Loading Omni AI Suite React Dashboard...', 'omni-ai-suite'); ?></p>

@@ -404,13 +404,25 @@ class Social_Broadcast implements Module_Interface {
     }
 
     /**
-     * Send message via Rubika Bot API v3.
+     * Send message (with featured image via requestSendFile -> upload -> sendFile when available) via Rubika Bot API v3.
      */
-    public static function send_to_rubika(string $token, string $chat_id, string $text): array {
+    public static function send_to_rubika(string $token, string $chat_id, string $text, string $photo_url = '', int $post_id = 0): array {
         $token = trim($token);
         $chat_id = trim($chat_id);
         if (empty($token) || empty($chat_id)) {
             return ['success' => false, 'error' => 'توکن یا شناسه کانال روبیکا تنظیم نشده است.'];
+        }
+
+        // Attempt 3-step image upload + caption (requestSendFile -> multipart upload -> sendFile) when a featured image exists
+        if ($photo_url !== '' || $post_id > 0) {
+            try {
+                $img_res = self::send_photo_to_rubika($token, $chat_id, $text, $photo_url, $post_id);
+                if (!empty($img_res['success'])) {
+                    return $img_res;
+                }
+            } catch (\Throwable $e) {
+                // Fall back safely to text-only sendMessage
+            }
         }
 
         $url = "https://botapi.rubika.ir/v3/{$token}/sendMessage";
@@ -442,7 +454,237 @@ class Social_Broadcast implements Module_Interface {
 
         $raw_body = wp_remote_retrieve_body($res);
         $err = $body['status_det'] ?? ($body['dev_message'] ?? ($body['message'] ?? ($body['error'] ?? ($status ?: ('HTTP ' . wp_remote_retrieve_response_code($res) . ': ' . mb_substr($raw_body, 0, 150))))));
+        if ((string) $err === 'INVALID_INPUT') {
+            $err = 'INVALID_INPUT — شناسه کانال (chat_id) برای Bot API v3 روبیکا معتبر نیست. شناسه c0 اکانت شخصی با chat_id ربات متفاوت است؛ ربات را ادمین کانال کنید، یک پیام در کانال بفرستید و از دکمه «تشخیص خودکار» استفاده کنید.';
+        }
         return ['success' => false, 'error' => (string) $err];
+    }
+
+    /**
+     * Upload a featured image and send it with caption via Rubika Bot API v3 (requestSendFile -> upload -> sendFile).
+     */
+    private static function send_photo_to_rubika(string $token, string $chat_id, string $caption, string $photo_url = '', int $post_id = 0): array {
+        $local_path = '';
+        $temp_files = [];
+
+        if ($post_id > 0) {
+            $thumb_id = get_post_thumbnail_id($post_id);
+            if ($thumb_id) {
+                $attached = get_attached_file($thumb_id);
+                if (is_string($attached) && $attached !== '' && file_exists($attached) && is_readable($attached)) {
+                    $local_path = $attached;
+                }
+            }
+        }
+
+        if ($local_path === '' && $photo_url !== '') {
+            $dl = wp_remote_get($photo_url, ['timeout' => 20]);
+            if (!is_wp_error($dl) && (int) wp_remote_retrieve_response_code($dl) === 200) {
+                $bytes = wp_remote_retrieve_body($dl);
+                if ($bytes !== '') {
+                    $tmp = @tempnam(sys_get_temp_dir(), 'omni_rubika_');
+                    if ($tmp && file_put_contents($tmp, $bytes) !== false) {
+                        $local_path = $tmp;
+                        $temp_files[] = $tmp;
+                    }
+                }
+            }
+        }
+
+        if ($local_path === '' || !file_exists($local_path)) {
+            return ['success' => false, 'error' => 'تصویر شاخص در دسترس نیست.'];
+        }
+
+        $cleanup = function () use (&$temp_files): void {
+            foreach ($temp_files as $f) {
+                if (is_string($f) && $f !== '' && file_exists($f)) {
+                    @unlink($f);
+                }
+            }
+        };
+
+        // Convert WebP to JPEG if GD supports it so Rubika Image uploader always accepts the file
+        $ext_lower = strtolower((string) pathinfo($local_path, PATHINFO_EXTENSION));
+        $upload_path = $local_path;
+        $upload_mime = 'image/jpeg';
+        $upload_name = 'cover.jpg';
+
+        if ($ext_lower === 'webp' && function_exists('imagecreatefromwebp') && function_exists('imagejpeg')) {
+            $im = @imagecreatefromwebp($local_path);
+            if ($im) {
+                $jpg_tmp = @tempnam(sys_get_temp_dir(), 'omni_rubika_jpg_');
+                if ($jpg_tmp && @imagejpeg($im, $jpg_tmp, 88)) {
+                    $upload_path = $jpg_tmp;
+                    $temp_files[] = $jpg_tmp;
+                }
+                imagedestroy($im);
+            } else {
+                $upload_mime = 'image/webp';
+                $upload_name = 'cover.webp';
+            }
+        } elseif ($ext_lower === 'png') {
+            $upload_mime = 'image/png';
+            $upload_name = 'cover.png';
+        } elseif ($ext_lower === 'webp') {
+            $upload_mime = 'image/webp';
+            $upload_name = 'cover.webp';
+        }
+
+        $file_bytes = @file_get_contents($upload_path);
+        if ($file_bytes === false || $file_bytes === '') {
+            $cleanup();
+            return ['success' => false, 'error' => 'خطا در خواندن فایل تصویر.'];
+        }
+
+        // Step 1: requestSendFile
+        $req_res = wp_remote_post("https://botapi.rubika.ir/v3/{$token}/requestSendFile", [
+            'timeout' => 20,
+            'headers' => ['Content-Type' => 'application/json'],
+            'body'    => wp_json_encode(['type' => 'Image']),
+        ]);
+        if (is_wp_error($req_res)) {
+            $cleanup();
+            return ['success' => false, 'error' => $req_res->get_error_message()];
+        }
+        $req_body = json_decode(wp_remote_retrieve_body($req_res), true);
+        $upload_url = (string) ($req_body['data']['upload_url'] ?? ($req_body['upload_url'] ?? ''));
+        if ($upload_url === '') {
+            $cleanup();
+            return ['success' => false, 'error' => 'لینک آپلود از روبیکا دریافت نشد.'];
+        }
+
+        // Step 2: Upload binary file as multipart/form-data (field name: file)
+        $boundary = '----OmniRubikaBoundary' . wp_generate_password(16, false, false);
+        $multipart_body = "--{$boundary}\r\n"
+            . "Content-Disposition: form-data; name=\"file\"; filename=\"{$upload_name}\"\r\n"
+            . "Content-Type: {$upload_mime}\r\n\r\n"
+            . $file_bytes . "\r\n"
+            . "--{$boundary}--\r\n";
+
+        $up_res = wp_remote_post($upload_url, [
+            'timeout' => 30,
+            'headers' => ['Content-Type' => 'multipart/form-data; boundary=' . $boundary],
+            'body'    => $multipart_body,
+        ]);
+        $cleanup();
+
+        if (is_wp_error($up_res)) {
+            return ['success' => false, 'error' => $up_res->get_error_message()];
+        }
+        $up_body = json_decode(wp_remote_retrieve_body($up_res), true);
+        $file_id = (string) ($up_body['data']['file_id'] ?? ($up_body['file_id'] ?? ''));
+        if ($file_id === '') {
+            return ['success' => false, 'error' => 'شناسه file_id پس از آپلود تصویر در روبیکا دریافت نشد.'];
+        }
+
+        // Step 3: sendFile with Image + caption
+        $send_res = wp_remote_post("https://botapi.rubika.ir/v3/{$token}/sendFile", [
+            'timeout' => 20,
+            'headers' => ['Content-Type' => 'application/json'],
+            'body'    => wp_json_encode([
+                'chat_id' => $chat_id,
+                'file_id' => $file_id,
+                'type'    => 'Image',
+                'text'    => $caption,
+            ]),
+        ]);
+        if (is_wp_error($send_res)) {
+            return ['success' => false, 'error' => $send_res->get_error_message()];
+        }
+
+        $send_body = json_decode(wp_remote_retrieve_body($send_res), true);
+        $status = (string) ($send_body['status'] ?? '');
+        $msg_id = (string) ($send_body['data']['message_id'] ?? ($send_body['result']['message_id'] ?? ''));
+
+        if ($status === 'OK' || $msg_id !== '') {
+            return [
+                'success'    => true,
+                'message_id' => $msg_id,
+                'chat_id'    => $chat_id,
+                'method'     => 'rubika_sendFile',
+            ];
+        }
+
+        return ['success' => false, 'error' => (string) ($send_body['status_det'] ?? ($send_body['message'] ?? $status ?: 'sendFile failed'))];
+    }
+
+    /**
+     * Discover valid Rubika Bot API v3 chat_id values via getUpdates.
+     */
+    public static function discover_rubika_chats(string $token): array {
+        $token = trim($token);
+        if (empty($token)) {
+            return ['success' => false, 'error' => 'ابتدا توکن ربات روبیکا را وارد یا ذخیره کنید.'];
+        }
+
+        $url = "https://botapi.rubika.ir/v3/{$token}/getUpdates";
+        $res = wp_remote_post($url, [
+            'timeout' => 20,
+            'headers' => ['Content-Type' => 'application/json'],
+            'body'    => wp_json_encode(['limit' => 50]),
+        ]);
+
+        if (is_wp_error($res)) {
+            return ['success' => false, 'error' => $res->get_error_message()];
+        }
+
+        $raw_body = wp_remote_retrieve_body($res);
+        $body = json_decode($raw_body, true);
+        if (!is_array($body)) {
+            return ['success' => false, 'error' => 'پاسخ نامعتبر از سرور روبیکا: ' . mb_substr($raw_body, 0, 150)];
+        }
+
+        $status = (string) ($body['status'] ?? '');
+        if ($status !== '' && $status !== 'OK') {
+            $err = (string) ($body['status_det'] ?? ($body['dev_message'] ?? ($body['message'] ?? $status)));
+            return ['success' => false, 'error' => "خطای روبیکا: {$err}"];
+        }
+
+        $updates = $body['data']['updates'] ?? ($body['updates'] ?? []);
+        if (!is_array($updates)) {
+            $updates = [];
+        }
+
+        $chats = [];
+        foreach ($updates as $u) {
+            if (!is_array($u)) {
+                continue;
+            }
+            $cid = trim((string) (
+                $u['chat_id']
+                ?? ($u['new_message']['chat_id'] ?? '')
+                ?? ($u['updated_message']['chat_id'] ?? '')
+                ?? ($u['chat']['chat_id'] ?? '')
+            ));
+            if ($cid === '') {
+                continue;
+            }
+            $preview = trim((string) (
+                $u['new_message']['text']
+                ?? ($u['updated_message']['text'] ?? '')
+                ?? ($u['type'] ?? '')
+            ));
+            $chats[$cid] = [
+                'chat_id' => $cid,
+                'type'    => (string) ($u['type'] ?? ($u['chat']['chat_type'] ?? '')),
+                'preview' => mb_substr($preview, 0, 60, 'UTF-8'),
+            ];
+        }
+
+        $chat_list = array_values($chats);
+        if (empty($chat_list)) {
+            return [
+                'success' => false,
+                'chats'   => [],
+                'error'   => 'هیچ آپدیتی در getUpdates ربات یافت نشد. ربات را با دسترسی ارسال پیام ادمین کانال کنید، یک پیام آزمایشی در کانال بفرستید و بلافاصله دوباره روی «تشخیص خودکار» کلیک کنید.',
+            ];
+        }
+
+        return [
+            'success' => true,
+            'chats'   => $chat_list,
+            'message' => sprintf('%d شناسه معتبر از ربات روبیکا دریافت شد.', count($chat_list)),
+        ];
     }
 
     /**
@@ -870,6 +1112,30 @@ class Social_Broadcast implements Module_Interface {
             }
         }
 
+        if (!empty($settings['rubika_enabled']) && !empty($settings['rubika_bot_token']) && !empty($settings['rubika_chat_id'])) {
+            $rubika_meta = $existing_msgs['rubika'] ?? null;
+            $rubika_chat_id = (string) ($rubika_meta['chat_id'] ?? $settings['rubika_chat_id']);
+            $rubika_url = add_query_arg(['utm_source' => 'rubika', 'utm_medium' => 'social'], $article_url);
+            $rubika_text = self::format_plain_caption($post, $rubika_url);
+
+            if (!empty($rubika_meta['message_id'])) {
+                self::delete_from_rubika($settings['rubika_bot_token'], $rubika_chat_id, (string) $rubika_meta['message_id']);
+            }
+            $rubika_res = self::send_to_rubika($settings['rubika_bot_token'], $rubika_chat_id, $rubika_text, $photo_url, $post_id);
+            $results['rubika'] = $rubika_res;
+            if (!empty($rubika_res['success'])) {
+                $any_updated = true;
+                $existing_msgs['rubika'] = [
+                    'chat_id'    => $rubika_res['chat_id'],
+                    'message_id' => $rubika_res['message_id'],
+                    'method'     => $rubika_res['method'] ?? 'rubika_sendFile',
+                    'photo_url'  => $photo_url,
+                    'sent_at'    => $rubika_meta['sent_at'] ?? current_time('mysql'),
+                    'updated_at' => current_time('mysql'),
+                ];
+            }
+        }
+
         if ($any_updated) {
             update_post_meta($post_id, self::META_MESSAGES, $existing_msgs);
             $sample_caption = self::format_caption($post, $article_url);
@@ -1048,19 +1314,29 @@ class Social_Broadcast implements Module_Interface {
         }
 
         if ($rubika_active) {
-            if ($force && !empty($existing_msgs['rubika']['message_id'])) {
+            $rubika_meta = $existing_msgs['rubika'] ?? null;
+            $rubika_prev_method = is_array($rubika_meta) ? (string) ($rubika_meta['method'] ?? 'rubika_sendMessage') : '';
+            $needs_photo_upgrade = $force && is_array($rubika_meta) && !empty($rubika_meta['message_id']) && $rubika_prev_method !== 'rubika_sendFile' && !empty($photo_url);
+
+            if ($force && !empty($rubika_meta['message_id']) && !$needs_photo_upgrade) {
                 $results['rubika'] = ['success' => true, 'skipped' => true];
                 $any_sent = true;
             } else {
+                if ($needs_photo_upgrade) {
+                    $old_chat = (string) ($rubika_meta['chat_id'] ?? $settings['rubika_chat_id']);
+                    self::delete_from_rubika($settings['rubika_bot_token'], $old_chat, (string) $rubika_meta['message_id']);
+                }
                 $rubika_url = add_query_arg(['utm_source' => 'rubika', 'utm_medium' => 'social'], $article_url);
                 $rubika_text = self::format_plain_caption($post, $rubika_url);
-                $rubika_res = self::send_to_rubika($settings['rubika_bot_token'], $settings['rubika_chat_id'], $rubika_text);
+                $rubika_res = self::send_to_rubika($settings['rubika_bot_token'], $settings['rubika_chat_id'], $rubika_text, $photo_url, $post_id);
                 $results['rubika'] = $rubika_res;
                 if (!empty($rubika_res['success'])) {
                     $any_sent = true;
                     $existing_msgs['rubika'] = [
                         'chat_id'    => $rubika_res['chat_id'],
                         'message_id' => $rubika_res['message_id'],
+                        'method'     => $rubika_res['method'] ?? 'rubika_sendMessage',
+                        'photo_url'  => $photo_url,
                         'sent_at'    => current_time('mysql'),
                     ];
                 }

@@ -2571,7 +2571,7 @@ class Ranking_Module implements Module_Interface {
                         $thumb_update['post_content'] = "تصویر بهینه‌شده در فرمت مدرن WebP برای مقاله: " . $post->post_title;
                     }
                     if (count($thumb_update) > 1) {
-                        wp_update_post($thumb_update);
+                        wp_update_post(wp_slash($thumb_update));
                     }
                 }
             }
@@ -2625,7 +2625,7 @@ class Ranking_Module implements Module_Interface {
         }
 
         // ذخیره تغییرات نوشته در دیتابیس
-        wp_update_post($post_update);
+        wp_update_post(wp_slash($post_update));
 
         // ۴. ذخیره کلیدواژه کانونی، عنوان و توضیحات متا در فیلدهای اختصاصی، رنک‌مث و یواست سئو
         if (!empty($focus_kw)) {
@@ -2969,10 +2969,10 @@ class Ranking_Module implements Module_Interface {
             }
 
             if (!empty($replacements)) {
-                wp_update_post([
+                wp_update_post(wp_slash([
                     'ID'           => $post_id,
                     'post_content' => $content,
-                ]);
+                ]));
             }
 
             $ratings = $this->analyze_and_save_post($post_id);

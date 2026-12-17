@@ -500,11 +500,29 @@ class Mcp_Server {
             [
                 'name'        => 'get_post',
                 'title'       => 'Get Post Content',
-                'description' => 'Fetch full structured text content of a post by ID. (دریافت متن کامل نوشته)',
+                'description' => 'Fetch full structured text or raw HTML content of a post by ID. (دریافت متن کامل نوشته)',
                 'inputSchema' => [
                     'type'       => 'object',
                     'properties' => [
-                        'id' => ['type' => 'integer', 'description' => 'Post ID'],
+                        'id'               => ['type' => 'integer', 'description' => 'Post ID'],
+                        'include_raw_html' => ['type' => 'boolean', 'description' => 'When true, returns raw WordPress post_content HTML/blocks without stripping tags.'],
+                    ],
+                    'required'   => ['id'],
+                ],
+            ],
+            [
+                'name'        => 'update_post',
+                'title'       => 'Update Existing Post',
+                'description' => 'Update an existing WordPress post content, title, excerpt, or status safely while preserving code blocks and backslashes. (ویرایش نوشته موجود)',
+                'inputSchema' => [
+                    'type'       => 'object',
+                    'properties' => [
+                        'id'             => ['type' => 'integer', 'description' => 'Existing WordPress Post ID to update'],
+                        'title'          => ['type' => 'string', 'description' => 'Optional updated post title'],
+                        'content'        => ['type' => 'string', 'description' => 'Optional updated post content (Gutenberg HTML or Markdown if parse_markdown is true)'],
+                        'excerpt'        => ['type' => 'string', 'description' => 'Optional updated post excerpt'],
+                        'status'         => ['type' => 'string', 'enum' => ['publish', 'draft', 'pending'], 'description' => 'Optional updated post status'],
+                        'parse_markdown' => ['type' => 'boolean', 'description' => 'If true, converts Markdown content into Gutenberg blocks before saving'],
                     ],
                     'required'   => ['id'],
                 ],
@@ -708,24 +726,70 @@ class Mcp_Server {
 
             case 'get_post':
                 $post_id = (int) ($args['id'] ?? 0);
+                $include_raw = !empty($args['include_raw_html']);
                 $post = get_post($post_id);
-                if (!$post || $post->post_status !== 'publish') {
-                    return "خطا: نوشته با شناسه #{$post_id} یافت نشد یا منتشر نشده است.";
+                if (!$post || !in_array($post->post_status, ['publish', 'draft', 'pending'], true)) {
+                    return "خطا: نوشته با شناسه #{$post_id} یافت نشد.";
                 }
 
-                $clean_body = wp_strip_all_tags($post->post_content);
-                $clean_body = preg_replace("/[\r\n]{3,}/", "\n\n", trim($clean_body));
                 $cats = wp_get_post_categories($post_id, ['fields' => 'names']);
-
                 $out = "# {$post->post_title}\n\n";
                 $out .= "- شناسه: #{$post->ID}\n";
+                $out .= "- نامک: {$post->post_name}\n";
+                $out .= "- وضعیت: {$post->post_status}\n";
                 $out .= "- نشانی: " . get_permalink($post->ID) . "\n";
                 $out .= "- تاریخ انتشار: " . get_the_date('Y-m-d', $post->ID) . "\n";
                 if (!empty($cats)) {
                     $out .= "- موضوعات: " . implode(', ', $cats) . "\n";
                 }
-                $out .= "\n## متن مقاله:\n\n" . $clean_body;
+                if ($include_raw) {
+                    $out .= "\n## محتوای خام (RAW HTML):\n\n" . (string) $post->post_content;
+                } else {
+                    $clean_body = wp_strip_all_tags($post->post_content);
+                    $clean_body = preg_replace("/[\r\n]{3,}/", "\n\n", trim($clean_body));
+                    $out .= "\n## متن مقاله:\n\n" . $clean_body;
+                }
                 return $out;
+
+            case 'update_post':
+                $post_id = (int) ($args['id'] ?? 0);
+                $post = get_post($post_id);
+                if (!$post || $post->post_type !== 'post') {
+                    return "خطا: نوشته با شناسه #{$post_id} یافت نشد.";
+                }
+
+                $update_data = ['ID' => $post_id];
+                if (isset($args['title']) && trim((string) $args['title']) !== '') {
+                    $update_data['post_title'] = sanitize_text_field((string) $args['title']);
+                }
+                if (isset($args['excerpt'])) {
+                    $update_data['post_excerpt'] = sanitize_textarea_field((string) $args['excerpt']);
+                }
+                if (isset($args['status']) && in_array($args['status'], ['publish', 'draft', 'pending'], true)) {
+                    $update_data['post_status'] = $args['status'];
+                }
+                if (isset($args['content'])) {
+                    $new_content = (string) $args['content'];
+                    if (class_exists('\\OmniAI\\Api\\Markdown_Parser')) {
+                        if (!empty($args['parse_markdown'])) {
+                            $new_content = \OmniAI\Api\Markdown_Parser::parse($new_content);
+                        } else {
+                            $new_content = \OmniAI\Api\Markdown_Parser::normalize_code_blocks_in_html($new_content);
+                        }
+                    }
+                    $update_data['post_content'] = $new_content;
+                }
+
+                if (count($update_data) <= 1) {
+                    return "هیچ فیلدی برای به‌روزرسانی ارسال نشد.";
+                }
+
+                $res = wp_update_post(wp_slash($update_data), true);
+                if (is_wp_error($res)) {
+                    return "خطا در به‌روزرسانی نوشته #{$post_id}: " . $res->get_error_message();
+                }
+
+                return "✅ نوشته #{$post_id} («" . get_the_title($post_id) . "») با موفقیت به‌روزرسانی شد.\nنشانی: " . get_permalink($post_id);
 
             case 'get_site_summary':
                 $llms = new Llms_Txt_Manager();
@@ -881,7 +945,7 @@ class Mcp_Server {
                     $post_data['tags_input'] = array_map('sanitize_text_field', $args['tags']);
                 }
 
-                $post_id = wp_insert_post($post_data, true);
+                $post_id = wp_insert_post(wp_slash($post_data), true);
                 if (is_wp_error($post_id)) {
                     return "خطا در ایجاد نوشته: " . $post_id->get_error_message();
                 }
@@ -1277,11 +1341,14 @@ class Mcp_Server {
             return '';
         }
 
-        // ۱. در صورت مارک‌داون بودن (وجود تیترهای ## بدون تگ‌های بلوکی HTML)، تبدیل هوشمند به بلوک‌های بومی گوتنبرگ
-        if (!preg_match('/<p\b|<div\b|<h[1-6]\b/i', $content) && preg_match('/(?:^#{1,6}\s|^\s*[-*]\s|\*{2})/m', $content)) {
+        // ۱. در صورت مارک‌داون بودن (وجود تیترهای ## بدون تگ‌های بلوکی HTML خارج از کدبلاک)، تبدیل هوشمند به بلوک‌های بومی گوتنبرگ
+        $content_no_fences = preg_replace('/```[\s\S]*?```/u', '', $content);
+        if (!preg_match('/<p\b|<div\b|<h[1-6]\b/i', $content_no_fences) && preg_match('/(?:^#{1,6}\s|^\s*[-*]\s|\*{2})/m', $content_no_fences)) {
             if (class_exists('\\OmniAI\\Api\\Markdown_Parser')) {
                 $content = \OmniAI\Api\Markdown_Parser::parse($content);
             }
+        } elseif (class_exists('\\OmniAI\\Api\\Markdown_Parser')) {
+            $content = \OmniAI\Api\Markdown_Parser::normalize_code_blocks_in_html($content);
         }
 
         // ۲. پاکسازی و بستن تگ‌های <a> بازمانده
@@ -1381,7 +1448,11 @@ class Mcp_Server {
             foreach ($faq as $item) {
                 if (!is_array($item)) continue;
                 $q = sanitize_text_field($item['question'] ?? $item['q'] ?? '');
-                $a = wp_kses_post($item['answer'] ?? $item['a'] ?? '');
+                $raw_a = (string) ($item['answer'] ?? $item['a'] ?? '');
+                $raw_a = preg_replace_callback('/`([^`\n]+)`/u', function ($bm) {
+                    return '<code>' . esc_html($bm[1]) . '</code>';
+                }, $raw_a);
+                $a = wp_kses_post($raw_a);
                 if (empty($q) || empty($a)) continue;
                 $faq_html .= "<!-- wp:details -->\n";
                 $faq_html .= "<details class=\"wp-block-details\"><summary>" . esc_html($q) . "</summary><!-- wp:paragraph -->\n";

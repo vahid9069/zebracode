@@ -218,7 +218,7 @@ export default function ArticleCatalog({
             {showFeatured && featured && (
                 <section className="zc-featured-section" aria-label="مقاله برگزیده">
                     <article className="zc-featured">
-                        <Link href={postPath(featured.slug)} className="zc-featured-art" tabIndex={-1} aria-hidden="true">
+                        <Link href={postPath(featured.slug)} className="zc-featured-art" tabIndex={-1} aria-label={featured.title}>
                             {featured.featuredImage?.url ? (
                                 <img
                                     src={featured.featuredImage.url}
