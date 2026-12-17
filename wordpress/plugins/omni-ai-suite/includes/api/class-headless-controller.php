@@ -558,10 +558,75 @@ class Headless_Controller {
     }
 
     /**
-     * Register WordPress admin/editor hooks for headless preview links.
+     * Register WordPress admin/editor hooks for headless preview links and author profile fields.
      */
     public function register_preview_hooks(): void {
         add_filter('preview_post_link', [$this, 'filter_preview_post_link'], 10, 2);
+        add_action('show_user_profile', [$this, 'render_author_profile_fields']);
+        add_action('edit_user_profile', [$this, 'render_author_profile_fields']);
+        add_action('personal_options_update', [$this, 'save_author_profile_fields']);
+        add_action('edit_user_profile_update', [$this, 'save_author_profile_fields']);
+    }
+
+    /**
+     * Render clean English Author Slug & Role fields on the WordPress User Profile screen.
+     */
+    public function render_author_profile_fields(\WP_User $user): void {
+        $author_slug = (string) get_user_meta($user->ID, '_omni_ai_author_slug', true);
+        $author_role = (string) get_user_meta($user->ID, '_omni_ai_author_role', true);
+        ?>
+        <h3>تنظیمات صفحه نویسنده وبلاگ (Omni AI Suite)</h3>
+        <table class="form-table" role="presentation">
+            <tr>
+                <th><label for="omni_ai_author_slug">اسلاگ عمومی نویسنده (انگلیسی)</label></th>
+                <td>
+                    <input
+                        type="text"
+                        name="omni_ai_author_slug"
+                        id="omni_ai_author_slug"
+                        value="<?php echo esc_attr($author_slug); ?>"
+                        placeholder="مثلاً: vahid-behrouzieh"
+                        class="regular-text"
+                        dir="ltr"
+                    />
+                    <p class="description">
+                        برای آدرس صفحه نویسنده در وبلاگ (<code>/author/slug/</code>) استفاده می‌شود. از نام کاربری ورود ادمین استفاده نکنید.
+                    </p>
+                </td>
+            </tr>
+            <tr>
+                <th><label for="omni_ai_author_role">سمت / عنوان شغلی نویسنده</label></th>
+                <td>
+                    <input
+                        type="text"
+                        name="omni_ai_author_role"
+                        id="omni_ai_author_role"
+                        value="<?php echo esc_attr($author_role); ?>"
+                        placeholder="مثلاً: بنیان‌گذار و توسعه‌دهنده ارشد"
+                        class="regular-text"
+                    />
+                </td>
+            </tr>
+        </table>
+        <?php
+    }
+
+    /**
+     * Save Author Slug & Role fields from the WordPress User Profile screen.
+     */
+    public function save_author_profile_fields(int $user_id): void {
+        if (!current_user_can('edit_user', $user_id)) {
+            return;
+        }
+        if (isset($_POST['omni_ai_author_slug'])) {
+            $raw_slug = strtolower(trim(sanitize_text_field(wp_unslash((string) $_POST['omni_ai_author_slug']))));
+            $clean_slug = trim((string) preg_replace('/[^a-z0-9\-]+/', '-', $raw_slug), '-');
+            update_user_meta($user_id, '_omni_ai_author_slug', $clean_slug);
+        }
+        if (isset($_POST['omni_ai_author_role'])) {
+            $clean_role = sanitize_text_field(wp_unslash((string) $_POST['omni_ai_author_role']));
+            update_user_meta($user_id, '_omni_ai_author_role', $clean_role);
+        }
     }
 
     /**
@@ -841,10 +906,21 @@ class Headless_Controller {
         $author_id = absint($post->post_author);
         $author_name = sanitize_text_field(get_the_author_meta('display_name', $author_id)) ?: 'تحریریه زبراکد';
         $author_bio = sanitize_text_field(get_the_author_meta('description', $author_id)) ?: 'یادداشت‌های کاربردی برای ساختن نرم‌افزار بهتر.';
-        $author_slug = sanitize_title((string) get_the_author_meta('user_nicename', $author_id));
-        if ($author_slug === '' || strtolower($author_slug) === 'admin') {
+        $custom_author_slug = trim((string) get_user_meta($author_id, '_omni_ai_author_slug', true));
+        $custom_author_role = sanitize_text_field((string) get_user_meta($author_id, '_omni_ai_author_role', true));
+
+        if ($custom_author_slug !== '') {
+            $author_slug = trim((string) preg_replace('/[^a-z0-9\-]+/', '-', strtolower($custom_author_slug)), '-');
+        } else {
+            $raw_nicename = sanitize_title((string) get_the_author_meta('user_nicename', $author_id));
+            // Never expose WordPress admin/system login usernames (e.g. admin_xpcocqfb, wp_admin) in public URLs
+            $is_unsafe_username = ($raw_nicename === '' || (bool) preg_match('/^(admin|wp|user|root)([_\-].*)?$/i', $raw_nicename));
+            $author_slug = $is_unsafe_username ? 'zebracode-editorial' : $raw_nicename;
+        }
+        if ($author_slug === '') {
             $author_slug = 'zebracode-editorial';
         }
+        $author_role = $custom_author_role !== '' ? $custom_author_role : 'تحریریه زبراکد';
         $author_website = esc_url_raw((string) get_the_author_meta('user_url', $author_id));
 
         // Featured Image
@@ -1054,7 +1130,7 @@ class Headless_Controller {
             'author'           => [
                 'slug'       => $author_slug,
                 'name'       => $author_name,
-                'role'       => 'تحریریه زبراکد',
+                'role'       => $author_role,
                 'bio'        => $author_bio,
                 'initials'   => mb_substr($author_name, 0, 2),
                 'avatar_url' => get_avatar_url((int) get_post_field('post_author', $post_id), ['size' => 128]) ?: '',

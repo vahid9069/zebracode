@@ -25,11 +25,12 @@ export const authorPath = (slug: string) => `/author/${encodeURIComponent(slug)}
 
 export function getAuthorSlug(author: { slug?: string; name: string }): string {
     const rawSlug = author.slug?.trim();
-    if (rawSlug && rawSlug.toLowerCase() !== 'admin') {
+    const isUnsafeUsername = (val: string) => /^(admin|wp|user|root)([_\-].*)?$/i.test(val);
+    if (rawSlug && !isUnsafeUsername(rawSlug)) {
         return rawSlug.toLowerCase().replace(/\s+/g, '-');
     }
     const name = author.name.trim();
-    if (!name || name === 'تحریریه زبراکد' || name.toLowerCase() === 'admin') {
+    if (!name || name === 'تحریریه زبراکد' || isUnsafeUsername(name)) {
         return 'zebracode-editorial';
     }
     return name
