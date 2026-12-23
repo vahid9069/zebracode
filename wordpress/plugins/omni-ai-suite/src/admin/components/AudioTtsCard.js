@@ -35,8 +35,10 @@ export default function AudioTtsCard() {
   const [promptTab, setPromptTab] = useState('notebooklm');
   const [promptCopied, setPromptCopied] = useState(false);
   const [focusCopied, setFocusCopied] = useState(false);
+  const [deepFocusCopied, setDeepFocusCopied] = useState(false);
   const [buildingSummary, setBuildingSummary] = useState(false);
   const [uploadingFile, setUploadingFile] = useState(false);
+  const [uploadTrack, setUploadTrack] = useState('summary');
   const [manualUrl, setManualUrl] = useState('');
   const [manualDuration, setManualDuration] = useState('');
   const fileInputRef = useRef(null);
@@ -134,7 +136,9 @@ export default function AudioTtsCard() {
     setNotice(null);
     setPromptCopied(false);
     setFocusCopied(false);
+    setDeepFocusCopied(false);
     setPromptTab('notebooklm');
+    setUploadTrack('summary');
     try {
       const res = await apiFetch('audio', {
         method: 'POST',
@@ -191,6 +195,7 @@ export default function AudioTtsCard() {
         body: JSON.stringify({
           action: 'save_manual_audio',
           post_id: promptModal.post_id,
+          track: uploadTrack,
           audio_url: manualUrl.trim(),
           duration: manualDuration.trim(),
         }),
@@ -198,7 +203,7 @@ export default function AudioTtsCard() {
       const data = await safeJson(res);
       if (data?.success) {
         setNotice({ type: 'success', message: data.message });
-        setPromptModal(null);
+        setManualUrl('');
         await fetchAudioData();
       } else {
         setNotice({ type: 'error', message: data?.message || 'خطا در ثبت لینک صوتی' });
@@ -249,6 +254,7 @@ export default function AudioTtsCard() {
 
       const formData = new FormData();
       formData.append('post_id', String(promptModal.post_id));
+      formData.append('track', uploadTrack);
       formData.append('duration', finalDuration);
       formData.append('audio_file', file);
 
@@ -262,7 +268,7 @@ export default function AudioTtsCard() {
           type: 'success',
           message: `✅ ${data.message} (حجم: ${data.size_kb} KB • محل ذخیره: ${data.storage === 'arvan_s3' ? 'ابر آروان' : 'هاست'})`,
         });
-        setPromptModal(null);
+        setManualUrl('');
         await fetchAudioData();
       } else {
         setNotice({ type: 'error', message: data?.message || 'خطا در آپلود فایل صوتی' });
@@ -275,12 +281,12 @@ export default function AudioTtsCard() {
     }
   };
 
-  const handleDeleteAudio = async (postId) => {
+  const handleDeleteAudio = async (postId, track = 'summary') => {
     try {
       const res = await apiFetch('audio', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'delete_audio', post_id: postId }),
+        body: JSON.stringify({ action: 'delete_audio', post_id: postId, track }),
       });
       const data = await res.json();
       if (res.ok && data?.success) {
@@ -484,12 +490,21 @@ export default function AudioTtsCard() {
                       <tr key={p.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
                         <td style={{ padding: '8px 12px', fontWeight: 500 }}>{p.title}</td>
                         <td style={{ padding: '8px 12px' }}>
-                          {p.audio_url ? (
-                            <a href={p.audio_url} target="_blank" rel="noreferrer" style={{ color: '#059669', fontWeight: 600, textDecoration: 'none' }}>
-                              🎧 آماده ({p.audio_duration || 'MP3'})
-                            </a>
-                          ) : (
+                          {!p.audio_url && !p.review_audio_url ? (
                             <span style={{ color: '#94a3b8' }}>بدون فایل صوتی</span>
+                          ) : (
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                              {p.audio_url && (
+                                <a href={p.audio_url} target="_blank" rel="noreferrer" style={{ color: '#059669', fontWeight: 600, textDecoration: 'none' }}>
+                                  🎧 خلاصه مقاله ({p.audio_duration || 'MP3'})
+                                </a>
+                              )}
+                              {p.review_audio_url && (
+                                <a href={p.review_audio_url} target="_blank" rel="noreferrer" style={{ color: '#2563eb', fontWeight: 600, textDecoration: 'none' }}>
+                                  🔍 نقد و بررسی عمیق ({p.review_audio_duration || 'MP3'})
+                                </a>
+                              )}
+                            </div>
                           )}
                         </td>
                         <td style={{ padding: '8px 12px' }}>
@@ -500,18 +515,23 @@ export default function AudioTtsCard() {
                               disabled={generatingId === p.id}
                               onClick={() => handleGenerate(p.id)}
                             >
-                              {generatingId === p.id ? 'در حال تولید...' : p.audio_url ? '🔄 بازتولید صوت' : '🎙️ تولید صوت'}
+                              {generatingId === p.id ? 'در حال تولید...' : p.audio_url ? '🔄 بازتولید خلاصه' : '🎙️ تولید خلاصه'}
                             </Button>
                             <Button
                               variant="secondary"
                               size="small"
                               onClick={() => handleOpenPrompt(p.id)}
                             >
-                              📋 پرامپت صوت
+                              📋 پرامپت و آپلود صوت
                             </Button>
                             {p.audio_url && (
-                              <Button variant="tertiary" size="small" isDestructive onClick={() => handleDeleteAudio(p.id)}>
-                                حذف
+                              <Button variant="tertiary" size="small" isDestructive onClick={() => handleDeleteAudio(p.id, 'summary')}>
+                                حذف خلاصه
+                              </Button>
+                            )}
+                            {p.review_audio_url && (
+                              <Button variant="tertiary" size="small" isDestructive onClick={() => handleDeleteAudio(p.id, 'review')}>
+                                حذف نقد عمیق
                               </Button>
                             )}
                           </div>
@@ -545,7 +565,7 @@ export default function AudioTtsCard() {
                       setPromptCopied(false);
                     }}
                   >
-                    🎙️ متن کامل برای NotebookLM (پادکست)
+                    🎙️ متن کامل برای NotebookLM (خلاصه + نقد عمیق)
                   </Button>
                   <Button
                     variant={promptTab === 'summary' ? 'primary' : 'secondary'}
@@ -571,7 +591,7 @@ export default function AudioTtsCard() {
                           setTimeout(() => setPromptCopied(false), 2500);
                         }}
                       >
-                        {promptCopied ? '✅ متن کپی شد!' : '📋 کپی متن کامل برای NotebookLM'}
+                        {promptCopied ? '✅ متن کامل کپی شد!' : '📋 کپی متن کامل برای NotebookLM'}
                       </Button>
                       <Button
                         variant="secondary"
@@ -579,10 +599,24 @@ export default function AudioTtsCard() {
                         onClick={() => {
                           navigator.clipboard.writeText(promptModal.notebook_focus_prompt || '');
                           setFocusCopied(true);
+                          setUploadTrack('summary');
                           setTimeout(() => setFocusCopied(false), 2500);
                         }}
                       >
-                        {focusCopied ? '✅ پرامپت Focus کپی شد!' : '🎯 کپی پرامپت Focus'}
+                        {focusCopied ? '✅ پرامپت خلاصه کپی شد!' : '🎯 پرامپت Focus خلاصه (Deep Dive Short)'}
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="small"
+                        onClick={() => {
+                          navigator.clipboard.writeText(promptModal.notebook_deep_dive_prompt || '');
+                          setDeepFocusCopied(true);
+                          setUploadTrack('review');
+                          setManualDuration('22:00');
+                          setTimeout(() => setDeepFocusCopied(false), 2500);
+                        }}
+                      >
+                        {deepFocusCopied ? '✅ پرامپت نقد عمیق کپی شد!' : '🔍 پرامپت Focus نقد عمیق (Deep Dive ~۲۲ دقیقه)'}
                       </Button>
                       <a
                         href="https://notebooklm.google.com/"
@@ -636,10 +670,36 @@ export default function AudioTtsCard() {
                   </>
                 )}
 
+                <div style={{ marginBottom: '10px', display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                  <span style={{ fontSize: '12px', fontWeight: 700, color: '#0f172a' }}>نوع ویس برای ثبت/آپلود:</span>
+                  <Button
+                    variant={uploadTrack === 'summary' ? 'primary' : 'secondary'}
+                    size="small"
+                    onClick={() => {
+                      setUploadTrack('summary');
+                      setManualDuration(promptModal.estimated_duration || '03:15');
+                    }}
+                  >
+                    🎧 ویس ۱: خلاصه مقاله
+                  </Button>
+                  <Button
+                    variant={uploadTrack === 'review' ? 'primary' : 'secondary'}
+                    size="small"
+                    onClick={() => {
+                      setUploadTrack('review');
+                      setManualDuration('22:00');
+                    }}
+                  >
+                    🔍 ویس ۲: نقد و بررسی عمیق (~۲۲ دقیقه)
+                  </Button>
+                </div>
+
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'flex-end' }}>
                   <div style={{ flex: '1 1 280px' }}>
                     <label style={{ display: 'block', fontSize: '11.5px', fontWeight: 600, marginBottom: '4px' }}>
-                      اگر صوت را بیرون ساختید (مثلاً NotebookLM یا AI Studio) و در آروان آپلود کردید، لینک فایل را اینجا ثبت کنید:
+                      {uploadTrack === 'review'
+                        ? 'فایل یا لینک «نقد و بررسی عمیق» (NotebookLM Deep Dive) را اینجا ثبت یا آپلود کنید:'
+                        : 'فایل یا لینک «خلاصه مقاله» (NotebookLM Brief یا AI Studio) را اینجا ثبت یا آپلود کنید:'}
                     </label>
                     <input
                       type="url"
@@ -655,12 +715,12 @@ export default function AudioTtsCard() {
                       type="text"
                       value={manualDuration}
                       onChange={(e) => setManualDuration(e.target.value)}
-                      placeholder="03:15"
+                      placeholder={uploadTrack === 'review' ? '22:00' : '03:15'}
                       style={{ width: '100%', height: '34px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 8px', fontSize: '12px', direction: 'ltr' }}
                     />
                   </div>
                   <Button variant="secondary" onClick={handleSaveManualAudio}>
-                    💾 ثبت لینک صوتی
+                    💾 ثبت لینک {uploadTrack === 'review' ? 'نقد عمیق' : 'خلاصه'}
                   </Button>
                   <input
                     ref={fileInputRef}
@@ -674,7 +734,11 @@ export default function AudioTtsCard() {
                     disabled={uploadingFile}
                     onClick={() => fileInputRef.current?.click()}
                   >
-                    {uploadingFile ? 'در حال آپلود...' : '📤 آپلود فایل صوتی (MP3/WAV/M4A)'}
+                    {uploadingFile
+                      ? 'در حال آپلود...'
+                      : uploadTrack === 'review'
+                        ? '📤 آپلود نقد عمیق (MP3/WAV/M4A)'
+                        : '📤 آپلود خلاصه (MP3/WAV/M4A)'}
                   </Button>
                 </div>
               </div>

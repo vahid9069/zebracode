@@ -127,4 +127,6 @@ export interface Post extends PostSummary {
     comments?: PostComment[];
     audioUrl?: string;
     audioDuration?: string;
+    reviewAudioUrl?: string;
+    reviewAudioDuration?: string;
 }

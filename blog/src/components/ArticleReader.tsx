@@ -113,6 +113,8 @@ export default function ArticleReader({ post, categories, related, commentsApiBa
             <ArticleAudioProvider
                 audioUrl={post.audioUrl}
                 audioDuration={post.audioDuration}
+                reviewAudioUrl={post.reviewAudioUrl}
+                reviewAudioDuration={post.reviewAudioDuration}
                 title={post.title}
             >
                 <ArticleEngagementProvider

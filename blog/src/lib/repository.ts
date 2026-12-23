@@ -264,6 +264,8 @@ export function toPost(value: unknown): Post | undefined {
         ...(parsedComments.length > 0 ? { comments: parsedComments } : {}),
         ...(typeof item.audio_url === 'string' && /^https?:\/\//i.test(item.audio_url.trim()) ? { audioUrl: item.audio_url.trim() } : {}),
         ...(typeof item.audio_duration === 'string' && item.audio_duration.trim() ? { audioDuration: item.audio_duration.trim() } : {}),
+        ...(typeof item.review_audio_url === 'string' && /^https?:\/\//i.test(item.review_audio_url.trim()) ? { reviewAudioUrl: item.review_audio_url.trim() } : {}),
+        ...(typeof item.review_audio_duration === 'string' && item.review_audio_duration.trim() ? { reviewAudioDuration: item.review_audio_duration.trim() } : {}),
         views: typeof item.views === 'number' ? item.views : Number(item.views) || 0,
         likes: typeof item.likes === 'number' ? item.likes : Number(item.likes) || 0,
     };

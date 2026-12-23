@@ -11,10 +11,36 @@ if (!defined('ABSPATH')) {
  * Article-to-Audio (TTS) Generator with ArvanCloud S3 Object Storage upload.
  */
 class Audio_Generator {
-    public const OPTION_SETTINGS = 'omni_ai_audio_settings';
-    public const META_AUDIO_URL  = '_omni_ai_audio_url';
-    public const META_DURATION   = '_omni_ai_audio_duration';
-    public const META_GENERATED  = '_omni_ai_audio_generated_at';
+    public const OPTION_SETTINGS       = 'omni_ai_audio_settings';
+    public const META_AUDIO_URL        = '_omni_ai_audio_url';
+    public const META_DURATION         = '_omni_ai_audio_duration';
+    public const META_GENERATED        = '_omni_ai_audio_generated_at';
+    public const META_REVIEW_AUDIO_URL = '_omni_ai_review_audio_url';
+    public const META_REVIEW_DURATION  = '_omni_ai_review_audio_duration';
+    public const META_REVIEW_GENERATED = '_omni_ai_review_audio_generated_at';
+
+    /**
+     * Resolve post meta keys for a given audio track ('summary' or 'review').
+     */
+    public static function get_track_meta_keys(string $track = 'summary'): array {
+        if ($track === 'review') {
+            return [
+                'track'     => 'review',
+                'url'       => self::META_REVIEW_AUDIO_URL,
+                'duration'  => self::META_REVIEW_DURATION,
+                'generated' => self::META_REVIEW_GENERATED,
+                'label'     => 'نقد و بررسی عمیق',
+            ];
+        }
+
+        return [
+            'track'     => 'summary',
+            'url'       => self::META_AUDIO_URL,
+            'duration'  => self::META_DURATION,
+            'generated' => self::META_GENERATED,
+            'label'     => 'خلاصه مقاله',
+        ];
+    }
 
     public static function get_settings(): array {
         $saved = get_option(self::OPTION_SETTINGS, []);
@@ -123,40 +149,8 @@ class Audio_Generator {
             return $title . ".\n\n" . $plain;
         }
 
-        // Normalize Persian punctuation & replace common English tech terms with Persian phonetics for accurate TTS
-        $phonetic_map = [
-            '/\bHTTPS\b/i'      => 'اچ‌تی‌تی‌پی‌اس',
-            '/\bHTTP\b/i'       => 'اچ‌تی‌تی‌پی',
-            '/\bSSL\b/i'        => 'اس‌اس‌ال',
-            '/\bTLS\b/i'        => 'تی‌ال‌اس',
-            '/\bXSS\b/i'        => 'ایکس‌اس‌اس',
-            '/\bCSRF\b/i'       => 'سی‌اس‌آراف',
-            '/\bSQLi\b/i'       => 'اس‌کیو‌ال اینجکشن',
-            '/\bSQL\b/i'        => 'اس‌کیو‌ال',
-            '/\bCSP\b/i'        => 'سی‌اس‌پی',
-            '/\bJWT\b/i'        => 'جِی‌دبلیو‌تی',
-            '/\bJSON\b/i'       => 'جِیسون',
-            '/\bAPI\b/i'        => 'ای‌پی‌آی',
-            '/\bURL\b/i'        => 'آدرس اینترنتی',
-            '/\bHTML\b/i'       => 'اچ‌تی‌ام‌ال',
-            '/\bCSS\b/i'        => 'سی‌اس‌اس',
-            '/\bDOM\b/i'        => 'دام',
-            '/\bSEO\b/i'        => 'سئو',
-            '/\bCPU\b/i'        => 'سی‌پی‌یو',
-            '/\bOAuth\b/i'      => 'اُآث',
-            '/\bNext\.js\b/i'   => 'نکست‌جی‌اس',
-            '/\bReact\b/i'      => 'ری‌اکت',
-            '/\bNginx\b/i'      => 'انجین‌ایکس',
-            '/\bPHP\b/i'        => 'پی‌اچ‌پی',
-            '/\bRegex\b/i'      => 'رجکس',
-        ];
-        $plain = preg_replace(array_keys($phonetic_map), array_values($phonetic_map), $plain);
-        $plain = self::apply_persian_diacritics($plain);
-        $plain = str_replace([',', ';', '?'], ['،', '؛', '؟'], $plain);
-        $plain = preg_replace('/\.{2,}/', '.', $plain);
-
-        $title = preg_replace(array_keys($phonetic_map), array_values($phonetic_map), $title);
-        $title = self::apply_persian_diacritics($title);
+        $plain = self::normalize_persian_speech($plain);
+        $title = self::normalize_persian_speech($title);
         return $title . ".\n\n" . $plain;
     }
 
@@ -168,35 +162,318 @@ class Audio_Generator {
     }
 
     /**
-     * Add Persian diacritics (اعراب‌گذاری) to brand names and common technical words so TTS pronounces them accurately.
+     * Apply complete phonetic transcription (صامت‌گذاری / آوانویسی), Persian diacritics (اعراب‌گذاری),
+     * and punctuation normalization for accurate TTS and NotebookLM pronunciation.
      */
-    private static function apply_persian_diacritics(string $text): string {
-        $map = [
-            'زبراکد'     => 'زِبراکُد',
-            'زبرا کد'    => 'زِبراکُد',
-            'سرور'       => 'سِروِر',
-            'کلاینت'     => 'کِلایِنت',
-            'هدر'        => 'هِدِر',
-            'متد'        => 'مِتُد',
-            'توکن'       => 'تُکِن',
-            'دیتابیس'    => 'دِیتابیس',
-            'فایروال'    => 'فایِروال',
-            'پروتکل'     => 'پُروتُکُل',
-            'مرورگر'     => 'مُرورگَر',
-            'اسکریپت'    => 'اِسکریپت',
-            'پیکربندی'   => 'پِیکَربَندی',
-            'استقرار'    => 'اِستِقرار',
-            'نشست'       => 'نِشَست',
-            'بستر'       => 'بَستَر',
-            'دامنه'      => 'دامَنه',
-            'هش'         => 'هَش',
-            'نانس'       => 'نانْس',
-            'ابزار'      => 'اَبزار',
-            'اپلیکیشن'   => 'اَپلیکِیشن',
-            'وبلاگ'      => 'وِبلاگ',
-            'پادکست'     => 'پادکَست',
+    public static function normalize_persian_speech(string $text): string {
+        $text = self::apply_phonetic_transcription($text);
+        $text = self::apply_persian_diacritics($text);
+        $text = str_replace([',', ';', '?'], ['،', '؛', '؟'], $text);
+        $text = preg_replace('/\.{2,}/', '.', $text);
+        return $text;
+    }
+
+    /**
+     * Replace English technical terms, acronyms, and SQL/web keywords with accurate Persian phonetic spellings + diacritics.
+     */
+    public static function apply_phonetic_transcription(string $text): string {
+        $phonetic_map = [
+            // Multi-word & compound terms first
+            '/\bPRIMARY\s+KEY\b/i'     => 'کِلیدِ اَصلی',
+            '/\bFOREIGN\s+KEY\b/i'     => 'کِلیدِ خارِجی',
+            '/\bType\s+Inference\b/i'  => 'اِستِنتاجِ نُوعِ داده',
+            '/\bZero\s+Network\s+Round-?Trips?\b/i' => 'بِدونِ رَفت‌و‌بَرگَشتِ شَبَکه',
+            '/\bCI\/CD\b/i'            => 'سی‌آی‌سی‌دی',
+            '/\bNext\.js\b/i'          => 'نِکست‌جِی‌اِس',
+            '/\bNode\.js\b/i'          => 'نُود‌جِی‌اِس',
+            '/\bVue\.js\b/i'           => 'ویو‌جِی‌اِس',
+            '/\bReact\.js\b/i'         => 'ری‌اَکت‌جِی‌اِس',
+            '/\bSHA-?256\b/i'          => 'شا دویست‌وپَنجاه‌و‌شِش',
+            '/\bUTF-?8\b/i'            => 'یو‌تی‌اِف هَشت',
+
+            // Databases & SQL
+            '/\bPostgreSQL\b/i'        => 'پُست‌گِرِس‌کیو‌اِل',
+            '/\bMySQL\b/i'             => 'مای‌اِس‌کیو‌اِل',
+            '/\bMongoDB\b/i'           => 'مُونگو‌دی‌بی',
+            '/\bSQLite\b/i'            => 'اِس‌کیو‌لایت',
+            '/\bNoSQL\b/i'             => 'نُو‌اِس‌کیو‌اِل',
+            '/\bSQLi\b/i'              => 'اِس‌کیو‌اِل اینجِکشِن',
+            '/\bRedis\b/i'             => 'رِدیس',
+            '/\bSQL\b/i'               => 'اِس‌کیو‌اِل',
+            '/\bDDL\b/i'               => 'دی‌دی‌اِل',
+            '/\bDML\b/i'               => 'دی‌اِم‌اِل',
+            '/\bORM\b/i'               => 'اُ‌آر‌اِم',
+            '/\bCRUD\b/i'              => 'کِراد',
+            '/\bVARCHAR\b/i'           => 'وَرکَر',
+            '/\bDATETIME\b/i'          => 'دِیت‌تایم',
+            '/\bTIMESTAMP\b/i'         => 'تایم‌اِستَمپ',
+            '/\bBIGINT\b/i'            => 'بیگ‌اینت',
+            '/\bDECIMAL\b/i'           => 'دِسیمال',
+            '/\bBOOLEAN\b/i'           => 'بولین',
+            '/\bINT\b/'                => 'اینت',
+            '/\bNULL\b/'               => 'نال',
+            '/\bINDEX\b/i'             => 'ایندِکس',
+            '/\bSCHEMA\b/i'            => 'اِسکیما',
+
+            // Web, Network & Protocols
+            '/\bHTTPS\b/i'             => 'اِچ‌تی‌تی‌پی‌اِس',
+            '/\bHTTP\b/i'              => 'اِچ‌تی‌تی‌پی',
+            '/\bWebSocket\b/i'         => 'وِب‌سُوکِت',
+            '/\bWebhook\b/i'           => 'وِب‌هُوک',
+            '/\bGraphQL\b/i'           => 'گِراف‌کیو‌اِل',
+            '/\bgRPC\b/i'              => 'جی‌آر‌پی‌سی',
+            '/\bRESTful\b/i'           => 'رِست‌فول',
+            '/\bREST\b/'               => 'رِست',
+            '/\bCORS\b/i'              => 'کُورس',
+            '/\bCDN\b/i'               => 'سی‌دی‌اِن',
+            '/\bDNS\b/i'               => 'دی‌اِن‌اِس',
+            '/\bTCP\b/i'               => 'تی‌سی‌پی',
+            '/\bUDP\b/i'               => 'یو‌دی‌پی',
+            '/\bSSH\b/i'               => 'اِس‌اِس‌اِچ',
+            '/\bVPN\b/i'               => 'وی‌پی‌اِن',
+            '/\bIPv4\b/i'              => 'آی‌پی وِرجِنِ چَهار',
+            '/\bIPv6\b/i'              => 'آی‌پی وِرجِنِ شِش',
+            '/\bIP\b/'                 => 'آی‌پی',
+
+            // Security
+            '/\bSSL\b/i'               => 'اِس‌اِس‌اِل',
+            '/\bTLS\b/i'               => 'تی‌اِل‌اِس',
+            '/\bXSS\b/i'               => 'ایکس‌اِس‌اِس',
+            '/\bCSRF\b/i'              => 'سی‌اِس‌آر‌اِف',
+            '/\bCSP\b/i'               => 'سی‌اِس‌پی',
+            '/\bJWT\b/i'               => 'جِی‌دَبلیو‌تی',
+            '/\bOAuth\b/i'             => 'اُ‌آث',
+            '/\bHMAC\b/i'              => 'اِچ‌مَک',
+            '/\bOWASP\b/i'             => 'اُواسپ',
+            '/\bDDoS\b/i'              => 'دی‌داس',
+            '/\bWAF\b/i'               => 'وَف',
+            '/\bAES\b/'                => 'اِی‌ای‌اِس',
+            '/\bRSA\b/'                => 'آر‌اِس‌اِی',
+            '/\bMFA\b/i'               => 'اِم‌اِف‌اِی',
+            '/\b2FA\b/i'               => 'اِحرازِ هُویَّتِ دو مَرحَله‌ای',
+            '/\bRBAC\b/i'              => 'آر‌بَک',
+
+            // Data Formats & Encoding
+            '/\bJSON\b/i'              => 'جِیسون',
+            '/\bYAML\b/i'              => 'یامِل',
+            '/\bTOML\b/i'              => 'تامِل',
+            '/\bXML\b/i'               => 'ایکس‌اِم‌اِل',
+            '/\bCSV\b/i'               => 'سی‌اِس‌وی',
+            '/\bBase64\b/i'            => 'بِیسِ شَصت‌و‌چَهار',
+            '/\bUUID\b/i'              => 'یو‌یو‌آی‌دی',
+            '/\bRegex\b/i'             => 'رِجِکس',
+            '/\bRegExp\b/i'            => 'رِجِکس',
+            '/\bMarkdown\b/i'          => 'مارک‌داون',
+
+            // Frontend, Languages & Architecture
+            '/\bJavaScript\b/i'        => 'جاوا‌اِسکریپت',
+            '/\bTypeScript\b/i'        => 'تایپ‌اِسکریپت',
+            '/\bHTML5?\b/i'            => 'اِچ‌تی‌اِم‌اِل',
+            '/\bSCSS\b/i'              => 'اِس‌سی‌اِس‌اِس',
+            '/\bCSS3?\b/i'             => 'سی‌اِس‌اِس',
+            '/\bTailwind\b/i'          => 'تِیل‌ویند',
+            '/\bReact\b/i'             => 'ری‌اَکت',
+            '/\bAngular\b/i'           => 'اَنگولار',
+            '/\bSvelte\b/i'            => 'اِسوِلت',
+            '/\bPython\b/i'            => 'پایتون',
+            '/\bPHP\b/i'               => 'پی‌اِچ‌پی',
+            '/\bGolang\b/i'            => 'گُولَنگ',
+            '/\bRust\b/i'              => 'راست',
+            '/\bJava\b/i'              => 'جاوا',
+            '/\bDOM\b/'                => 'دام',
+            '/\bSSR\b/i'               => 'اِس‌اِس‌آر',
+            '/\bCSR\b/i'               => 'سی‌اِس‌آر',
+            '/\bSSG\b/i'               => 'اِس‌اِس‌جی',
+            '/\bISR\b/i'               => 'آی‌اِس‌آر',
+            '/\bPWA\b/i'               => 'پی‌دَبلیو‌اِی',
+            '/\bSPA\b/i'               => 'اِس‌پی‌اِی',
+            '/\bSEO\b/i'               => 'سِئو',
+            '/\bLCP\b/i'               => 'اِل‌سی‌پی',
+            '/\bCLS\b/i'               => 'سی‌اِل‌اِس',
+            '/\bINP\b/i'               => 'آی‌اِن‌پی',
+            '/\bAPI\b/i'               => 'اِی‌پی‌آی',
+            '/\bSDK\b/i'               => 'اِس‌دی‌کِی',
+            '/\bCLI\b/i'               => 'سی‌اِل‌آی',
+            '/\bURL\b/i'               => 'آدرِسِ اینتِرنِتی',
+            '/\bURI\b/i'               => 'یو‌آر‌آی',
+            '/\bUI\/UX\b/i'            => 'یو‌آی و یو‌ایکس',
+            '/\bUI\b/'                 => 'یو‌آی',
+            '/\bUX\b/'                 => 'یو‌ایکس',
+
+            // DevOps, Infra & AI
+            '/\bKubernetes\b/i'        => 'کوبِرنِتیس',
+            '/\bDocker\b/i'            => 'داکِر',
+            '/\bNginx\b/i'             => 'اِنجین‌ایکس',
+            '/\bApache\b/i'            => 'آپاچی',
+            '/\bLinux\b/i'             => 'لینوکس',
+            '/\bGitHub\b/i'            => 'گیت‌هاب',
+            '/\bGitLab\b/i'            => 'گیت‌لَب',
+            '/\bGit\b/'                => 'گیت',
+            '/\bAWS\b/'                => 'اِی‌دَبلیو‌اِس',
+            '/\bS3\b/'                 => 'اِس‌سِه',
+            '/\bCPU\b/i'               => 'سی‌پی‌یو',
+            '/\bGPU\b/i'               => 'جی‌پی‌یو',
+            '/\bRAM\b/'                => 'رَم',
+            '/\bSSD\b/i'               => 'اِس‌اِس‌دی',
+            '/\bLLM\b/i'               => 'اِل‌اِل‌اِم',
+            '/\bTTS\b/i'               => 'تی‌تی‌اِس',
+            '/\bAI\b/'                 => 'هوشِ مَصنوعی',
+            '/\bNotebookLM\b/i'        => 'نُوت‌بوک‌اِل‌اِم',
+            '/\bWordPress\b/i'         => 'وُردپِرِس',
+            '/\bZebraCode\b/i'         => 'زِبراکُد',
         ];
-        return str_replace(array_keys($map), array_values($map), $text);
+
+        return (string) preg_replace(array_keys($phonetic_map), array_values($phonetic_map), $text);
+    }
+
+    /**
+     * Add comprehensive Persian diacritics (اعراب‌گذاری کامل) to brand names, technical loanwords,
+     * and ambiguous Persian words using Unicode-safe word boundaries so substrings are never corrupted.
+     */
+    public static function apply_persian_diacritics(string $text): string {
+        // Multi-word expressions first (exact safe match)
+        $phrases = [
+            'زبرا کد'      => 'زِبراکُد',
+            'احراز هویت'   => 'اِحرازِ هُویَّت',
+            'پایگاه داده'  => 'پایگاهِ داده',
+            'نرم‌افزار'     => 'نَرم‌اَفزار',
+            'نرم افزار'    => 'نَرم‌اَفزار',
+            'کلاینت‌ساید'   => 'کِلایِنت‌ساید',
+            'کلاینت ساید'  => 'کِلایِنت‌ساید',
+            'سرورساید'     => 'سِروِرساید',
+            'سرور ساید'    => 'سِروِرساید',
+            'فرانت‌اند'     => 'فِرانت‌اِند',
+            'فرانت اند'    => 'فِرانت‌اِند',
+            'بک‌اند'        => 'بَک‌اِند',
+            'بک اند'       => 'بَک‌اِند',
+            'فول‌استک'      => 'فول‌اِستَک',
+            'میدل‌ور'       => 'میدِل‌وِر',
+            'فریم‌ورک'      => 'فِریم‌وُرک',
+            'وب‌سوکت'       => 'وِب‌سُوکِت',
+            'وب‌هوک'        => 'وِب‌هُوک',
+            'چک‌لیست'       => 'چِک‌لیست',
+            'بهینه‌سازی'    => 'بِهینه‌سازی',
+            'فشرده‌سازی'    => 'فِشُرده‌سازی',
+            'مدل‌سازی'      => 'مُدِل‌سازی',
+            'مقیاس‌پذیری'   => 'مِقیاس‌پَذیری',
+            'اعتبارسنجی'   => 'اِعتِبارسَنجی',
+            'رمزنگاری'     => 'رَمزنِگاری',
+            'اعراب‌گذاری'   => 'اِعراب‌گُذاری',
+            'صامت‌گذاری'    => 'صامِت‌گُذاری',
+            'برنامه‌نویسی'  => 'بَرنامه‌نِویسی',
+            'برنامه‌نویس'   => 'بَرنامه‌نِویس',
+        ];
+        $text = str_replace(array_keys($phrases), array_values($phrases), $text);
+
+        // Single-word dictionary with Persian-aware boundaries (allows common suffixes like ها، ی، ان، ش، ت، م)
+        $words = [
+            'زبراکد'      => 'زِبراکُد',
+            'وردپرس'      => 'وُردپِرِس',
+            'سرورلس'      => 'سِروِرلِس',
+            'میکروسرویس'  => 'میکروسِرویس',
+            'مونولیت'     => 'مُونولیت',
+            'سرور'        => 'سِروِر',
+            'کلاینت'      => 'کِلایِنت',
+            'هدر'         => 'هِدِر',
+            'متد'         => 'مِتُد',
+            'توکن'        => 'تُکِن',
+            'دیتابیس'     => 'دِیتابِیس',
+            'اسکیما'      => 'اِسکیما',
+            'کوئری'       => 'کُوئِری',
+            'پرامپت'      => 'پِرامپت',
+            'رندر'        => 'رِندِر',
+            'کوکی'        => 'کُوکی',
+            'سشن'         => 'سِشِن',
+            'اسکریپت'     => 'اِسکریپت',
+            'پلاگین'      => 'پِلاگین',
+            'اندپوینت'    => 'اِندپُوینت',
+            'پیلود'       => 'پِی‌لُود',
+            'ترافیک'      => 'تِرافیک',
+            'پروکسی'      => 'پُروکسی',
+            'دپلوی'       => 'دِپلُوی',
+            'پرفورمنس'    => 'پِرفورمَنس',
+            'کامپوننت'    => 'کامپونِنت',
+            'استیت'       => 'اِستِیت',
+            'هوک'         => 'هُوک',
+            'پراپ'        => 'پِراپ',
+            'روتر'        => 'رُوتِر',
+            'کرون'        => 'کِرُون',
+            'بافر'        => 'بافِر',
+            'استریم'      => 'اِستریم',
+            'سوکت'        => 'سُوکِت',
+            'کانتینر'     => 'کانتِینِر',
+            'کلاستر'      => 'کِلاستِر',
+            'متریک'       => 'مِتریک',
+            'پارسر'       => 'پارسِر',
+            'اینترفیس'    => 'اینتِرفِیس',
+            'جنریک'       => 'جِنِریک',
+            'آبجکت'       => 'آبجِکت',
+            'کلاس'        => 'کِلاس',
+            'اینستنس'     => 'اینستَنس',
+            'فایروال'     => 'فایِروال',
+            'پروتکل'      => 'پُروتُکُل',
+            'مرورگر'      => 'مُرورگَر',
+            'پیکربندی'    => 'پِیکَربَندی',
+            'استقرار'     => 'اِستِقرار',
+            'نشست'        => 'نِشَست',
+            'بستر'        => 'بَستَر',
+            'دامنه'       => 'دامَنه',
+            'هش'          => 'هَش',
+            'کش'          => 'کَش',
+            'تست'         => 'تِست',
+            'لاگ'         => 'لاگ',
+            'نانس'        => 'نانْس',
+            'ابزار'       => 'اَبزار',
+            'اپلیکیشن'    => 'اَپلیکِیشن',
+            'وبلاگ'       => 'وِبلاگ',
+            'پادکست'      => 'پادکَست',
+            'معماری'      => 'مِعماری',
+            'امنیت'       => 'اَمنیَت',
+            'مجوز'        => 'مُجَوِّز',
+            'کلید'        => 'کِلید',
+            'امضا'        => 'اِمضا',
+            'گواهی'       => 'گَواهی',
+            'متغیر'       => 'مُتِغَیِّر',
+            'تابع'        => 'تابِع',
+            'خطا'         => 'خَطا',
+            'استثنا'      => 'اِستِثنا',
+            'مقایسه'      => 'مُقایِسه',
+            'بررسی'       => 'بَررِسی',
+            'تحلیل'       => 'تَحلیل',
+            'انتقادی'     => 'اِنتِقادی',
+            'نقد'         => 'نَقد',
+            'عمیق'        => 'عَمیق',
+            'مسئله'       => 'مَسئَله',
+            'چالش'        => 'چالِش',
+            'نتیجه'       => 'نَتیجه',
+            'مهاجرت'      => 'مُهاجِرَت',
+            'مستندات'     => 'مُستَنَدات',
+            'تولید'       => 'تُولید',
+            'پروداکشن'    => 'پُروداکشِن',
+            'الگوریتم'    => 'اَلگوریتم',
+            'ساختار'      => 'ساختار',
+            'فرآیند'      => 'فَرآیَند',
+            'فرایند'      => 'فَرایَند',
+            'استنتاج'     => 'اِستِنتاج',
+            'تلفظ'        => 'تَلَفُّظ',
+            'محدودیت'     => 'مَحدودیَّت',
+            'مزایا'       => 'مَزایا',
+            'معایب'       => 'مَعایِب',
+            'جایگزین'     => 'جایگُزین',
+            'عملیاتی'     => 'عَمَلیاتی',
+            'کاربردی'     => 'کاربُردی',
+            'مقاله'       => 'مَقاله',
+            'خلاصه'       => 'خُلاصه',
+        ];
+
+        $patterns = [];
+        $replacements = [];
+        foreach ($words as $plain_word => $diacritized) {
+            $patterns[] = '/(?<![\p{L}\p{N}\x{200C}])' . preg_quote($plain_word, '/') . '(?=(?:های|ها|ی|ای|ش|ت|م|شان|تان|مان)?(?![\p{L}\p{N}]))/u';
+            $replacements[] = $diacritized;
+        }
+
+        return (string) preg_replace($patterns, $replacements, $text);
     }
 
     /**
@@ -537,15 +814,33 @@ class Audio_Generator {
         ];
     }
 
-    public static function delete_for_post(int $post_id): array {
-        delete_post_meta($post_id, self::META_AUDIO_URL);
-        delete_post_meta($post_id, self::META_DURATION);
-        delete_post_meta($post_id, self::META_GENERATED);
-        return ['success' => true, 'message' => 'نسخه صوتی از مقاله حذف شد.'];
+    public static function delete_for_post(int $post_id, string $track = 'summary'): array {
+        if ($track === 'all') {
+            delete_post_meta($post_id, self::META_AUDIO_URL);
+            delete_post_meta($post_id, self::META_DURATION);
+            delete_post_meta($post_id, self::META_GENERATED);
+            delete_post_meta($post_id, self::META_REVIEW_AUDIO_URL);
+            delete_post_meta($post_id, self::META_REVIEW_DURATION);
+            delete_post_meta($post_id, self::META_REVIEW_GENERATED);
+            return ['success' => true, 'message' => 'تمام نسخه‌های صوتی مقاله حذف شدند.'];
+        }
+
+        $meta = self::get_track_meta_keys($track);
+        delete_post_meta($post_id, $meta['url']);
+        delete_post_meta($post_id, $meta['duration']);
+        delete_post_meta($post_id, $meta['generated']);
+
+        $msg = $meta['track'] === 'review'
+            ? 'نسخه صوتی «نقد و بررسی عمیق» از مقاله حذف شد.'
+            : 'نسخه صوتی «خلاصه مقاله» از مقاله حذف شد.';
+        return ['success' => true, 'message' => $msg];
     }
 
     /**
-     * Build full clean source text and focus prompt tailored for Google NotebookLM Audio Overview.
+     * Build full clean source text (natural Persian without dense diacritics to prevent choppy NotebookLM speech,
+     * with targeted brand pronunciation fix for «زِبراکُد») and two Focus prompts tailored for Google NotebookLM:
+     * 1) Short Summary (Deep Dive / Short)
+     * 2) Deep Dive critical review (Deep Dive / Long ~20-22 min)
      */
     public static function build_notebooklm_payload(int $post_id): array {
         $post = get_post($post_id);
@@ -553,20 +848,46 @@ class Audio_Generator {
             return ['success' => false, 'message' => 'مقاله مورد نظر پیدا نشد.'];
         }
 
+        // Keep source text clean & natural for NotebookLM (dense diacritics cause choppy/stuttering speech),
+        // and only apply targeted pronunciation diacritics to the brand name «زِبراکُد».
         $source_text = self::extract_clean_text($post, false);
-        $title       = trim(wp_strip_all_tags((string) $post->post_title));
+        $source_text = self::apply_brand_pronunciation($source_text);
 
-        $focus_prompt = "بر اساس مقاله «{$title}»، یک پادکست کوتاه و کاربردی (حداکثر ۵ دقیقه، فرمت Brief و طول Short) به زبان فارسی روان و حرفه‌ای بساز.\n"
+        $raw_title   = trim(wp_strip_all_tags((string) $post->post_title));
+        $clean_title = self::apply_brand_pronunciation($raw_title);
+
+        $focus_prompt = "بر اساس مقاله «{$clean_title}»، یک پادکست کوتاه، روان و کاربردی (حالت Deep Dive با طول Short، حدود ۴ تا ۶ دقیقه) به زبان فارسی محاوره‌ای و پیوسته بسازید.\n"
             . "موارد الزامی:\n"
-            . "- بدون مقدمه‌چینی طولانی و حاشیه‌روی، مستقیم سراغ اصل موضوع و نکات عملی برو.\n"
-            . "- روی راهکارهای کلیدی، اشتباهات رایج و چک‌لیست اجرایی مقاله تمرکز کن.\n"
-            . "- در پایان، شنوندگان را به مطالعه متن کامل و بررسی مثال‌ها و ابزارها در وبلاگ زبراکد دعوت کن.";
+            . "- در همان شروع کوتاه، صریح اعلام کنید که این خلاصه صوتیِ مقاله «{$clean_title}» از وبلاگ زِبراکُد است.\n"
+            . "- بدون مقدمه‌چینی طولانی و حاشیه‌روی، مستقیم سراغ اصل موضوع، راهکارهای کلیدی، اشتباهات رایج و چک‌لیست اجرایی مقاله بروید.\n"
+            . "- نام برند «زِبراکُد» (ZebraCode) را دقیق و به صورت «زِبرا-کُد» تلفظ کنید.\n"
+            . "- در پایان، شنوندگان را به مطالعه متن کامل مقاله «{$clean_title}» و بررسی مثال‌ها، کدها و ابزارهای مرتبط در وبلاگ زِبراکُد دعوت کنید.";
+
+        $deep_dive_focus_prompt = "بر اساس متن کامل مقاله «{$clean_title}»، یک پادکست تحلیلی و نقد و بررسی عمیق (حالت Deep Dive با طول Long، حدود ۲۰ تا ۲۲ دقیقه) به زبان فارسی روان، محاوره‌ای، پیوسته و تخصصی بسازید.\n"
+            . "محورهای الزامی گفت‌وگو:\n"
+            . "- در همان ابتدای گفت‌وگو، صریح اعلام کنید که این قسمت، نقد و بررسی عمیقِ مقاله «{$clean_title}» از وبلاگ زِبراکُد است.\n"
+            . "- به‌جای خلاصه‌گویی ساده یا تکرار متن مقاله، موضوع را به‌طور عمیق نقد و بررسی کنید و چرایی اهمیت آن را در پروژه‌های واقعی پروداکشن بشکافید.\n"
+            . "- مزایا، محدودیت‌ها، نقاط ضعف احتمالی، ریسک‌های امنیتی یا کارایی، و تله‌های رایج پیاده‌سازی را با نگاه انتقادی بررسی کنید.\n"
+            . "- رویکرد مقاله را با روش‌ها و ابزارهای جایگزین مقایسه کنید و بگویید چه زمانی استفاده از این روش تصمیم درستی است و چه زمانی نباید سراغ آن رفت.\n"
+            . "- دو گوینده با هم چالش‌کشی فنی، پرسش و پاسخ و مثال‌های ملموس عملی داشته باشند تا شنونده دید مهندسی عمیق‌تری بگیرد.\n"
+            . "- نام برند «زِبراکُد» (ZebraCode) را دقیق و به صورت «زِبرا-کُد» تلفظ کنید.\n"
+            . "- در جمع‌بندی پایانی، نکات کلیدی تصمیم‌گیری را مرور کنید و شنوندگان را به مطالعه متن کامل مقاله «{$clean_title}» و استفاده از مثال‌ها و ابزارهای وبلاگ زِبراکُد دعوت کنید.";
 
         return [
-            'success'      => true,
-            'source_text'  => $source_text,
-            'focus_prompt' => $focus_prompt,
+            'success'                => true,
+            'source_text'            => $source_text,
+            'focus_prompt'           => $focus_prompt,
+            'deep_dive_focus_prompt' => $deep_dive_focus_prompt,
         ];
+    }
+
+    /**
+     * Apply targeted diacritics ONLY to the brand name so NotebookLM pronounces «زِبراکُد» accurately
+     * without introducing dense diacritics that cause choppy audio synthesis.
+     */
+    public static function apply_brand_pronunciation(string $text): string {
+        $text = preg_replace('/\bZebraCode\b/i', 'زِبراکُد', $text);
+        return str_replace(['زبراکد', 'زبرا کد'], 'زِبراکُد', (string) $text);
     }
 
     /**
@@ -632,21 +953,21 @@ class Audio_Generator {
             return ['success' => false, 'message' => 'هیچ ارائه‌دهنده هوش مصنوعی فعالی در پلاگین تنظیم نشده است.'];
         }
 
-        $ai_prompt = "تو گوینده و نویسنده پادکست‌های کوتاه فناوری برای وبلاگ زبراکد هستی.\n"
-            . "مقاله زیر را به یک **خلاصه صوتی ۳ دقیقه‌ای (حدود ۳۸۰ تا ۴۵۰ کلمه)** به زبان فارسی روان، طبیعی و شنیداری تبدیل کن.\n"
-            . "قوانین بسیار مهم برای تلفظ صحیح توسط هوش مصنوعی:\n"
-            . "- تمام علائم نگارشی فارسی (ویرگول «،»، نقطه «.»، نقطه‌ویرگول «؛» و علامت سؤال «؟») و اعراب‌گذاریِ کلماتِ حساس (مثل «زِبراکُد»، «وِبلاگ»، «سِروِر»، «کِلایِنت»، «هِدِر») را دقیق بگذار تا هوش مصنوعی آن‌ها را اشتباه تلفظ نکند.\n"
-            . "- نیم‌فاصله‌ها (مثل «می‌شود»، «نمی‌کند»، «برنامه‌نویسی»، «های») را کاملاً رعایت کن.\n"
-            . "- کلمات و اصطلاحات انگلیسی را به صورت آوایی و خوانا به فارسی بنویس (مثلاً: ایکس‌اس‌اس، سی‌اس‌آراف، اس‌کیو‌ال، اچ‌تی‌تی‌پی‌اس، جِی‌دبلیو‌تی، نکست‌جی‌اس) و هیچ کلمه انگلیسی یا کد یا لینک در متن نگذار.\n"
-            . "- بدون عنوان مارک‌داون، بدون ستاره *، بدون بولت و بدون ایموجی بنویس.\n"
-            . "- با یک جمله خوشامدگویی کوتاه شروع کن و با یک جمع‌بندی کوتاه تمام کن.\n\n"
-            . "متن مقاله:\n" . $trimmed;
+        $ai_prompt = "تو گویَنده و نِویسَنده پادکَست‌هایِ کوتاهِ فَنّاوری بَرایِ وِبلاگِ زِبراکُد هَستی.\n"
+            . "مَقاله زیر را بِه یِک **خُلاصه صُوتی ۳ دَقیقه‌ای (حُدودِ ۳۸۰ تا ۴۵۰ کَلَمه)** بِه زَبانِ فارسیِ رَوان، طَبیعی و شِنیداری تَبدیل کُن.\n"
+            . "قَوانینِ بِسیار مُهِم بَرایِ اِعراب‌گُذاری و صامِت‌گُذاریِ کامِل جَهَتِ تَلَفُّظِ دَقیق تَوَسُّطِ هوشِ مَصنوعی:\n"
+            . "- تَمامِ کَلَماتِ فارسیِ حَسّاس، وَصفی، کَسره‌هایِ اِضافه و اِصطِلاحاتِ فَنّی را بِه‌طورِ کامِل اِعراب‌گُذاری کُن (فَتحه، کَسره، ضَمّه، تَشدید و سُکون) تا هیچ کَلَمه‌ای اِشتِباه خوانده نَشَوَد (مَثَلاً: «زِبراکُد»، «وِبلاگ»، «سِروِر»، «کِلایِنت»، «هِدِر»، «دِیتابِیس»، «اِسکیما»، «تَحلیل»، «بَررِسی»، «اَمنیَّت»).\n"
+            . "- تَمامِ عَلائِمِ نِگارِشیِ فارسی (ویرگول «،»، نُقطه «.»، نُقطه‌ویرگول «؛» و عَلامَتِ سُؤال «؟») و نیم‌فاصِله‌ها (مِثلِ «می‌شَوَد»، «نِمی‌کُنَد»، «بَرنامه‌نِویسی»، «های») را کامِلاً رِعایَت کُن.\n"
+            . "- تَمامِ کَلَمات و اِصطِلاحاتِ اِنگلیسی را بِه‌صورَتِ صامِت‌گُذاری و آوانِویسیِ دَقیقِ فارسی هَمراه با اِعراب بِنِویس (مَثَلاً: مای‌اِس‌کیو‌اِل، جِیسون، ایکس‌اِس‌اِس، سی‌اِس‌آر‌اِف، اِس‌کیو‌اِل، اِچ‌تی‌تی‌پی‌اِس، جِی‌دَبلیو‌تی، نِکست‌جِی‌اِس) و هیچ کَلَمه اِنگلیسی یا کُد یا لینک دَر مَتن نَگُذار.\n"
+            . "- بِدونِ عُنوانِ مارک‌داون، بِدونِ سِتاره *، بِدونِ بولِت و بِدونِ ایموجی بِنِویس.\n"
+            . "- دَر هَمان شُروعِ کوتاه، صَریح بِگو کِه این خُلاصه صُوتیِ مَقاله «" . self::normalize_persian_speech(trim(wp_strip_all_tags((string) $post->post_title))) . "» اَز وِبلاگِ زِبراکُد اَست و دَر پایان، شِنَوَنده را بِه مُطالِعه مَتنِ کامِلِ هَمین مَقاله دَر وِبلاگِ زِبراکُد دَعوَت کُن.\n\n"
+            . "مَتنِ مَقاله:\n" . $trimmed;
 
         try {
-            $res = $provider->generate($ai_prompt, ['max_tokens' => 1500, 'temperature' => 0.4]);
+            $res = $provider->generate($ai_prompt, ['max_tokens' => 1800, 'temperature' => 0.35]);
             $script = trim((string) ($res['text'] ?? ''));
             $script = preg_replace('/[*#`_]+/u', '', $script);
-            $script = self::apply_persian_diacritics(trim($script));
+            $script = self::normalize_persian_speech(trim($script));
 
             if ($script === '') {
                 return ['success' => false, 'message' => 'پاسخی از هوش مصنوعی دریافت نشد.'];
@@ -672,7 +993,7 @@ class Audio_Generator {
     /**
      * Save a manually uploaded audio file (to ArvanCloud S3 or local uploads) or external audio URL.
      */
-    public static function save_manual_audio(int $post_id, string $audio_url, string $duration = ''): array {
+    public static function save_manual_audio(int $post_id, string $audio_url, string $duration = '', string $track = 'summary'): array {
         $post = get_post($post_id);
         if (!($post instanceof \WP_Post) || $post->post_type !== 'post') {
             return ['success' => false, 'message' => 'مقاله مورد نظر پیدا نشد.'];
@@ -683,29 +1004,35 @@ class Audio_Generator {
             return ['success' => false, 'message' => 'آدرس فایل صوتی نامعتبر است.'];
         }
 
-        $speech_text = self::extract_speech_text($post);
-        $word_count  = count(preg_split('/\s+/u', $speech_text, -1, PREG_SPLIT_NO_EMPTY));
-        $total_sec   = max(15, (int) round(($word_count / 135) * 60));
-        $fallback_dur = sprintf('%02d:%02d', (int) floor($total_sec / 60), $total_sec % 60);
+        $meta = self::get_track_meta_keys($track);
+        if ($meta['track'] === 'review') {
+            $fallback_dur = '22:00';
+        } else {
+            $speech_text = self::extract_speech_text($post);
+            $word_count  = count(preg_split('/\s+/u', $speech_text, -1, PREG_SPLIT_NO_EMPTY));
+            $total_sec   = max(15, (int) round(($word_count / 135) * 60));
+            $fallback_dur = sprintf('%02d:%02d', (int) floor($total_sec / 60), $total_sec % 60);
+        }
 
-        $clean_dur = preg_match('/^\d{1,2}:\d{2}$/', trim($duration)) ? trim($duration) : $fallback_dur;
+        $clean_dur = preg_match('/^\d{1,3}:\d{2}$/', trim($duration)) ? trim($duration) : $fallback_dur;
 
-        update_post_meta($post_id, self::META_AUDIO_URL, $clean_url);
-        update_post_meta($post_id, self::META_DURATION, $clean_dur);
-        update_post_meta($post_id, self::META_GENERATED, current_time('mysql'));
+        update_post_meta($post_id, $meta['url'], $clean_url);
+        update_post_meta($post_id, $meta['duration'], $clean_dur);
+        update_post_meta($post_id, $meta['generated'], current_time('mysql'));
 
         return [
             'success'        => true,
+            'track'          => $meta['track'],
             'audio_url'      => $clean_url,
             'audio_duration' => $clean_dur,
-            'message'        => 'لینک صوتی مقاله با موفقیت ثبت شد.',
+            'message'        => sprintf('لینک صوتی «%s» با موفقیت ثبت شد.', $meta['label']),
         ];
     }
 
     /**
      * Upload a manual audio file (e.g. NotebookLM MP3/WAV/M4A) directly to ArvanCloud S3 (or local uploads) and save meta.
      */
-    public static function upload_manual_file(int $post_id, array $file, string $duration = ''): array {
+    public static function upload_manual_file(int $post_id, array $file, string $duration = '', string $track = 'summary'): array {
         $post = get_post($post_id);
         if (!($post instanceof \WP_Post) || $post->post_type !== 'post') {
             return ['success' => false, 'message' => 'مقاله مورد نظر پیدا نشد.'];
@@ -715,10 +1042,10 @@ class Audio_Generator {
             return ['success' => false, 'message' => 'آپلود فایل با خطا مواجه شد یا فایلی ارسال نشده است.'];
         }
 
-        $max_bytes = 25 * 1024 * 1024; // 25 MB
+        $max_bytes = 100 * 1024 * 1024; // 100 MB (supports ~22-min Deep Dive podcasts)
         $size_bytes = (int) ($file['size'] ?? filesize($file['tmp_name']));
         if ($size_bytes <= 0 || $size_bytes > $max_bytes) {
-            return ['success' => false, 'message' => 'حجم فایل صوتی باید بین ۱ بایت تا ۲۵ مگابایت باشد.'];
+            return ['success' => false, 'message' => 'حجم فایل صوتی باید بین ۱ بایت تا ۱۰۰ مگابایت باشد.'];
         }
 
         $orig_name = (string) ($file['name'] ?? 'audio.mp3');
@@ -754,9 +1081,11 @@ class Audio_Generator {
             return ['success' => false, 'message' => 'خطا در خواندن فایل آپلودشده.'];
         }
 
+        $meta = self::get_track_meta_keys($track);
         $settings = self::get_settings();
         $slug = sanitize_title($post->post_name) ?: ('post-' . $post_id);
-        $filename = $slug . '-' . $post_id . '-' . time() . '.' . $ext;
+        $suffix = $meta['track'] === 'review' ? '-review' : '';
+        $filename = $slug . '-' . $post_id . $suffix . '-' . time() . '.' . $ext;
         $content_type = $mime_map[$ext];
 
         $use_s3 = !empty($settings['s3_enabled'])
@@ -786,22 +1115,23 @@ class Audio_Generator {
         }
 
         $clean_dur = trim($duration);
-        if (!preg_match('/^\d{1,2}:\d{2}$/', $clean_dur)) {
-            $clean_dur = '03:00';
+        if (!preg_match('/^\d{1,3}:\d{2}$/', $clean_dur)) {
+            $clean_dur = $meta['track'] === 'review' ? '22:00' : '03:00';
         }
 
-        update_post_meta($post_id, self::META_AUDIO_URL, esc_url_raw($audio_url));
-        update_post_meta($post_id, self::META_DURATION, $clean_dur);
-        update_post_meta($post_id, self::META_GENERATED, current_time('mysql'));
+        update_post_meta($post_id, $meta['url'], esc_url_raw($audio_url));
+        update_post_meta($post_id, $meta['duration'], $clean_dur);
+        update_post_meta($post_id, $meta['generated'], current_time('mysql'));
 
         return [
             'success'        => true,
             'post_id'        => $post_id,
+            'track'          => $meta['track'],
             'audio_url'      => $audio_url,
             'audio_duration' => $clean_dur,
             'storage'        => $storage,
             'size_kb'        => (int) round(strlen($binary) / 1024),
-            'message'        => 'فایل صوتی با موفقیت آپلود و به مقاله متصل شد.',
+            'message'        => sprintf('فایل صوتی «%s» با موفقیت آپلود و به مقاله متصل شد.', $meta['label']),
         ];
     }
 }

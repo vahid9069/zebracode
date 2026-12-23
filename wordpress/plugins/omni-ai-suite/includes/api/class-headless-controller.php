@@ -1109,16 +1109,20 @@ class Headless_Controller {
 
         $audio_url = esc_url_raw((string) get_post_meta($post_id, \OmniAI\Modules\Audio_Generator::META_AUDIO_URL, true));
         $audio_duration = sanitize_text_field((string) get_post_meta($post_id, \OmniAI\Modules\Audio_Generator::META_DURATION, true));
+        $review_audio_url = esc_url_raw((string) get_post_meta($post_id, \OmniAI\Modules\Audio_Generator::META_REVIEW_AUDIO_URL, true));
+        $review_audio_duration = sanitize_text_field((string) get_post_meta($post_id, \OmniAI\Modules\Audio_Generator::META_REVIEW_DURATION, true));
 
         return [
-            'id'               => $post_id,
-            'slug'             => sanitize_title($post->post_name),
-            'title'            => $post_title,
-            'excerpt'          => $post_excerpt,
-            'content'          => $rendered_content,
-            'featured'         => $is_featured,
-            'audio_url'        => $audio_url ?: null,
-            'audio_duration'   => $audio_duration ?: null,
+            'id'                    => $post_id,
+            'slug'                  => sanitize_title($post->post_name),
+            'title'                 => $post_title,
+            'excerpt'               => $post_excerpt,
+            'content'               => $rendered_content,
+            'featured'              => $is_featured,
+            'audio_url'             => $audio_url ?: null,
+            'audio_duration'        => $audio_duration ?: null,
+            'review_audio_url'      => $review_audio_url ?: null,
+            'review_audio_duration' => $review_audio_duration ?: null,
             'views'            => (int) get_post_meta($post_id, '_omni_ai_views', true),
             'likes'            => (int) get_post_meta($post_id, '_omni_ai_likes', true),
             'category'         => $primary_category,

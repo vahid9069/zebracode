@@ -171,7 +171,18 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                 },
                 articleBody: post.blocks.map(blockText).join('\n\n'),
                 ...(post.comments && post.comments.length > 0 ? { commentCount: post.comments.length } : {}),
-                ...(post.audioUrl ? { audio: { '@type': 'AudioObject', contentUrl: post.audioUrl } } : {}),
+                ...(post.audioUrl || post.reviewAudioUrl
+                    ? {
+                        audio: [
+                            ...(post.audioUrl
+                                ? [{ '@type': 'AudioObject', name: `خلاصه صوتی: ${post.title}`, contentUrl: post.audioUrl }]
+                                : []),
+                            ...(post.reviewAudioUrl
+                                ? [{ '@type': 'AudioObject', name: `نقد و بررسی عمیق: ${post.title}`, contentUrl: post.reviewAudioUrl }]
+                                : []),
+                        ],
+                    }
+                    : {}),
             },
             {
                 '@type': 'BreadcrumbList',
