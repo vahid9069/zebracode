@@ -4,11 +4,12 @@ import { describe, expect, it, vi } from 'vitest';
 import * as repository from '@/lib/repository';
 import { getAllPosts, getCategories, getPostBySlug, getPostSummaries, getPostsByCategory, getRelatedPosts, htmlToBlocks } from '@/lib/repository';
 import { filterPosts } from '@/lib/search';
-import { absoluteUrl, categoryPath, formatDate, getToolUrl, postPath } from '@/lib/site';
+import { absoluteUrl, categoryPath, formatDate, getToolUrl, postPath, site } from '@/lib/site';
 import ArticleCatalog, { buildPaginationItems } from '@/components/ArticleCatalog';
 import ArticleReader from '@/components/ArticleReader';
+import { metadata as homeMetadata } from '@/app/page';
 import ArticlePage, { generateMetadata, generateStaticParams } from '@/app/[slug]/page';
-import CategoryPage, { generateStaticParams as categoryParams } from '@/app/category/[slug]/page';
+import CategoryPage, { generateMetadata as generateCategoryMetadata, generateStaticParams as categoryParams } from '@/app/category/[slug]/page';
 import sitemap from '@/app/sitemap';
 
 describe('static Persian blog content', () => {
@@ -102,7 +103,18 @@ describe('blog routing and metadata', () => {
     it('generates every article/category with no API requests', async () => {
         expect(await generateStaticParams()).toHaveLength(8);
         expect(await categoryParams()).toHaveLength(6);
-        expect(await sitemap()).toHaveLength(8);
+        const sitemapEntries = await sitemap();
+        expect(sitemapEntries).toHaveLength(16);
+        expect(sitemapEntries.map((entry) => entry.url)).toEqual(
+            expect.arrayContaining([
+                absoluteUrl('/'),
+                absoluteUrl(categoryPath('data')),
+                absoluteUrl(postPath('json-debugging')),
+            ])
+        );
+        expect(homeMetadata.robots).toEqual({ index: site.indexable, follow: true });
+        const categoryMeta = await generateCategoryMetadata({ params: Promise.resolve({ slug: 'security' }) });
+        expect(categoryMeta.robots).toEqual({ index: site.indexable, follow: true });
         expect(postPath('json-debugging')).toBe('/json-debugging/');
         expect(categoryPath('data')).toBe('/category/data/');
         expect(new URL(absoluteUrl(postPath('json-debugging'))).pathname).toBe('/blog/json-debugging/');

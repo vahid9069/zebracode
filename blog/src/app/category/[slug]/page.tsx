@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ChevronLeft } from 'lucide-react';
 import { getCategories, getPostSummaries } from '@/lib/repository';
-import { absoluteUrl, categoryPath, findCategoryBySlug, formatNumber, slugsMatch } from '@/lib/site';
+import { absoluteUrl, categoryPath, findCategoryBySlug, formatNumber, site, slugsMatch } from '@/lib/site';
 import ArticleCatalog from '@/components/ArticleCatalog';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         title: category.name,
         description: category.description,
         alternates: { canonical: absoluteUrl(categoryPath(category.slug)) },
-        robots: { index: false, follow: true },
+        robots: { index: site.indexable, follow: true },
         openGraph: {
             title: `${category.name} | وبلاگ زبراکد`,
             description: category.description,

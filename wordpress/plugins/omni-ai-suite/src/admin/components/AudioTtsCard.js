@@ -603,7 +603,7 @@ export default function AudioTtsCard() {
                           setTimeout(() => setFocusCopied(false), 2500);
                         }}
                       >
-                        {focusCopied ? '✅ پرامپت خلاصه کپی شد!' : '🎯 پرامپت Focus خلاصه (Deep Dive Short)'}
+                        {focusCopied ? '✅ پرامپت خلاصه کپی شد!' : '🎯 پرامپت Focus خلاصه (Brief ~۲-۳ دقیقه)'}
                       </Button>
                       <Button
                         variant="secondary"

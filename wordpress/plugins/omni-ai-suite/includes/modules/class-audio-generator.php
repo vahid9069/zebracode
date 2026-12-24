@@ -702,7 +702,7 @@ class Audio_Generator {
             && !empty($settings['s3_secret_key']);
 
         if ($use_s3) {
-            $upload = self::upload_to_s3($settings, 'audio/' . $filename, $audio_binary, $content_type);
+            $upload = self::upload_to_s3($settings, 'audio/summary/' . $filename, $audio_binary, $content_type);
             if (empty($upload['success'])) {
                 return $upload;
             }
@@ -710,7 +710,7 @@ class Audio_Generator {
             $storage = 'arvan_s3';
         } else {
             $upload_dir = wp_upload_dir();
-            $audio_dir = trailingslashit($upload_dir['basedir']) . 'omni-audio';
+            $audio_dir = trailingslashit($upload_dir['basedir']) . 'omni-audio/summary';
             if (!file_exists($audio_dir)) {
                 wp_mkdir_p($audio_dir);
             }
@@ -718,7 +718,7 @@ class Audio_Generator {
             if (file_put_contents($file_path, $audio_binary) === false) {
                 return ['success' => false, 'message' => 'خطا در ذخیره فایل صوتی روی هاست وردپرس.'];
             }
-            $audio_url = trailingslashit($upload_dir['baseurl']) . 'omni-audio/' . $filename;
+            $audio_url = trailingslashit($upload_dir['baseurl']) . 'omni-audio/summary/' . $filename;
             $storage = 'local';
         }
 
@@ -856,7 +856,7 @@ class Audio_Generator {
         $raw_title   = trim(wp_strip_all_tags((string) $post->post_title));
         $clean_title = self::apply_brand_pronunciation($raw_title);
 
-        $focus_prompt = "بر اساس مقاله «{$clean_title}»، یک پادکست کوتاه، روان و کاربردی (حالت Deep Dive با طول Short، حدود ۴ تا ۶ دقیقه) به زبان فارسی محاوره‌ای و پیوسته بسازید.\n"
+        $focus_prompt = "بر اساس مقاله «{$clean_title}»، یک خلاصه صوتی کوتاه، روان و کاربردی (حالت Brief، حدود ۲ تا ۳ دقیقه) به زبان فارسی محاوره‌ای و پیوسته بسازید.\n"
             . "موارد الزامی:\n"
             . "- در همان شروع کوتاه، صریح اعلام کنید که این خلاصه صوتیِ مقاله «{$clean_title}» از وبلاگ زِبراکُد است.\n"
             . "- بدون مقدمه‌چینی طولانی و حاشیه‌روی، مستقیم سراغ اصل موضوع، راهکارهای کلیدی، اشتباهات رایج و چک‌لیست اجرایی مقاله بروید.\n"
@@ -1093,8 +1093,10 @@ class Audio_Generator {
             && !empty($settings['s3_access_key'])
             && !empty($settings['s3_secret_key']);
 
+        $folder = $meta['track'] === 'review' ? 'review' : 'summary';
+
         if ($use_s3) {
-            $upload = self::upload_to_s3($settings, 'audio/' . $filename, $binary, $content_type);
+            $upload = self::upload_to_s3($settings, "audio/{$folder}/" . $filename, $binary, $content_type);
             if (empty($upload['success'])) {
                 return $upload;
             }
@@ -1102,7 +1104,7 @@ class Audio_Generator {
             $storage   = 'arvan_s3';
         } else {
             $upload_dir = wp_upload_dir();
-            $audio_dir  = trailingslashit($upload_dir['basedir']) . 'omni-audio';
+            $audio_dir  = trailingslashit($upload_dir['basedir']) . "omni-audio/{$folder}";
             if (!file_exists($audio_dir)) {
                 wp_mkdir_p($audio_dir);
             }
@@ -1110,7 +1112,7 @@ class Audio_Generator {
             if (file_put_contents($file_path, $binary) === false) {
                 return ['success' => false, 'message' => 'خطا در ذخیره فایل صوتی روی هاست وردپرس.'];
             }
-            $audio_url = trailingslashit($upload_dir['baseurl']) . 'omni-audio/' . $filename;
+            $audio_url = trailingslashit($upload_dir['baseurl']) . "omni-audio/{$folder}/" . $filename;
             $storage   = 'local';
         }
 
