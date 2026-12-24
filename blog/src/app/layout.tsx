@@ -15,7 +15,17 @@ export async function generateMetadata(): Promise<Metadata> {
         metadataBase: new URL(site.url),
         title: { default: site.name, template: '%s | وبلاگ زبراکد' },
         description: site.description,
-        alternates: { canonical: absoluteUrl('/') },
+        alternates: {
+            canonical: absoluteUrl('/'),
+            types: {
+                'application/rss+xml': [
+                    {
+                        url: absoluteUrl('/podcast.xml'),
+                        title: 'رادیو زبراکد | برنامه‌نویسی، امنیت و ابزارهای وب',
+                    },
+                ],
+            },
+        },
         robots: { index: site.indexable, follow: true },
         openGraph: { type: 'website', siteName: site.name, locale: 'fa_IR', url: absoluteUrl('/'), title: site.name, description: site.description },
         twitter: { card: 'summary', title: site.name, description: site.description },
