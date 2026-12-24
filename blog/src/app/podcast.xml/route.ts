@@ -8,7 +8,7 @@ const PODCAST_SUBTITLE = 'نقد و بررسی عمیق برنامه‌نویس�
 const PODCAST_DESCRIPTION =
     'در رادیو زبراکد، هر قسمت یک موضوع تخصصی در دنیای برنامه‌نویسی، توسعه وب، دیتابیس، امنیت و ابزارهای توسعه‌دهندگان را به‌صورت عمیق نقد و بررسی می‌کنیم؛ از مزایا و چالش‌های واقعی در پروداکشن تا مقایسه راهکارهای جایگزین.';
 const PODCAST_AUTHOR = 'تیم تحریریه زبراکد';
-const PODCAST_EMAIL = (process.env.NEXT_PUBLIC_PODCAST_EMAIL || 'info@zebracode.ir').trim();
+const PODCAST_EMAIL = (process.env.NEXT_PUBLIC_PODCAST_EMAIL || 'vahid.vb90@gmail.com').trim();
 
 function escapeXml(value: string): string {
     return value
