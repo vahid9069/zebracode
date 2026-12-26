@@ -12,7 +12,7 @@ import ArticleAudioPlayer from '@/components/ArticleAudioPlayer';
 import ArticleEngagementBar from '@/components/ArticleEngagementBar';
 import GoogleFollowBadge from '@/components/GoogleFollowBadge';
 import { AdBanner } from '@/components/AdBanner';
-import { absoluteUrl, categoryPath, findCategoryBySlug, formatDate, formatNumber, getToolUrl, postPath } from '@/lib/site';
+import { absoluteUrl, authorPath, categoryPath, findCategoryBySlug, formatDate, formatNumber, getAuthorSlug, getToolUrl, postPath } from '@/lib/site';
 import type { ArticleBlock, Category, InlineToken, Post, PostSummary } from '@/lib/types';
 
 interface ArticleReaderProps {
@@ -113,6 +113,8 @@ export default function ArticleReader({ post, categories, related, commentsApiBa
             <ArticleAudioProvider
                 audioUrl={post.audioUrl}
                 audioDuration={post.audioDuration}
+                reviewAudioUrl={post.reviewAudioUrl}
+                reviewAudioDuration={post.reviewAudioDuration}
                 title={post.title}
             >
                 <ArticleEngagementProvider
@@ -129,12 +131,12 @@ export default function ArticleReader({ post, categories, related, commentsApiBa
                             <h1 id="article-title">{post.title}</h1>
                             <p className="article-deck">{post.excerpt}</p>
                             <div className="article-meta">
-                                <div className="article-byline">
+                                <Link href={authorPath(getAuthorSlug(post.author))} className="article-byline zc-author-link">
                                     <span className="article-avatar" aria-hidden="true">
                                         {post.author.avatarUrl ? <img src={post.author.avatarUrl} alt={post.author.name} loading="lazy" /> : post.author.initials}
                                     </span>
                                     <div><strong>{post.author.name}</strong><span>{post.author.role}</span></div>
-                                </div>
+                                </Link>
                                 <div className="article-dates">
                                     <span>انتشار: <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time></span>
                                     {post.updatedAt && post.updatedAt !== post.publishedAt && <span>به‌روزرسانی: <time dateTime={post.updatedAt}>{formatDate(post.updatedAt)}</time></span>}
@@ -219,10 +221,22 @@ export default function ArticleReader({ post, categories, related, commentsApiBa
                         {post.tags.length > 0 && <div className="article-tags" aria-label="موضوع‌های مقاله">{post.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>}
 
                         <section className="article-author" aria-label="درباره نویسنده">
-                            <span className="article-avatar" aria-hidden="true">
+                            <Link href={authorPath(getAuthorSlug(post.author))} className="article-avatar" aria-label={post.author.name}>
                                 {post.author.avatarUrl ? <img src={post.author.avatarUrl} alt={post.author.name} loading="lazy" /> : post.author.initials}
-                            </span>
-                            <div><span className="article-eyebrow">درباره نویسنده</span><h2>{post.author.name}</h2><p className="article-author-role">{post.author.role}</p><p>{post.author.bio}</p></div>
+                            </Link>
+                            <div>
+                                <span className="article-eyebrow">درباره نویسنده</span>
+                                <h2>
+                                    <Link href={authorPath(getAuthorSlug(post.author))} className="zc-author-link">
+                                        {post.author.name}
+                                    </Link>
+                                </h2>
+                                <p className="article-author-role">{post.author.role}</p>
+                                <p>{post.author.bio}</p>
+                                <Link href={authorPath(getAuthorSlug(post.author))} className="zc-author-more-link">
+                                    مشاهده همه مقاله‌های {post.author.name} ←
+                                </Link>
+                            </div>
                         </section>
                     </div>
 

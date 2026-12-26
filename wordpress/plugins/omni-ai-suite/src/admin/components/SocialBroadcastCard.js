@@ -40,6 +40,9 @@ export default function SocialBroadcastCard() {
   const [tgTokenInput, setTgTokenInput] = useState('');
   const [baleTokenInput, setBaleTokenInput] = useState('');
   const [rubikaTokenInput, setRubikaTokenInput] = useState('');
+  const [discoveringRubika, setDiscoveringRubika] = useState(false);
+  const [rubikaDiscoveredChats, setRubikaDiscoveredChats] = useState([]);
+  const [bulkActionState, setBulkActionState] = useState({ mode: null, current: 0, total: 0 });
   const [posts, setPosts] = useState([]);
 
   const fetchSocialData = async () => {
@@ -132,6 +135,40 @@ export default function SocialBroadcastCard() {
     }
   };
 
+  const handleDiscoverRubikaChats = async () => {
+    setDiscoveringRubika(true);
+    setNotice(null);
+    setRubikaDiscoveredChats([]);
+    try {
+      const res = await apiFetch('social-broadcast', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'discover_rubika_chats',
+          rubika_bot_token: rubikaTokenInput.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (data && data.success && Array.isArray(data.chats) && data.chats.length > 0) {
+        setRubikaDiscoveredChats(data.chats);
+        const preferred = data.chats.find((c) => c.chat_id && c.chat_id.startsWith('c0')) || data.chats[0];
+        if (preferred?.chat_id) {
+          setSettings((prev) => ({ ...prev, rubika_chat_id: preferred.chat_id }));
+        }
+        setNotice({
+          type: 'success',
+          message: `✅ ${data.message} شناسه «${preferred.chat_id}» در کادر قرار گرفت؛ روی «ذخیره تنظیمات» و سپس «تست ارسال» کلیک کنید.`,
+        });
+      } else {
+        setNotice({ type: 'error', message: data?.error || data?.message || 'شناسه‌ای از ربات روبیکا یافت نشد.' });
+      }
+    } catch (err) {
+      setNotice({ type: 'error', message: err?.message || 'خطا در ارتباط با سرور روبیکا' });
+    } finally {
+      setDiscoveringRubika(false);
+    }
+  };
+
   const handleBroadcastPending = async () => {
     setBroadcasting(true);
     setNotice(null);
@@ -198,6 +235,62 @@ export default function SocialBroadcastCard() {
     } finally {
       setUpdatingPostId(null);
     }
+  };
+
+  const handleBulkAll = async (mode) => {
+    const targets = mode === 'update' ? posts.filter((p) => p.posted) : [...posts];
+    if (targets.length === 0) {
+      setNotice({ type: 'warning', message: mode === 'update' ? 'هیچ مقاله ارسال‌شده‌ای برای به‌روزرسانی وجود ندارد.' : 'مقاله‌ای برای ارسال وجود ندارد.' });
+      return;
+    }
+
+    const confirmMsg = mode === 'update'
+      ? `آیا پیام ${targets.length} مقاله ارسال‌شده در کانال‌ها به‌روزرسانی شود؟`
+      : `آیا هر ${targets.length} مقاله مجدداً به تمام کانال‌های فعال ارسال شوند؟`;
+    if (!window.confirm(confirmMsg)) {
+      return;
+    }
+
+    setBulkActionState({ mode, current: 0, total: targets.length });
+    setNotice(null);
+
+    let okCount = 0;
+    let failCount = 0;
+
+    for (let i = 0; i < targets.length; i++) {
+      const post = targets[i];
+      setBulkActionState({ mode, current: i + 1, total: targets.length });
+      try {
+        const res = await apiFetch('social-broadcast', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(
+            mode === 'update'
+              ? { action: 'update_post', post_id: post.id }
+              : { action: 'broadcast_post', post_id: post.id, force: true }
+          ),
+        });
+        const data = await res.json();
+        if (data && data.success) {
+          okCount++;
+        } else {
+          failCount++;
+        }
+      } catch {
+        failCount++;
+      }
+      if (i < targets.length - 1) {
+        await new Promise((resolve) => setTimeout(resolve, 450));
+      }
+    }
+
+    setBulkActionState({ mode: null, current: 0, total: 0 });
+    const label = mode === 'update' ? 'به‌روزرسانی همگانی' : 'ارسال مجدد همگانی';
+    setNotice({
+      type: failCount === 0 ? 'success' : okCount > 0 ? 'warning' : 'error',
+      message: `${failCount === 0 ? '✅' : '⚠️'} ${label} تکمیل شد: ${okCount} موفق، ${failCount} ناموفق.`,
+    });
+    await fetchSocialData();
   };
 
   const pendingCount = posts.filter((p) => !p.posted).length;
@@ -351,16 +444,51 @@ export default function SocialBroadcastCard() {
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>شناسه کانال روبیکا (chat_id)</label>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px', gap: '6px' }}>
+                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, margin: 0 }}>شناسه کانال روبیکا (chat_id)</label>
+                      <Button
+                        variant="tertiary"
+                        size="small"
+                        disabled={discoveringRubika}
+                        onClick={handleDiscoverRubikaChats}
+                        style={{ height: '24px', padding: '0 8px', fontSize: '11px' }}
+                      >
+                        {discoveringRubika ? 'در حال جستجو...' : '🔍 تشخیص خودکار'}
+                      </Button>
+                    </div>
                     <input
                       type="text"
                       name="omni_rubika_chat_id"
                       autoComplete="off"
                       value={settings.rubika_chat_id || ''}
                       onChange={(e) => setSettings({ ...settings, rubika_chat_id: e.target.value })}
-                      placeholder="c0..."
+                      placeholder="شناسه دریافتی از getUpdates ربات..."
                       style={{ width: '100%', height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 10px', fontSize: '12.5px', direction: 'ltr' }}
                     />
+                    {rubikaDiscoveredChats.length > 0 && (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '6px' }}>
+                        {rubikaDiscoveredChats.map((c) => (
+                          <button
+                            key={c.chat_id}
+                            type="button"
+                            onClick={() => setSettings((prev) => ({ ...prev, rubika_chat_id: c.chat_id }))}
+                            title={c.preview || c.type || c.chat_id}
+                            style={{
+                              fontSize: '11px',
+                              padding: '3px 8px',
+                              borderRadius: '999px',
+                              border: settings.rubika_chat_id === c.chat_id ? '1px solid #7c3aed' : '1px solid #cbd5e1',
+                              background: settings.rubika_chat_id === c.chat_id ? '#f5f3ff' : '#ffffff',
+                              color: '#334155',
+                              cursor: 'pointer',
+                              direction: 'ltr',
+                            }}
+                          >
+                            {c.chat_id}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -519,9 +647,33 @@ export default function SocialBroadcastCard() {
             {/* Recent Published Posts Broadcast Status */}
             {posts.length > 0 && (
               <div style={{ marginTop: '22px' }}>
-                <h4 style={{ margin: '0 0 10px 0', fontSize: '13.5px', fontWeight: 700, color: '#0f172a' }}>
-                  وضعیت ارسال آخرین مقالات منتشرشده:
-                </h4>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
+                  <h4 style={{ margin: 0, fontSize: '13.5px', fontWeight: 700, color: '#0f172a' }}>
+                    وضعیت ارسال آخرین مقالات منتشرشده:
+                  </h4>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    <Button
+                      variant="secondary"
+                      size="small"
+                      disabled={Boolean(bulkActionState.mode) || broadcasting || !posts.some((p) => p.posted)}
+                      onClick={() => handleBulkAll('update')}
+                    >
+                      {bulkActionState.mode === 'update'
+                        ? `در حال به‌روزرسانی (${bulkActionState.current}/${bulkActionState.total})...`
+                        : '✏️ به‌روزرسانی همه'}
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="small"
+                      disabled={Boolean(bulkActionState.mode) || broadcasting}
+                      onClick={() => handleBulkAll('resend')}
+                    >
+                      {bulkActionState.mode === 'resend'
+                        ? `در حال ارسال مجدد (${bulkActionState.current}/${bulkActionState.total})...`
+                        : '🔄 ارسال مجدد همه'}
+                    </Button>
+                  </div>
+                </div>
                 <div style={{ overflowX: 'auto', border: '1px solid #e2e8f0', borderRadius: '8px' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px' }}>
                     <thead>
@@ -552,7 +704,7 @@ export default function SocialBroadcastCard() {
                                 <Button
                                   variant="secondary"
                                   size="small"
-                                  disabled={updatingPostId === p.id || sendingPostId === p.id}
+                                  disabled={Boolean(bulkActionState.mode) || updatingPostId === p.id || sendingPostId === p.id}
                                   onClick={() => handleUpdateSingle(p.id)}
                                 >
                                   {updatingPostId === p.id ? '...' : '✏️ آپدیت پیام'}
@@ -561,7 +713,7 @@ export default function SocialBroadcastCard() {
                               <Button
                                 variant="secondary"
                                 size="small"
-                                disabled={sendingPostId === p.id || updatingPostId === p.id}
+                                disabled={Boolean(bulkActionState.mode) || sendingPostId === p.id || updatingPostId === p.id}
                                 onClick={() => handleBroadcastSingle(p.id, p.posted)}
                               >
                                 {sendingPostId === p.id ? '...' : p.posted ? '🔄 ارسال مجدد' : '📢 ارسال به کانال'}

@@ -53,14 +53,18 @@ class Audio_Controller {
 
         $posts_data = [];
         foreach ($posts as $p) {
-            $audio_url = get_post_meta($p->ID, \OmniAI\Modules\Audio_Generator::META_AUDIO_URL, true);
-            $duration  = get_post_meta($p->ID, \OmniAI\Modules\Audio_Generator::META_DURATION, true);
+            $audio_url        = get_post_meta($p->ID, \OmniAI\Modules\Audio_Generator::META_AUDIO_URL, true);
+            $duration         = get_post_meta($p->ID, \OmniAI\Modules\Audio_Generator::META_DURATION, true);
+            $review_audio_url = get_post_meta($p->ID, \OmniAI\Modules\Audio_Generator::META_REVIEW_AUDIO_URL, true);
+            $review_duration  = get_post_meta($p->ID, \OmniAI\Modules\Audio_Generator::META_REVIEW_DURATION, true);
             $posts_data[] = [
-                'id'             => (int) $p->ID,
-                'title'          => $p->post_title,
-                'status'         => $p->post_status,
-                'audio_url'      => $audio_url ?: '',
-                'audio_duration' => $duration ?: '',
+                'id'                    => (int) $p->ID,
+                'title'                 => $p->post_title,
+                'status'                => $p->post_status,
+                'audio_url'             => $audio_url ?: '',
+                'audio_duration'        => $duration ?: '',
+                'review_audio_url'      => $review_audio_url ?: '',
+                'review_audio_duration' => $review_duration ?: '',
             ];
         }
 
@@ -108,7 +112,11 @@ class Audio_Controller {
         }
 
         if ($action === 'delete_audio') {
-            $res = \OmniAI\Modules\Audio_Generator::delete_for_post($post_id);
+            $track = sanitize_text_field((string) ($params['track'] ?? 'summary'));
+            if (!in_array($track, ['summary', 'review', 'all'], true)) {
+                $track = 'summary';
+            }
+            $res = \OmniAI\Modules\Audio_Generator::delete_for_post($post_id, $track);
             return new \WP_REST_Response($res, 200);
         }
 
@@ -116,8 +124,9 @@ class Audio_Controller {
             $res = \OmniAI\Modules\Audio_Generator::build_audio_prompt($post_id);
             $nlm = \OmniAI\Modules\Audio_Generator::build_notebooklm_payload($post_id);
             if (!empty($nlm['success'])) {
-                $res['notebook_source']       = $nlm['source_text'];
-                $res['notebook_focus_prompt'] = $nlm['focus_prompt'];
+                $res['notebook_source']           = $nlm['source_text'];
+                $res['notebook_focus_prompt']     = $nlm['focus_prompt'];
+                $res['notebook_deep_dive_prompt'] = $nlm['deep_dive_focus_prompt'];
             }
             return new \WP_REST_Response($res, !empty($res['success']) ? 200 : 400);
         }
@@ -130,7 +139,11 @@ class Audio_Controller {
         if ($action === 'save_manual_audio') {
             $audio_url = (string) ($params['audio_url'] ?? '');
             $duration  = (string) ($params['duration'] ?? '');
-            $res = \OmniAI\Modules\Audio_Generator::save_manual_audio($post_id, $audio_url, $duration);
+            $track     = sanitize_text_field((string) ($params['track'] ?? 'summary'));
+            if (!in_array($track, ['summary', 'review'], true)) {
+                $track = 'summary';
+            }
+            $res = \OmniAI\Modules\Audio_Generator::save_manual_audio($post_id, $audio_url, $duration, $track);
             return new \WP_REST_Response($res, !empty($res['success']) ? 200 : 400);
         }
 
@@ -142,6 +155,10 @@ class Audio_Controller {
     public function handle_upload_audio(\WP_REST_Request $request): \WP_REST_Response {
         $post_id  = absint($request->get_param('post_id') ?? ($_POST['post_id'] ?? 0));
         $duration = sanitize_text_field((string) ($request->get_param('duration') ?? ($_POST['duration'] ?? '')));
+        $track    = sanitize_text_field((string) ($request->get_param('track') ?? ($_POST['track'] ?? 'summary')));
+        if (!in_array($track, ['summary', 'review'], true)) {
+            $track = 'summary';
+        }
         $files    = $request->get_file_params();
         $file     = $files['audio_file'] ?? ($_FILES['audio_file'] ?? []);
 
@@ -152,7 +169,7 @@ class Audio_Controller {
             return new \WP_REST_Response(['success' => false, 'message' => __('Unauthorized.', 'omni-ai-suite')], 403);
         }
 
-        $res = \OmniAI\Modules\Audio_Generator::upload_manual_file($post_id, is_array($file) ? $file : [], $duration);
+        $res = \OmniAI\Modules\Audio_Generator::upload_manual_file($post_id, is_array($file) ? $file : [], $duration, $track);
         return new \WP_REST_Response($res, !empty($res['success']) ? 200 : 400);
     }
 }

@@ -50,6 +50,97 @@ function RubikaIcon({ size = 16, className = '' }: { size?: number; className?: 
     );
 }
 
+function SpotifyIcon({ size = 16, className = '' }: { size?: number; className?: string }) {
+    return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+            <circle cx="12" cy="12" r="11" fill="#1DB954" />
+            <path
+                d="M7.2 9.55c3.1-.92 6.8-.72 9.65.94M8.1 12.65c2.55-.75 5.5-.55 7.8.82M8.9 15.6c2.02-.56 4.35-.4 6.15.68"
+                stroke="#FFFFFF"
+                strokeWidth="1.65"
+                strokeLinecap="round"
+            />
+        </svg>
+    );
+}
+
+function CastboxIcon({ size = 16, className = '' }: { size?: number; className?: string }) {
+    return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="6" fill="#F55B23" />
+            <path
+                d="M7 11v2M9.5 8.5v7M12 7v10M14.5 9.5v5M17 11v2"
+                stroke="#FFFFFF"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+            />
+        </svg>
+    );
+}
+
+function ShenotoIcon({ size = 16, className = '' }: { size?: number; className?: string }) {
+    return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+            <circle cx="12" cy="12" r="11" fill="#E11D48" />
+            <path
+                d="M6.8 13.5v-1.2a5.2 5.2 0 0 1 10.4 0v1.2"
+                stroke="#FFFFFF"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+            />
+            <rect x="6" y="12.5" width="2.8" height="4.6" rx="1.2" fill="#FFFFFF" />
+            <rect x="15.2" y="12.5" width="2.8" height="4.6" rx="1.2" fill="#FFFFFF" />
+        </svg>
+    );
+}
+
+function PocketCastsIcon({ size = 16, className = '' }: { size?: number; className?: string }) {
+    return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+            <circle cx="12" cy="12" r="11" fill="#F43E37" />
+            <path
+                d="M12 18.2A6.2 6.2 0 1 1 18.2 12"
+                stroke="#FFFFFF"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+            />
+            <path
+                d="M12 15.1A3.1 3.1 0 1 1 15.1 12"
+                stroke="#FFFFFF"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+            />
+        </svg>
+    );
+}
+
+const PODCAST_CHANNELS = [
+    {
+        key: 'castbox',
+        label: 'کست‌باکس',
+        url: 'https://castbox.fm/channel/id7545485',
+        icon: CastboxIcon,
+    },
+    {
+        key: 'spotify',
+        label: 'اسپاتیفای',
+        url: 'https://open.spotify.com/show/1wPbsEzqu1iGbF1DTWil48?si=Cu-X05f1SF2ylibAmgw6qQ',
+        icon: SpotifyIcon,
+    },
+    {
+        key: 'shenoto',
+        label: 'شنوتو',
+        url: 'https://shenoto.com/channel/podcast/%D8%B1%D8%A7%D8%AF%DB%8C%D9%88-%D8%B2%D8%A8%D8%B1%D8%A7%DA%A9%D8%AF-%7C-%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87%E2%80%8C%D9%86%D9%88%DB%8C%D8%B3%DB%8C-%D8%A7%D9%85%D9%86%DB%8C%D8%AA-%D9%88-%D8%A7%D8%A8%D8%B2%D8%A7%D8%B1%D9%87%D8%A7%DB%8C-%D9%88%D8%A8-feed',
+        icon: ShenotoIcon,
+    },
+    {
+        key: 'pocketcasts',
+        label: 'پاکت‌کستس',
+        url: 'https://pca.st/cwi4ojhu',
+        icon: PocketCastsIcon,
+    },
+] as const;
+
 export default function SiteFooter({ logoUrl, socialLinks, categories }: { logoUrl?: string; socialLinks?: SiteSocialLinks; categories?: Category[] }) {
     const activeCategories = categories && categories.length > 0 ? categories : fallbackCategories;
     const socials = [
@@ -105,6 +196,27 @@ export default function SiteFooter({ logoUrl, socialLinks, categories }: { logoU
                         })}
                     </div>
                 )}
+                <div className="zc-podcast-channels">
+                    <span className="zc-podcast-channels-label">رادیو زبراکد (پادکست)</span>
+                    <div className="zc-social-links" aria-label="کانال‌های پادکست رادیو زبراکد">
+                        {PODCAST_CHANNELS.map((ch) => {
+                            const Icon = ch.icon;
+                            return (
+                                <a
+                                    key={ch.key}
+                                    href={ch.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className={`zc-social-pill zc-social-${ch.key}`}
+                                >
+                                    <Icon size={17} className="zc-social-icon shrink-0" aria-hidden="true" />
+                                    <span>{ch.label}</span>
+                                    <ArrowUpRight size={13} className="zc-social-ext shrink-0" aria-hidden="true" />
+                                </a>
+                            );
+                        })}
+                    </div>
+                </div>
             </div>
             <nav className="zc-footer-links" aria-label="پیوندهای پایین صفحه">
                 <strong>دسترسی سریع</strong>

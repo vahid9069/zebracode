@@ -4,13 +4,12 @@ on:
   workflow_call:
   workflow_dispatch:
 
-concurrency:
-  group: ftp-deploy-kit-production
-  cancel-in-progress: false
-
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    concurrency:
+      group: ftp-deploy-server
+      cancel-in-progress: false
 
     environment:
       name: production

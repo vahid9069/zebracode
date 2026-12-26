@@ -51,3 +51,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# backend (laravel / php)
+backend/vendor/
+backend/bootstrap/cache/*.php
+backend/storage/framework/views/*.php
+backend/.phpunit.result.cache
+backend/database/database.sqlite
+
+# ide
+.idea/

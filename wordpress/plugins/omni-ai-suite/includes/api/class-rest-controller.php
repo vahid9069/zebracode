@@ -349,6 +349,24 @@ class Rest_Controller {
             ],
         ]);
 
+        // Bulk rename existing post images to clean English section-aware filenames
+        register_rest_route(self::NAMESPACE, '/media/rename-existing', [
+            [
+                'methods'             => \WP_REST_Server::READABLE,
+                'callback'            => [$this, 'handle_preview_rename_images'],
+                'permission_callback' => function () {
+                    return current_user_can('manage_options');
+                },
+            ],
+            [
+                'methods'             => \WP_REST_Server::CREATABLE,
+                'callback'            => [$this, 'handle_apply_rename_images'],
+                'permission_callback' => function () {
+                    return current_user_can('manage_options');
+                },
+            ],
+        ]);
+
 
         // Delegate Google Search Console routes to Gsc_Controller
         (new Gsc_Controller())->register_routes();
@@ -585,7 +603,7 @@ class Rest_Controller {
         }
 
         self::debug_log('OMNI DEBUG - Step 5: Calling wp_insert_post...');
-        $post_id = wp_insert_post($post_args);
+        $post_id = wp_insert_post(wp_slash($post_args));
 
         if (is_wp_error($post_id) || !$post_id) {
             $err_msg = is_wp_error($post_id) ? $post_id->get_error_message() : __('Failed to insert post.', 'omni-ai-suite');
@@ -685,10 +703,10 @@ class Rest_Controller {
 
         // 3. Update the post with the new content containing local placeholders
         self::debug_log('OMNI DEBUG - Step 10: Updating post #' . $post_id . ' with new content (length: ' . strlen($updated_content) . ')...');
-        $update_result = wp_update_post([
+        $update_result = wp_update_post(wp_slash([
             'ID'           => $post_id,
             'post_content' => $updated_content,
-        ], true);
+        ]), true);
 
         if (is_wp_error($update_result)) {
             self::debug_log('OMNI DEBUG - Step 10: wp_update_post FAILED: ' . $update_result->get_error_message());
@@ -1163,12 +1181,45 @@ class Rest_Controller {
         $cleaned = trim($raw_input);
         $cleaned = preg_replace('/^```(?:json)?\s*(.*?)\s*```$/ms', '$1', $cleaned);
 
-        // Extract substring between outermost '{' and '}' if surrounded by conversational text
-        if (!str_starts_with($cleaned, '{')) {
-            $first_brace = mb_strpos($cleaned, '{');
-            $last_brace = mb_strrpos($cleaned, '}');
-            if ($first_brace !== false && $last_brace !== false && $last_brace > $first_brace) {
-                $cleaned = mb_substr($cleaned, $first_brace, ($last_brace - $first_brace) + 1);
+        // Extract first balanced top-level JSON object '{...}' (prevents trailing '}{ "title": ...' leakage)
+        $first_brace = strpos($cleaned, '{');
+        if ($first_brace !== false) {
+            $depth = 0;
+            $in_string = false;
+            $escaped = false;
+            $len = strlen($cleaned);
+            $end_brace = false;
+            for ($i = $first_brace; $i < $len; $i++) {
+                $ch = $cleaned[$i];
+                if ($in_string) {
+                    if ($escaped) {
+                        $escaped = false;
+                    } elseif ($ch === '\\') {
+                        $escaped = true;
+                    } elseif ($ch === '"') {
+                        $in_string = false;
+                    }
+                    continue;
+                }
+                if ($ch === '"') {
+                    $in_string = true;
+                } elseif ($ch === '{') {
+                    $depth++;
+                } elseif ($ch === '}') {
+                    $depth--;
+                    if ($depth === 0) {
+                        $end_brace = $i;
+                        break;
+                    }
+                }
+            }
+            if ($end_brace !== false && $end_brace > $first_brace) {
+                $cleaned = substr($cleaned, $first_brace, ($end_brace - $first_brace) + 1);
+            } else {
+                $last_brace = strrpos($cleaned, '}');
+                if ($last_brace !== false && $last_brace > $first_brace) {
+                    $cleaned = substr($cleaned, $first_brace, ($last_brace - $first_brace) + 1);
+                }
             }
         }
 
@@ -1179,9 +1230,9 @@ class Rest_Controller {
         $data = json_decode($cleaned_pre, true);
         $initial_json_error = (json_last_error() !== JSON_ERROR_NONE) ? json_last_error_msg() : '';
 
-        // Fallback 2a: Repair unescaped double quotes inside HTML attributes (e.g. href="...", style="...", class="...")
+        // Fallback 2a: Repair unescaped double quotes inside HTML opening tags only (avoid matching < > in code)
         if (!is_array($data) || empty($data['title'])) {
-            $repaired_html_quotes = preg_replace_callback('/<[^>]+>/s', function ($tag_match) {
+            $repaired_html_quotes = preg_replace_callback('/<[a-zA-Z][a-zA-Z0-9-]*\s+[^>]*>/s', function ($tag_match) {
                 // Replace ="..." with ='...' inside HTML tags
                 return preg_replace('/=(["])(.*?)\1/s', "='$2'", $tag_match[0]);
             }, $cleaned_pre);
@@ -1273,8 +1324,8 @@ class Rest_Controller {
                     if (preg_match('/"\s*,\s*"[a-zA-Z0-9_\x{0600}-\x{06FF}]+"\s*:/u', $rest_of_json, $next_key_m, PREG_OFFSET_CAPTURE)) {
                         $raw_content_val = substr($rest_of_json, 0, $next_key_m[0][1]);
                     } else {
-                        // Content is the last property before final '}'
-                        if (preg_match('/"\s*\}\s*$/u', $rest_of_json, $end_m, PREG_OFFSET_CAPTURE)) {
+                        // Content is the last property before closing '}' (or concatenated '}{')
+                        if (preg_match('/"\s*\}\s*(?:\{|$)/u', $rest_of_json, $end_m, PREG_OFFSET_CAPTURE)) {
                             $raw_content_val = substr($rest_of_json, 0, $end_m[0][1]);
                         } else {
                             $last_quote = strrpos($rest_of_json, '"');
@@ -1391,8 +1442,13 @@ class Rest_Controller {
         $content = implode("\n", $fixed_content_lines);
 
         // 3c-pre. Transform Markdown content to rich Gutenberg HTML blocks BEFORE Auto-Heal checks
-        if (!preg_match('/<p\b|<div\b|<h[1-6]\b/i', $content) && preg_match('/(?:^#{1,6}\s|^\s*[-*•]\s|^\s*\d+\.\s|\*{2}|\[[^\]]+\]\(https?:\/\/)/m', $content)) {
+        // Strip fenced code blocks when checking for HTML tags so JSX/HTML inside ```tsx/```html does not skip Markdown parsing
+        $content_without_fences = preg_replace('/```[\s\S]*?```/u', '', $content);
+        if (!preg_match('/<p\b|<div\b|<h[1-6]\b/i', $content_without_fences) && preg_match('/(?:^#{1,6}\s|^\s*[-*•]\s|^\s*\d+\.\s|\*{2}|\[[^\]]+\]\(https?:\/\/)/m', $content_without_fences)) {
             $content = Markdown_Parser::parse($content, $diagram_prompt);
+        } else {
+            // Even when content is already HTML, convert stray fenced blocks and escape raw angle brackets inside <pre><code>
+            $content = Markdown_Parser::normalize_code_blocks_in_html($content);
         }
 
         // Normalize block tags spacing so paragraph splits and word metrics are accurate
@@ -1527,9 +1583,12 @@ class Rest_Controller {
             }
         }
 
-        // 4. Transform content: if markdown without HTML blocks, convert to rich Gutenberg blocks
-        if (!preg_match('/<p\b|<div\b|<h[1-6]\b/i', $content) && preg_match('/(?:^#{1,6}\s|^\s*[-*]\s|\*{2})/m', $content)) {
+        // 4. Transform content: if markdown without HTML blocks (outside code fences), convert to rich Gutenberg blocks
+        $content_check_no_fences = preg_replace('/```[\s\S]*?```/u', '', $content);
+        if (!preg_match('/<p\b|<div\b|<h[1-6]\b/i', $content_check_no_fences) && preg_match('/(?:^#{1,6}\s|^\s*[-*]\s|\*{2})/m', $content_check_no_fences)) {
             $content = Markdown_Parser::parse($content);
+        } else {
+            $content = Markdown_Parser::normalize_code_blocks_in_html($content);
         }
 
         // 4b. Auto-convert any Mermaid diagrams or [DIAGRAM_PLACEHOLDER] to Gutenberg diagram callouts (No external HTTP calls)
@@ -1573,7 +1632,11 @@ class Rest_Controller {
             foreach ($faq as $item) {
                 if (!is_array($item)) continue;
                 $q = sanitize_text_field($item['question'] ?? $item['q'] ?? $item['پرسش'] ?? '');
-                $a = wp_kses_post($item['answer'] ?? $item['a'] ?? $item['پاسخ'] ?? '');
+                $raw_a = (string) ($item['answer'] ?? $item['a'] ?? $item['پاسخ'] ?? '');
+                $raw_a = preg_replace_callback('/`([^`\n]+)`/u', function ($bm) {
+                    return '<code>' . esc_html($bm[1]) . '</code>';
+                }, $raw_a);
+                $a = wp_kses_post($raw_a);
 
                 if (empty($q) || empty($a)) continue;
 
@@ -1645,7 +1708,7 @@ class Rest_Controller {
             $post_args['post_category'] = [$category_id];
         }
 
-        $post_id = wp_insert_post($post_args, true);
+        $post_id = wp_insert_post(wp_slash($post_args), true);
 
         if (is_wp_error($post_id) || !$post_id) {
             $err_msg = is_wp_error($post_id) ? $post_id->get_error_message() : __('خطا در درج نوشته در وردپرس.', 'omni-ai-suite');
@@ -2842,13 +2905,128 @@ class Rest_Controller {
     }
 
     /**
+     * Detect whether this WordPress installation is running on the Staging (test) or Production (main) system.
+     *
+     * @return array{env: string, host: string, label: string}
+     */
+    public static function detect_site_environment(): array {
+        $host = strtolower((string) wp_parse_url(home_url('/'), PHP_URL_HOST));
+        if ($host === '') {
+            $host = strtolower((string) wp_parse_url(site_url('/'), PHP_URL_HOST));
+        }
+
+        $env = 'production';
+
+        if (defined('OMNI_AI_ENVIRONMENT') && is_string(OMNI_AI_ENVIRONMENT)) {
+            $forced = strtolower(trim(OMNI_AI_ENVIRONMENT));
+            if (in_array($forced, ['staging', 'test', 'dev', 'development', 'local'], true)) {
+                $env = 'staging';
+            } elseif (in_array($forced, ['production', 'prod', 'main', 'live'], true)) {
+                $env = 'production';
+            }
+        } else {
+            if (function_exists('wp_get_environment_type')) {
+                $wp_env = wp_get_environment_type();
+                if (in_array($wp_env, ['staging', 'development', 'local'], true)) {
+                    $env = 'staging';
+                }
+            }
+
+            if (
+                $host !== '' && (
+                    preg_match('/^(test|staging|stage|dev|beta)\./i', $host) ||
+                    str_contains($host, 'localhost') ||
+                    $host === '127.0.0.1' ||
+                    str_ends_with($host, '.local') ||
+                    str_ends_with($host, '.test')
+                )
+            ) {
+                $env = 'staging';
+            }
+        }
+
+        return [
+            'env'   => $env,
+            'host'  => $host,
+            'label' => $env === 'staging' ? 'سامانه تست (Staging)' : 'سامانه اصلی (Production)',
+        ];
+    }
+
+    /**
+     * GET /omni-ai/v1/media/rename-existing
+     * Preview existing post images that can be renamed to clean English section-aware filenames.
+     */
+    public function handle_preview_rename_images(\WP_REST_Request $request): \WP_REST_Response {
+        $limit = min(200, max(1, absint($request->get_param('limit') ?: 100)));
+        $items = \OmniAI\Modules\Webp_Converter::collect_renameable_post_images($limit);
+
+        // Strip absolute server path from response
+        $safe_items = array_map(function ($item) {
+            return [
+                'attachment_id' => $item['attachment_id'],
+                'post_id'       => $item['post_id'],
+                'post_title'    => $item['post_title'],
+                'post_type'     => $item['post_type'],
+                'role'          => $item['role'],
+                'old_basename'  => $item['old_basename'],
+                'new_basename'  => $item['new_basename'],
+                'old_title'     => $item['old_title'] ?? '',
+                'new_title'     => $item['new_title'] ?? '',
+                'title_only'    => !empty($item['title_only']),
+            ];
+        }, $items);
+
+        return new \WP_REST_Response([
+            'success' => true,
+            'total'   => count($safe_items),
+            'items'   => $safe_items,
+        ], 200);
+    }
+
+    /**
+     * POST /omni-ai/v1/media/rename-existing
+     * Safely rename existing post images on disk and update DB references.
+     */
+    public function handle_apply_rename_images(\WP_REST_Request $request): \WP_REST_Response {
+        $params = $request->get_json_params() ?: $request->get_params();
+        $limit  = min(100, max(1, absint($params['limit'] ?? 50)));
+        $result = \OmniAI\Modules\Webp_Converter::rename_existing_post_images($limit);
+
+        $remaining = count(\OmniAI\Modules\Webp_Converter::collect_renameable_post_images(200));
+
+        return new \WP_REST_Response([
+            'success'       => true,
+            'renamed_count' => $result['renamed_count'],
+            'error_count'   => $result['error_count'],
+            'remaining'     => $remaining,
+            'renamed'       => $result['renamed'],
+            'errors'        => $result['errors'],
+            'message'       => sprintf(
+                __('تعداد %d تصویر با موفقیت به نام انگلیسی استاندارد تغییر یافت.', 'omni-ai-suite'),
+                $result['renamed_count']
+            ),
+        ], 200);
+    }
+
+    /**
      * GET /omni-ai/v1/deploy
-     * Returns saved CI/CD configuration (with masked token) and the latest 5 workflow runs from GitHub Actions.
+     * Returns saved CI/CD configuration (with masked token), detected environment,
+     * and the latest workflow runs from GitHub Actions for the active environment.
      */
     public function handle_get_deploy_status(\WP_REST_Request $request): \WP_REST_Response {
         $settings = self::get_cicd_settings();
+        $env_info = self::detect_site_environment();
+        $active_env = $env_info['env'];
+        $is_prod = ($active_env === 'production');
+
         $repo = trim((string) ($settings['github_repo'] ?? ''));
         $token = trim((string) ($settings['github_token'] ?? ''));
+        $active_workflow = trim((string) ($is_prod
+            ? ($settings['production_workflow'] ?: 'deploy-blog-main.yml')
+            : ($settings['staging_workflow'] ?: 'deploy-blog-develop.yml')));
+        $active_branch = trim((string) ($is_prod
+            ? ($settings['production_branch'] ?: 'main')
+            : ($settings['staging_branch'] ?: 'develop')));
 
         $runs = [];
         $github_error = null;
@@ -2858,53 +3036,66 @@ class Rest_Controller {
             if (!preg_match('/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/', $clean_repo)) {
                 $github_error = __('فرمت نام ریپازیتوری گیت‌هاب نامعتبر است (باید به شکل owner/repo باشد).', 'omni-ai-suite');
             } else {
-            $url = "https://api.github.com/repos/{$clean_repo}/actions/runs?per_page=6";
-            $res = wp_remote_get($url, [
-                'headers' => [
+                $headers = [
                     'Authorization'        => 'Bearer ' . $token,
                     'Accept'               => 'application/vnd.github+json',
                     'User-Agent'           => 'WordPress-Omni-AI-Suite',
                     'X-GitHub-Api-Version' => '2022-11-28',
-                ],
-                'timeout' => 15,
-            ]);
+                    'Cache-Control'        => 'no-cache',
+                ];
 
-            if (is_wp_error($res)) {
-                $github_error = $res->get_error_message();
-            } else {
-                $code = wp_remote_retrieve_response_code($res);
-                $body = json_decode(wp_remote_retrieve_body($res), true);
-                if ($code === 200 && isset($body['workflow_runs']) && is_array($body['workflow_runs'])) {
-                    foreach ($body['workflow_runs'] as $run) {
-                        $runs[] = [
-                            'id'            => $run['id'] ?? 0,
-                            'name'          => $run['name'] ?? '',
-                            'display_title' => $run['display_title'] ?? '',
-                            'head_branch'   => $run['head_branch'] ?? '',
-                            'head_sha'      => substr($run['head_sha'] ?? '', 0, 7),
-                            'status'        => $run['status'] ?? '', // queued, in_progress, completed, waiting
-                            'conclusion'    => $run['conclusion'] ?? null, // success, failure, cancelled, timed_out
-                            'html_url'      => $run['html_url'] ?? '',
-                            'run_number'    => $run['run_number'] ?? 0,
-                            'event'         => $run['event'] ?? '',
-                            'created_at'    => $run['created_at'] ?? '',
-                            'updated_at'    => $run['updated_at'] ?? '',
-                            'actor'         => [
-                                'login'      => $run['actor']['login'] ?? '',
-                                'avatar_url' => $run['actor']['avatar_url'] ?? '',
-                            ],
-                        ];
-                    }
+                // Query all runs on the active environment's branch so both direct blog workflows (workflow_dispatch)
+                // and sequential push pipelines (e.g. deploy-all-main.yml calling deploy-blog-main.yml) appear together.
+                $runs_url = !empty($active_branch)
+                    ? 'https://api.github.com/repos/' . $clean_repo . '/actions/runs?branch=' . rawurlencode($active_branch) . '&per_page=15'
+                    : "https://api.github.com/repos/{$clean_repo}/actions/runs?per_page=15";
+
+                $res = wp_remote_get($runs_url, [
+                    'headers' => $headers,
+                    'timeout' => 15,
+                ]);
+
+                if (is_wp_error($res)) {
+                    $github_error = $res->get_error_message();
                 } else {
-                    $github_error = $body['message'] ?? sprintf(__('خطا در دریافت وضعیت گیت‌هاب (کد %d)', 'omni-ai-suite'), $code);
+                    $code = wp_remote_retrieve_response_code($res);
+                    $body = json_decode(wp_remote_retrieve_body($res), true);
+                    if ($code === 200 && isset($body['workflow_runs']) && is_array($body['workflow_runs'])) {
+                        foreach ($body['workflow_runs'] as $run) {
+                            $runs[] = [
+                                'id'            => $run['id'] ?? 0,
+                                'name'          => $run['name'] ?? '',
+                                'display_title' => $run['display_title'] ?? '',
+                                'head_branch'   => $run['head_branch'] ?? '',
+                                'head_sha'      => substr($run['head_sha'] ?? '', 0, 7),
+                                'status'        => $run['status'] ?? '', // queued, in_progress, completed, waiting, requested, pending
+                                'conclusion'    => $run['conclusion'] ?? null, // success, failure, cancelled, timed_out
+                                'html_url'      => $run['html_url'] ?? '',
+                                'run_number'    => $run['run_number'] ?? 0,
+                                'event'         => $run['event'] ?? '',
+                                'created_at'    => $run['created_at'] ?? '',
+                                'updated_at'    => $run['updated_at'] ?? '',
+                                'actor'         => [
+                                    'login'      => $run['actor']['login'] ?? '',
+                                    'avatar_url' => $run['actor']['avatar_url'] ?? '',
+                                ],
+                            ];
+                        }
+                    } else {
+                        $github_error = $body['message'] ?? sprintf(__('خطا در دریافت وضعیت گیت‌هاب (کد %d)', 'omni-ai-suite'), $code);
+                    }
                 }
-            }
             }
         }
 
-        return new \WP_REST_Response([
-            'success'      => true,
-            'settings'     => [
+        $response = new \WP_REST_Response([
+            'success'           => true,
+            'environment'       => $active_env,
+            'environment_label' => $env_info['label'],
+            'site_host'         => $env_info['host'],
+            'active_workflow'   => $active_workflow,
+            'active_branch'     => $active_branch,
+            'settings'          => [
                 'github_repo'          => $settings['github_repo'],
                 'has_token'            => !empty($token),
                 'masked_token'         => !empty($token) ? self::mask_token($token) : '',
@@ -2915,9 +3106,16 @@ class Rest_Controller {
                 'auto_deploy_staging'  => !empty($settings['auto_deploy_staging']),
                 'last_triggered'       => $settings['last_triggered'] ?? null,
             ],
-            'runs'         => $runs,
-            'github_error' => $github_error,
+            'runs'              => $runs,
+            'github_error'      => $github_error,
         ], 200);
+
+        // Prevent LiteSpeed/CDN/browser from caching live GitHub Actions status
+        $response->header('Cache-Control', 'private, no-store, no-cache, must-revalidate, max-age=0');
+        $response->header('Pragma', 'no-cache');
+        $response->header('X-LiteSpeed-Cache-Control', 'no-cache');
+
+        return $response;
     }
 
     /**
@@ -3051,7 +3249,7 @@ class Rest_Controller {
                 'target'    => $target,
                 'branch'    => $ref_branch,
                 'workflow'  => $workflow_file,
-                'timestamp' => current_time('mysql'),
+                'timestamp' => current_time('c'),
                 'user'      => wp_get_current_user()->display_name,
                 'reason'    => $trigger_reason,
             ];
@@ -3088,7 +3286,7 @@ class Rest_Controller {
                 'target'    => $target,
                 'branch'    => $ref_branch,
                 'workflow'  => 'repository_dispatch (' . ($is_production ? 'deploy-blog-production' : 'deploy-blog-staging') . ')',
-                'timestamp' => current_time('mysql'),
+                'timestamp' => current_time('c'),
                 'user'      => wp_get_current_user()->display_name,
                 'reason'    => $trigger_reason,
             ];
@@ -3532,15 +3730,23 @@ class Rest_Controller {
             $term = get_term_by('slug', $category, 'category');
             $cat_ids = $term ? [(int) $term->term_id] : [];
 
-            $post_id = wp_insert_post([
+            $raw_trend_content = (string) $json['content'];
+            $trend_no_fences = preg_replace('/```[\s\S]*?```/u', '', $raw_trend_content);
+            if (!preg_match('/<p\b|<div\b|<h[1-6]\b/i', $trend_no_fences) && preg_match('/(?:^#{1,6}\s|^\s*[-*•]\s|\*{2})/m', $trend_no_fences)) {
+                $raw_trend_content = Markdown_Parser::parse($raw_trend_content);
+            } else {
+                $raw_trend_content = Markdown_Parser::normalize_code_blocks_in_html($raw_trend_content);
+            }
+
+            $post_id = wp_insert_post(wp_slash([
                 'post_title'    => sanitize_text_field($json['title']),
                 'post_name'     => sanitize_title($json['slug'] ?? $json['title']),
                 'post_excerpt'  => sanitize_textarea_field($json['excerpt'] ?? ''),
-                'post_content'  => wp_kses_post($json['content']),
+                'post_content'  => wp_kses_post($raw_trend_content),
                 'post_status'   => 'draft',
                 'post_type'     => 'post',
                 'post_category' => $cat_ids,
-            ], true);
+            ]), true);
 
             if (is_wp_error($post_id)) {
                 return new \WP_REST_Response(['success' => false, 'message' => $post_id->get_error_message()], 500);

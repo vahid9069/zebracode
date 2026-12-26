@@ -80,13 +80,13 @@ class Bulk_Module implements Module_Interface {
             }
 
             // Create post
-            $post_id = wp_insert_post([
+            $post_id = wp_insert_post(wp_slash([
                 'post_title'   => sanitize_text_field($title),
                 'post_content' => $parsed_content,
                 'post_status'  => $post_status,
                 'post_author'  => $user_id,
                 'post_type'    => $post_type,
-            ]);
+            ]));
 
             // Save log to custom table (zero CPT/meta bloat)
             if ($post_id && !is_wp_error($post_id)) {

@@ -3,7 +3,7 @@ set -euo pipefail
 
 LOCAL_DIR="${1:?Usage: ftp-incremental-deploy.sh <local_dir> <target_dir>}"
 RAW_TARGET_DIR="${2:-/}"
-PARALLEL="${FTP_PARALLEL:-6}"
+PARALLEL="${FTP_PARALLEL:-1}"
 
 if [ -z "${FTP_SERVER:-}" ] || [ -z "${FTP_USER:-}" ] || [ -z "${LFTP_PASSWORD:-}" ]; then
   echo "Error: FTP_SERVER, FTP_USER, and LFTP_PASSWORD must be set."

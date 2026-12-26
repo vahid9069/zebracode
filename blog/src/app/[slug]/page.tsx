@@ -2,14 +2,14 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import ArticleReader from '@/components/ArticleReader';
 import { getAllPosts, getCategories, getPostBySlug, getPostSummaries, getRelatedPosts } from '@/lib/repository';
-import { absoluteUrl, categoryPath, findCategoryBySlug, postPath, site } from '@/lib/site';
+import { absoluteUrl, authorPath, categoryPath, findCategoryBySlug, getAuthorSlug, postPath, site } from '@/lib/site';
 import type { ArticleBlock } from '@/lib/types';
 
 interface ArticlePageProps {
     params: Promise<{ slug: string }>;
 }
 
-const RESERVED_SLUGS = new Set(['category', 'preview']);
+const RESERVED_SLUGS = new Set(['author', 'category', 'preview', 'search', 'tag']);
 
 export const dynamicParams = false;
 
@@ -58,11 +58,14 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
     const isNoindex = Boolean(post.seo?.isNoindex);
     const isNofollow = Boolean(post.seo?.isNofollow);
 
+    const authorSlug = getAuthorSlug(post.author);
+    const authorUrl = absoluteUrl(authorPath(authorSlug));
+
     return {
         title,
         description,
         alternates: { canonical: url },
-        authors: [{ name: post.author.name }],
+        authors: [{ name: post.author.name, url: authorUrl }],
         keywords: post.seo?.focusKeyword ? [post.seo.focusKeyword, ...post.tags] : post.tags,
         robots: {
             index: site.indexable && !isNoindex,
@@ -134,6 +137,9 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         ...(category ? [{ name: category.name, item: absoluteUrl(categoryPath(category.slug)) }] : []),
         { name: post.title, item: url },
     ];
+    const authorSlug = getAuthorSlug(post.author);
+    const authorUrl = absoluteUrl(authorPath(authorSlug));
+    const isEditorial = authorSlug === 'zebracode-editorial';
     const structuredData = {
         '@context': 'https://schema.org',
         '@graph': [
@@ -150,7 +156,12 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                 ...(post.featuredImage?.url || post.seo?.ogImage ? {
                     image: [post.featuredImage?.url || post.seo?.ogImage],
                 } : {}),
-                author: { '@type': 'Organization', name: post.author.name, description: post.author.bio },
+                author: {
+                    '@type': isEditorial ? 'Organization' : 'Person',
+                    name: post.author.name,
+                    description: post.author.bio,
+                    url: authorUrl,
+                },
                 publisher: { '@type': 'Organization', name: site.name, url: absoluteUrl('/') },
                 ...(category ? { articleSection: category.name } : {}),
                 keywords: post.tags.join('، '),
@@ -160,7 +171,18 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                 },
                 articleBody: post.blocks.map(blockText).join('\n\n'),
                 ...(post.comments && post.comments.length > 0 ? { commentCount: post.comments.length } : {}),
-                ...(post.audioUrl ? { audio: { '@type': 'AudioObject', contentUrl: post.audioUrl } } : {}),
+                ...(post.audioUrl || post.reviewAudioUrl
+                    ? {
+                        audio: [
+                            ...(post.audioUrl
+                                ? [{ '@type': 'AudioObject', name: `خلاصه صوتی: ${post.title}`, contentUrl: post.audioUrl }]
+                                : []),
+                            ...(post.reviewAudioUrl
+                                ? [{ '@type': 'AudioObject', name: `نقد و بررسی عمیق: ${post.title}`, contentUrl: post.reviewAudioUrl }]
+                                : []),
+                        ],
+                    }
+                    : {}),
             },
             {
                 '@type': 'BreadcrumbList',

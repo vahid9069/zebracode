@@ -25,7 +25,8 @@ export type ArticleBlock =
     | { type: 'image'; url: string; alt: string; caption?: string };
 
 export interface ToolLink { slug: string; title: string; description: string; url?: string; domain?: string }
-export interface Author { name: string; role: string; bio: string; initials: string; avatarUrl?: string }
+export interface Author { slug?: string; name: string; role: string; bio: string; initials: string; avatarUrl?: string; website?: string }
+export interface AuthorProfile extends Author { slug: string; postCount: number }
 
 export interface FeaturedImage {
     url: string;
@@ -126,4 +127,6 @@ export interface Post extends PostSummary {
     comments?: PostComment[];
     audioUrl?: string;
     audioDuration?: string;
+    reviewAudioUrl?: string;
+    reviewAudioDuration?: string;
 }

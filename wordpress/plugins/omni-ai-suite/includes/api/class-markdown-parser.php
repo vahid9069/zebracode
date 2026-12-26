@@ -85,6 +85,12 @@ class Markdown_Parser {
             return $register_code_block($matches[1], $matches[2]);
         }, $text);
 
+        // Handle single-backtick multiline code blocks often emitted by LLMs inside JSON (e.g. `typescript\n...\n`)
+        $known_langs = 'php|js|javascript|ts|typescript|tsx|jsx|sql|mysql|postgres|postgresql|python|py|bash|sh|shell|zsh|json|html|css|scss|yaml|yml|xml|go|rust|java|c|cpp|csharp|cs|ruby|rb|swift|kotlin|dart|diff|ini|toml|nginx|apache|dockerfile|graphql|http';
+        $text = preg_replace_callback('/^[ \t]*`(' . $known_langs . ')[ \t]*\r?\n([\s\S]*?)^[ \t]*`[ \t]*$/mi', function ($matches) use ($register_code_block) {
+            return $register_code_block($matches[1], $matches[2]);
+        }, $text);
+
         // Handle single-line fenced code blocks (e.g. ```php echo 1; ``` or ```echo 1;```)
         $text = preg_replace_callback('/```([a-zA-Z0-9_+#.-]+)[ \t]+([^`\r\n]+)```/u', function ($matches) use ($register_code_block) {
             return $register_code_block($matches[1], $matches[2]);
@@ -93,14 +99,19 @@ class Markdown_Parser {
             return $register_code_block('', $matches[1]);
         }, $text);
 
-        // 3. Headings -> Gutenberg Headings
-        $text = preg_replace('/^[ \t]*####[ \t]+([^\n]+)$/m', "<!-- wp:heading {\"level\":4} -->\n<h4>$1</h4>\n<!-- /wp:heading -->", $text);
-        $text = preg_replace('/^[ \t]*###[ \t]+([^\n]+)$/m', "<!-- wp:heading {\"level\":3} -->\n<h3>$1</h3>\n<!-- /wp:heading -->", $text);
-        $text = preg_replace('/^[ \t]*##[ \t]+([^\n]+)$/m', "<!-- wp:heading {\"level\":2} -->\n<h2>$1</h2>\n<!-- /wp:heading -->", $text);
-        $text = preg_replace('/^[ \t]*#[ \t]+([^\n]+)$/m', "<!-- wp:heading {\"level\":2} -->\n<h2>$1</h2>\n<!-- /wp:heading -->", $text);
+        // Handle unclosed trailing fenced code block at EOF (e.g. if LLM hit max_tokens mid-code)
+        $text = preg_replace_callback('/^[ \t]*```([a-zA-Z0-9_+#.-]*)[ \t]*\r?\n([\s\S]+)$/m', function ($matches) use ($register_code_block) {
+            return $register_code_block($matches[1], $matches[2]);
+        }, $text);
+
+        // 3. Headings -> Gutenberg Headings (always surrounded by blank lines so following text becomes its own paragraph)
+        $text = preg_replace('/^[ \t]*####[ \t]+([^\n]+)$/m', "\n\n<!-- wp:heading {\"level\":4} -->\n<h4>$1</h4>\n<!-- /wp:heading -->\n\n", $text);
+        $text = preg_replace('/^[ \t]*###[ \t]+([^\n]+)$/m', "\n\n<!-- wp:heading {\"level\":3} -->\n<h3>$1</h3>\n<!-- /wp:heading -->\n\n", $text);
+        $text = preg_replace('/^[ \t]*##[ \t]+([^\n]+)$/m', "\n\n<!-- wp:heading {\"level\":2} -->\n<h2>$1</h2>\n<!-- /wp:heading -->\n\n", $text);
+        $text = preg_replace('/^[ \t]*#[ \t]+([^\n]+)$/m', "\n\n<!-- wp:heading {\"level\":2} -->\n<h2>$1</h2>\n<!-- /wp:heading -->\n\n", $text);
 
         // 4. Horizontal Separators
-        $text = preg_replace('/^[ \t]*(\-{3,}|\*{3,}|_{3,})[ \t]*$/m', "<!-- wp:separator -->\n<hr class=\"wp-block-separator has-alpha-channel-opacity\"/>\n<!-- /wp:separator -->", $text);
+        $text = preg_replace('/^[ \t]*(\-{3,}|\*{3,}|_{3,})[ \t]*$/m', "\n\n<!-- wp:separator -->\n<hr class=\"wp-block-separator has-alpha-channel-opacity\"/>\n<!-- /wp:separator -->\n\n", $text);
 
         // 5. Blockquotes (> quote) -> Gutenberg Quote
         $text = preg_replace_callback('/(?:(?:^[ \t]*>[ \t]*.+?(?:\n|$))+)/m', function ($matches) {
@@ -108,7 +119,7 @@ class Markdown_Parser {
                 return trim(preg_replace('/^[ \t]*>[ \t]*/', '', $l));
             }, explode("\n", trim($matches[0])));
             $quote_body = nl2br(implode("\n", array_filter($lines)));
-            return "<!-- wp:quote -->\n<blockquote class=\"wp-block-quote\"><p>{$quote_body}</p></blockquote>\n<!-- /wp:quote -->";
+            return "\n\n<!-- wp:quote -->\n<blockquote class=\"wp-block-quote\"><p>{$quote_body}</p></blockquote>\n<!-- /wp:quote -->\n\n";
         }, $text);
 
         // 6. Tables -> Gutenberg Tables (Lenient Pipe Matching)
@@ -123,7 +134,7 @@ class Markdown_Parser {
             }
             if (!$has_separator || count($lines) < 2) return $matches[0];
 
-            $html = "<!-- wp:table -->\n<figure class=\"wp-block-table\"><table>\n";
+            $html = "\n\n<!-- wp:table -->\n<figure class=\"wp-block-table\"><table>\n";
             $is_head = true;
             foreach ($lines as $line) {
                 if (preg_match('/^[|\s\-:]+$/', $line) && strpos($line, '-') !== false) {
@@ -139,37 +150,39 @@ class Markdown_Parser {
                 }
                 $html .= $is_head ? "</tr></thead>\n" : "</tr>\n";
             }
-            $html .= "</tbody>\n</table></figure>\n<!-- /wp:table -->";
+            $html .= "</tbody>\n</table></figure>\n<!-- /wp:table -->\n\n";
             return $html;
         }, $text);
 
         // 7. Ordered Lists (1. 2. 3.) -> Gutenberg Ordered List
         $text = preg_replace_callback('/(?:(?:^[ \t]*\d+[\.\)][ \t]+.+?(?:\n|$))+)/m', function ($matches) {
             $lines = array_filter(array_map('trim', explode("\n", trim($matches[0]))));
-            $html = "<!-- wp:list {\"ordered\":true} -->\n<ol>\n";
+            $html = "\n\n<!-- wp:list {\"ordered\":true} -->\n<ol>\n";
             foreach ($lines as $line) {
                 $item = preg_replace('/^\d+[\.\)][ \t]+/u', '', $line);
                 $item = preg_replace('/\*\*(.+?)\*\*/us', '<strong>$1</strong>', $item);
                 $html .= "<li>$item</li>\n";
             }
-            return $html . "</ol>\n<!-- /wp:list -->";
+            return $html . "</ol>\n<!-- /wp:list -->\n\n";
         }, $text);
 
         // 8. Unordered Lists (- or *) -> Gutenberg List
         $text = preg_replace_callback('/(?:(?:^[ \t]*[-*•][ \t]+.+?(?:\n|$))+)/m', function ($matches) {
             $lines = array_filter(array_map('trim', explode("\n", trim($matches[0]))));
-            $html = "<!-- wp:list -->\n<ul>\n";
+            $html = "\n\n<!-- wp:list -->\n<ul>\n";
             foreach ($lines as $line) {
                 $item = preg_replace('/^[-*•][ \t]+/u', '', $line);
                 $item = preg_replace('/\*\*(.+?)\*\*/us', '<strong>$1</strong>', $item);
                 $html .= "<li>$item</li>\n";
             }
-            return $html . "</ul>\n<!-- /wp:list -->";
+            return $html . "</ul>\n<!-- /wp:list -->\n\n";
         }, $text);
 
         // 9. Inline Markdown: Links, Code, and Bold
         $text = preg_replace('/\[([^\]]+)\]\((https?:\/\/[^\s\)]+)\)/u', '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>', $text);
-        $text = preg_replace('/`([^`\n]+)`/u', '<code>$1</code>', $text);
+        $text = preg_replace_callback('/`([^`\n]+)`/u', function ($m) {
+            return '<code>' . esc_html($m[1]) . '</code>';
+        }, $text);
         $text = preg_replace('/\*\*(.+?)\*\*/us', '<strong>$1</strong>', $text);
 
         // 10. Paragraphs -> Gutenberg Paragraphs
@@ -400,10 +413,123 @@ class Markdown_Parser {
 
     public static function format_inline_markdown(string $text): string {
         $text = preg_replace('/\[([^\]]+)\]\(([^)]+)\)/', '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>', $text);
-        $text = preg_replace('/`([^`]+)`/', '<code>$1</code>', $text);
+        $text = preg_replace_callback('/`([^`]+)`/', function ($m) {
+            return '<code>' . esc_html($m[1]) . '</code>';
+        }, $text);
         $text = preg_replace('/\*\*([^*]+)\*\*/', '<strong>$1</strong>', $text);
         $text = preg_replace('/\*([^*]+)\*/', '<em>$1</em>', $text);
         return $text;
+    }
+
+    /**
+     * Normalize code blocks inside already-HTML content:
+     * 1. Converts any stray Markdown fenced code blocks (```lang ... ```) into Gutenberg code blocks.
+     * 2. Escapes raw angle brackets (<string>, <=>, <picture>, JSX) inside <pre><code> so wp_kses_post
+     *    never strips them.
+     * 3. Ensures <pre><code> blocks are wrapped in <!-- wp:code --> comments so wpautop/wptexturize
+     *    do not split them on blank lines or convert '' / -- into smart typography.
+     */
+    public static function normalize_code_blocks_in_html(string $html): string {
+        if (trim($html) === '') {
+            return $html;
+        }
+
+        // Protect existing <pre>...</pre> blocks while converting stray Markdown fences outside <pre>
+        $pre_placeholders = [];
+        $html = preg_replace_callback('/<pre\b[^>]*>[\s\S]*?<\/pre>/i', function ($m) use (&$pre_placeholders) {
+            $token = '%%OMNI_EXISTING_PRE_' . count($pre_placeholders) . '%%';
+            $pre_placeholders[$token] = $m[0];
+            return $token;
+        }, $html);
+
+        // Convert stray fenced code blocks wrapped in <p>...</p> or bare in HTML
+        $render_fenced = function (string $raw_lang, string $raw_body): string {
+            $lang = trim($raw_lang);
+            $raw = preg_replace('/<!--\s*\/?wp:paragraph\s*-->/i', '', $raw_body);
+            $raw = preg_replace('/<br\s*\/?>/i', "\n", $raw);
+            $raw = preg_replace('/<\/p>\s*<p[^>]*>/i', "\n\n", $raw);
+            $decoded = html_entity_decode(trim($raw, "\r\n"), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            if ($lang === 'mermaid') {
+                return self::render_diagram_placeholder_block($decoded);
+            }
+            $safe = esc_html($decoded);
+            $class_attr = $lang !== '' ? ' class="language-' . esc_attr($lang) . '"' : '';
+            return "\n\n<!-- wp:code -->\n<pre class=\"wp-block-code\"><code{$class_attr}>{$safe}</code></pre>\n<!-- /wp:code -->\n\n";
+        };
+
+        $html = preg_replace_callback(
+            '/(?:<!--\s*wp:paragraph\s*-->\s*)?(?:<p[^>]*>\s*)?```([a-zA-Z0-9_+#.-]*)[ \t]*(?:\r?\n|<br\s*\/?>)([\s\S]*?)```(?:\s*<\/p>)?(?:\s*<!--\s*\/wp:paragraph\s*-->)?/i',
+            function ($m) use ($render_fenced) {
+                return $render_fenced($m[1], $m[2]);
+            },
+            $html
+        );
+
+        // Also convert single-backtick multiline code blocks (`typescript\n...\n`) often emitted by LLMs inside JSON
+        $known_langs = 'php|js|javascript|ts|typescript|tsx|jsx|sql|mysql|postgres|postgresql|python|py|bash|sh|shell|zsh|json|html|css|scss|yaml|yml|xml|go|rust|java|c|cpp|csharp|cs|ruby|rb|swift|kotlin|dart|diff|ini|toml|nginx|apache|dockerfile|graphql|http';
+        $html = preg_replace_callback(
+            '/(?:<!--\s*wp:paragraph\s*-->\s*)?<p[^>]*>\s*`(' . $known_langs . ')[ \t]*(?:\r?\n|<br\s*\/?>)([\s\S]*?)(?:\r?\n|<br\s*\/?>)\s*`\s*<\/p>(?:\s*<!--\s*\/wp:paragraph\s*-->)?/i',
+            function ($m) use ($render_fenced) {
+                return $render_fenced($m[1], $m[2]);
+            },
+            $html
+        );
+        $html = preg_replace_callback(
+            '/^[ \t]*`(' . $known_langs . ')[ \t]*\r?\n([\s\S]*?)^[ \t]*`[ \t]*$/mi',
+            function ($m) use ($render_fenced) {
+                return $render_fenced($m[1], $m[2]);
+            },
+            $html
+        );
+
+        // Escape raw angle brackets inside inline <code>...</code> (outside <pre>, e.g. <code>z.infer<typeof Schema></code>)
+        $html = preg_replace_callback('/(<code\b[^>]*>)([\s\S]*?)(<\/code>)/i', function ($m) {
+            if (stripos($m[0], '%%OMNI_EXISTING_PRE_') !== false) {
+                return $m[0];
+            }
+            $decoded = html_entity_decode($m[2], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            return $m[1] . esc_html($decoded) . $m[3];
+        }, $html);
+
+        // Ensure bare text glued after closing block comments gets separated onto its own paragraph
+        $html = preg_replace('/(<!--\s*\/wp:(?:table|quote|list|heading|image|code)\s*-->)[ \t]*(?=\S)(?!\s*<!--)/i', "$1\n\n", $html);
+
+        // Restore existing <pre> blocks and ensure their inner <code> is entity-escaped
+        if (!empty($pre_placeholders)) {
+            foreach ($pre_placeholders as $token => $pre_html) {
+                $normalized_pre = preg_replace_callback(
+                    '/(<pre\b[^>]*>\s*<code\b[^>]*>)([\s\S]*?)(<\/code>\s*<\/pre>)/i',
+                    function ($pm) {
+                        $decoded = html_entity_decode($pm[2], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                        return $pm[1] . esc_html($decoded) . $pm[3];
+                    },
+                    $pre_html
+                );
+                $pre_placeholders[$token] = $normalized_pre;
+            }
+            $html = strtr($html, $pre_placeholders);
+        }
+
+        // Wrap standalone <pre class="wp-block-code"> or <pre><code...> blocks not already inside <!-- wp:code --> or callout cards
+        $html = preg_replace_callback(
+            '/(<!--\s*wp:code\b[\s\S]*?-->\s*)?(<pre\b[^>]*>\s*<code\b[^>]*>[\s\S]*?<\/code>\s*<\/pre>)(\s*<!--\s*\/wp:code\s*-->)?/i',
+            function ($m) {
+                $has_open = !empty($m[1]);
+                $pre_block = $m[2];
+                $has_close = !empty($m[3]);
+                // Skip styled prompt preview <pre> inside callout cards
+                if (stripos($pre_block, 'user-select:all') !== false) {
+                    return $m[0];
+                }
+                if ($has_open && $has_close) {
+                    return $m[0];
+                }
+                return "\n<!-- wp:code -->\n{$pre_block}\n<!-- /wp:code -->\n";
+            },
+            $html
+        );
+
+        return $html;
     }
 
     public static function render_markdown_table(array $table_lines): string {

@@ -5,12 +5,12 @@ import Link from 'next/link';
 import { ArrowUpLeft, Bookmark, ChevronLeft, ChevronRight, Clock3, Search, X } from 'lucide-react';
 import type { Category, PostSummary } from '@/lib/types';
 import { filterPosts } from '@/lib/search';
-import { categoryPath, findCategoryBySlug, formatDate, formatNumber, postPath, slugsMatch } from '@/lib/site';
+import { authorPath, CATEGORY_PAGE_SIZE, categoryPagePath, categoryPath, findCategoryBySlug, formatDate, formatNumber, getAuthorSlug, postPath, slugsMatch } from '@/lib/site';
 import PostArtwork from '@/components/PostArtwork';
 import PostCard from '@/components/PostCard';
 import { AdBanner } from '@/components/AdBanner';
 
-export const DEFAULT_PAGE_SIZE = 9;
+export const DEFAULT_PAGE_SIZE = CATEGORY_PAGE_SIZE;
 
 interface ArticleCatalogProps {
     initialPosts: PostSummary[];
@@ -19,6 +19,8 @@ interface ArticleCatalogProps {
     home?: boolean;
     featured?: PostSummary;
     pageSize?: number;
+    initialPage?: number;
+    categoryPaginationSlug?: string;
     categoryCounts?: Record<string, number>;
     totalPostsCount?: number;
 }
@@ -32,11 +34,12 @@ function readSavedSlugs(): string[] {
     }
 }
 
-function readPageFromUrl(): number {
-    if (typeof window === 'undefined') return 1;
+function readPageFromUrl(fallbackPage = 1): number {
+    if (typeof window === 'undefined') return fallbackPage;
     const raw = new URLSearchParams(window.location.search).get('page');
-    const parsed = raw ? Number.parseInt(raw, 10) : 1;
-    return Number.isFinite(parsed) && parsed >= 1 ? parsed : 1;
+    if (raw === null) return fallbackPage;
+    const parsed = Number.parseInt(raw, 10);
+    return Number.isFinite(parsed) && parsed >= 1 ? parsed : fallbackPage;
 }
 
 export function buildPaginationItems(currentPage: number, totalPages: number): Array<number | 'ellipsis'> {
@@ -65,13 +68,16 @@ export default function ArticleCatalog({
     home = false,
     featured,
     pageSize = DEFAULT_PAGE_SIZE,
+    initialPage = 1,
+    categoryPaginationSlug,
     categoryCounts,
     totalPostsCount,
 }: ArticleCatalogProps) {
+    const normalizedInitialPage = Math.max(1, Math.floor(initialPage));
     const [query, setQuery] = useState('');
     const [category, setCategory] = useState(initialCategory);
     const [savedSlugs, setSavedSlugs] = useState<string[]>([]);
-    const [currentPage, setCurrentPage] = useState(1);
+    const [currentPage, setCurrentPage] = useState(normalizedInitialPage);
     const searchId = useId();
     const catalogRef = useRef<HTMLElement>(null);
     const isInitialMount = useRef(true);
@@ -81,14 +87,18 @@ export default function ArticleCatalog({
     }, [initialCategory]);
 
     useEffect(() => {
-        setCurrentPage(readPageFromUrl());
+        setCurrentPage(normalizedInitialPage);
+    }, [normalizedInitialPage]);
+
+    useEffect(() => {
+        setCurrentPage(readPageFromUrl(normalizedInitialPage));
 
         const handlePopState = () => {
-            setCurrentPage(readPageFromUrl());
+            setCurrentPage(readPageFromUrl(normalizedInitialPage));
         };
         window.addEventListener('popstate', handlePopState);
         return () => window.removeEventListener('popstate', handlePopState);
-    }, []);
+    }, [normalizedInitialPage]);
 
     useEffect(() => {
         const sync = () => setSavedSlugs(readSavedSlugs());
@@ -141,12 +151,16 @@ export default function ArticleCatalog({
     const visiblePosts = results.slice(startIndex, startIndex + safePageSize);
     const paginationItems = useMemo(() => buildPaginationItems(activePage, totalPages), [activePage, totalPages]);
 
+    const useCategoryPathPagination = Boolean(
+        categoryPaginationSlug && !query.trim() && slugsMatch(category, categoryPaginationSlug)
+    );
+
     useEffect(() => {
         if (isInitialMount.current) {
             isInitialMount.current = false;
             return;
         }
-        if (typeof window === 'undefined') return;
+        if (typeof window === 'undefined' || useCategoryPathPagination) return;
         const url = new URL(window.location.href);
         if (activePage <= 1) {
             url.searchParams.delete('page');
@@ -158,7 +172,7 @@ export default function ArticleCatalog({
         if (nextUrl !== currentUrl) {
             window.history.replaceState(null, '', nextUrl);
         }
-    }, [activePage]);
+    }, [activePage, useCategoryPathPagination]);
 
     const categoryFor = (slug: string) => findCategoryBySlug(categories, slug);
     const featuredCategory = featured ? categoryFor(featured.category) : undefined;
@@ -218,7 +232,7 @@ export default function ArticleCatalog({
             {showFeatured && featured && (
                 <section className="zc-featured-section" aria-label="مقاله برگزیده">
                     <article className="zc-featured">
-                        <Link href={postPath(featured.slug)} className="zc-featured-art" tabIndex={-1} aria-hidden="true">
+                        <Link href={postPath(featured.slug)} className="zc-featured-art" tabIndex={-1} aria-label={featured.title}>
                             {featured.featuredImage?.url ? (
                                 <img
                                     src={featured.featuredImage.url}
@@ -251,12 +265,12 @@ export default function ArticleCatalog({
                             </h2>
                             <p>{featured.excerpt}</p>
                             <div className="zc-featured-meta">
-                                <span className="zc-post-author">
+                                <Link href={authorPath(getAuthorSlug(featured.author))} className="zc-post-author zc-author-link">
                                     <span className="zc-author-avatar" aria-hidden="true">
                                         {featured.author.avatarUrl ? <img src={featured.author.avatarUrl} alt={featured.author.name} loading="lazy" /> : featured.author.initials}
                                     </span>
                                     <span className="zc-author-name">{featured.author.name}</span>
-                                </span>
+                                </Link>
                                 <time dateTime={featured.publishedAt}>{formatDate(featured.publishedAt)}</time>
                             </div>
                         </div>
@@ -361,21 +375,42 @@ export default function ArticleCatalog({
 
                         {totalPages > 1 && (
                             <nav className="zc-pagination" aria-label="صفحه‌بندی مقالات">
-                                <button
-                                    type="button"
-                                    className="zc-page-btn zc-page-nav"
-                                    onClick={() => handlePageChange(activePage - 1)}
-                                    disabled={activePage <= 1}
-                                    aria-label="صفحه قبلی"
-                                >
-                                    <ChevronRight size={16} aria-hidden="true" />
-                                    <span>قبلی</span>
-                                </button>
+                                {useCategoryPathPagination && categoryPaginationSlug && activePage > 1 ? (
+                                    <Link
+                                        href={categoryPagePath(categoryPaginationSlug, activePage - 1)}
+                                        className="zc-page-btn zc-page-nav"
+                                        aria-label="صفحه قبلی"
+                                    >
+                                        <ChevronRight size={16} aria-hidden="true" />
+                                        <span>قبلی</span>
+                                    </Link>
+                                ) : (
+                                    <button
+                                        type="button"
+                                        className="zc-page-btn zc-page-nav"
+                                        onClick={() => handlePageChange(activePage - 1)}
+                                        disabled={activePage <= 1}
+                                        aria-label="صفحه قبلی"
+                                    >
+                                        <ChevronRight size={16} aria-hidden="true" />
+                                        <span>قبلی</span>
+                                    </button>
+                                )}
 
                                 <div className="zc-page-numbers">
                                     {paginationItems.map((item, idx) =>
                                         item === 'ellipsis' ? (
                                             <span key={`ellipsis-${idx}`} className="zc-page-ellipsis" aria-hidden="true">…</span>
+                                        ) : useCategoryPathPagination && categoryPaginationSlug ? (
+                                            <Link
+                                                key={item}
+                                                href={categoryPagePath(categoryPaginationSlug, item)}
+                                                className={`zc-page-btn${item === activePage ? ' zc-page-btn-active' : ''}`}
+                                                aria-current={item === activePage ? 'page' : undefined}
+                                                aria-label={`صفحه ${formatNumber(item)}`}
+                                            >
+                                                {formatNumber(item)}
+                                            </Link>
                                         ) : (
                                             <button
                                                 key={item}
@@ -391,16 +426,27 @@ export default function ArticleCatalog({
                                     )}
                                 </div>
 
-                                <button
-                                    type="button"
-                                    className="zc-page-btn zc-page-nav"
-                                    onClick={() => handlePageChange(activePage + 1)}
-                                    disabled={activePage >= totalPages}
-                                    aria-label="صفحه بعدی"
-                                >
-                                    <span>بعدی</span>
-                                    <ChevronLeft size={16} aria-hidden="true" />
-                                </button>
+                                {useCategoryPathPagination && categoryPaginationSlug && activePage < totalPages ? (
+                                    <Link
+                                        href={categoryPagePath(categoryPaginationSlug, activePage + 1)}
+                                        className="zc-page-btn zc-page-nav"
+                                        aria-label="صفحه بعدی"
+                                    >
+                                        <span>بعدی</span>
+                                        <ChevronLeft size={16} aria-hidden="true" />
+                                    </Link>
+                                ) : (
+                                    <button
+                                        type="button"
+                                        className="zc-page-btn zc-page-nav"
+                                        onClick={() => handlePageChange(activePage + 1)}
+                                        disabled={activePage >= totalPages}
+                                        aria-label="صفحه بعدی"
+                                    >
+                                        <span>بعدی</span>
+                                        <ChevronLeft size={16} aria-hidden="true" />
+                                    </button>
+                                )}
                             </nav>
                         )}
                     </>

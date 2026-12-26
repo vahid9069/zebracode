@@ -558,10 +558,75 @@ class Headless_Controller {
     }
 
     /**
-     * Register WordPress admin/editor hooks for headless preview links.
+     * Register WordPress admin/editor hooks for headless preview links and author profile fields.
      */
     public function register_preview_hooks(): void {
         add_filter('preview_post_link', [$this, 'filter_preview_post_link'], 10, 2);
+        add_action('show_user_profile', [$this, 'render_author_profile_fields']);
+        add_action('edit_user_profile', [$this, 'render_author_profile_fields']);
+        add_action('personal_options_update', [$this, 'save_author_profile_fields']);
+        add_action('edit_user_profile_update', [$this, 'save_author_profile_fields']);
+    }
+
+    /**
+     * Render clean English Author Slug & Role fields on the WordPress User Profile screen.
+     */
+    public function render_author_profile_fields(\WP_User $user): void {
+        $author_slug = (string) get_user_meta($user->ID, '_omni_ai_author_slug', true);
+        $author_role = (string) get_user_meta($user->ID, '_omni_ai_author_role', true);
+        ?>
+        <h3>تنظیمات صفحه نویسنده وبلاگ (Omni AI Suite)</h3>
+        <table class="form-table" role="presentation">
+            <tr>
+                <th><label for="omni_ai_author_slug">اسلاگ عمومی نویسنده (انگلیسی)</label></th>
+                <td>
+                    <input
+                        type="text"
+                        name="omni_ai_author_slug"
+                        id="omni_ai_author_slug"
+                        value="<?php echo esc_attr($author_slug); ?>"
+                        placeholder="مثلاً: vahid-behrouzieh"
+                        class="regular-text"
+                        dir="ltr"
+                    />
+                    <p class="description">
+                        برای آدرس صفحه نویسنده در وبلاگ (<code>/author/slug/</code>) استفاده می‌شود. از نام کاربری ورود ادمین استفاده نکنید.
+                    </p>
+                </td>
+            </tr>
+            <tr>
+                <th><label for="omni_ai_author_role">سمت / عنوان شغلی نویسنده</label></th>
+                <td>
+                    <input
+                        type="text"
+                        name="omni_ai_author_role"
+                        id="omni_ai_author_role"
+                        value="<?php echo esc_attr($author_role); ?>"
+                        placeholder="مثلاً: بنیان‌گذار و توسعه‌دهنده ارشد"
+                        class="regular-text"
+                    />
+                </td>
+            </tr>
+        </table>
+        <?php
+    }
+
+    /**
+     * Save Author Slug & Role fields from the WordPress User Profile screen.
+     */
+    public function save_author_profile_fields(int $user_id): void {
+        if (!current_user_can('edit_user', $user_id)) {
+            return;
+        }
+        if (isset($_POST['omni_ai_author_slug'])) {
+            $raw_slug = strtolower(trim(sanitize_text_field(wp_unslash((string) $_POST['omni_ai_author_slug']))));
+            $clean_slug = trim((string) preg_replace('/[^a-z0-9\-]+/', '-', $raw_slug), '-');
+            update_user_meta($user_id, '_omni_ai_author_slug', $clean_slug);
+        }
+        if (isset($_POST['omni_ai_author_role'])) {
+            $clean_role = sanitize_text_field(wp_unslash((string) $_POST['omni_ai_author_role']));
+            update_user_meta($user_id, '_omni_ai_author_role', $clean_role);
+        }
     }
 
     /**
@@ -841,6 +906,22 @@ class Headless_Controller {
         $author_id = absint($post->post_author);
         $author_name = sanitize_text_field(get_the_author_meta('display_name', $author_id)) ?: 'تحریریه زبراکد';
         $author_bio = sanitize_text_field(get_the_author_meta('description', $author_id)) ?: 'یادداشت‌های کاربردی برای ساختن نرم‌افزار بهتر.';
+        $custom_author_slug = trim((string) get_user_meta($author_id, '_omni_ai_author_slug', true));
+        $custom_author_role = sanitize_text_field((string) get_user_meta($author_id, '_omni_ai_author_role', true));
+
+        if ($custom_author_slug !== '') {
+            $author_slug = trim((string) preg_replace('/[^a-z0-9\-]+/', '-', strtolower($custom_author_slug)), '-');
+        } else {
+            $raw_nicename = sanitize_title((string) get_the_author_meta('user_nicename', $author_id));
+            // Never expose WordPress admin/system login usernames (e.g. admin_xpcocqfb, wp_admin) in public URLs
+            $is_unsafe_username = ($raw_nicename === '' || (bool) preg_match('/^(admin|wp|user|root)([_\-].*)?$/i', $raw_nicename));
+            $author_slug = $is_unsafe_username ? 'zebracode-editorial' : $raw_nicename;
+        }
+        if ($author_slug === '') {
+            $author_slug = 'zebracode-editorial';
+        }
+        $author_role = $custom_author_role !== '' ? $custom_author_role : 'تحریریه زبراکد';
+        $author_website = esc_url_raw((string) get_the_author_meta('user_url', $author_id));
 
         // Featured Image
         $featured_image = null;
@@ -848,11 +929,16 @@ class Headless_Controller {
         if ($thumb_id) {
             $img_src = wp_get_attachment_image_src($thumb_id, 'full');
             if ($img_src) {
+                $raw_alt = sanitize_text_field((string) get_post_meta($thumb_id, '_wp_attachment_image_alt', true));
+                $is_generated_filename = $raw_alt !== '' && (bool) preg_match(
+                    '/^(?:Gemini[\s_-]+Generated[\s_-]+Image|ChatGPT[\s_-]+Image|DALL[\s_-]*E|IMG[\s_-]*\d+|Screenshot[\s_-]*\d*|image[\s_-]*\d+)/i',
+                    $raw_alt
+                );
                 $featured_image = [
                     'url'    => esc_url_raw($img_src[0]),
                     'width'  => (int) $img_src[1],
                     'height' => (int) $img_src[2],
-                    'alt'    => sanitize_text_field(get_post_meta($thumb_id, '_wp_attachment_image_alt', true) ?: $post->post_title),
+                    'alt'    => ($raw_alt !== '' && !$is_generated_filename) ? $raw_alt : sanitize_text_field($post->post_title),
                 ];
             }
         }
@@ -882,7 +968,7 @@ class Headless_Controller {
                 if (is_array($item) && !empty($item['question']) && !empty($item['answer'])) {
                     $formatted_faq[] = [
                         'question' => sanitize_text_field($item['question']),
-                        'answer'   => sanitize_textarea_field($item['answer']),
+                        'answer'   => sanitize_textarea_field(preg_replace('/`([^`\n]+)`/u', '$1', (string) $item['answer'])),
                     ];
                 }
             }
@@ -1001,23 +1087,42 @@ class Headless_Controller {
         $post_ads = $disable_ads ? [] : \OmniAI\Modules\Ads_Manager::get_ads_for_post($post);
 
         // Content (rendered Gutenberg blocks or HTML)
-        $rendered_content = apply_filters('the_content', $post->post_content);
+        // Protect <pre>...</pre> blocks from wpautop (blank-line splitting) and wptexturize ('' -> ” and -- -> —)
+        $pre_blocks = [];
+        $protected_content = preg_replace_callback('/<pre\b[^>]*>[\s\S]*?<\/pre>/i', function ($m) use (&$pre_blocks) {
+            $token = '<!--OMNI_PRE_BLOCK_' . count($pre_blocks) . '-->';
+            $pre_blocks[$token] = $m[0];
+            return "\n\n{$token}\n\n";
+        }, (string) $post->post_content);
+
+        $rendered_content = apply_filters('the_content', $protected_content);
+
+        if (!empty($pre_blocks)) {
+            foreach ($pre_blocks as $token => $pre_html) {
+                $rendered_content = preg_replace('/<p>\s*' . preg_quote($token, '/') . '\s*<\/p>/i', $pre_html, $rendered_content);
+                $rendered_content = str_replace($token, $pre_html, $rendered_content);
+            }
+        }
         $site_settings = self::get_site_settings();
         $is_featured = ($site_settings['featured_mode'] ?? 'latest') === 'custom'
             && (int) ($site_settings['featured_post_id'] ?? 0) === $post_id;
 
         $audio_url = esc_url_raw((string) get_post_meta($post_id, \OmniAI\Modules\Audio_Generator::META_AUDIO_URL, true));
         $audio_duration = sanitize_text_field((string) get_post_meta($post_id, \OmniAI\Modules\Audio_Generator::META_DURATION, true));
+        $review_audio_url = esc_url_raw((string) get_post_meta($post_id, \OmniAI\Modules\Audio_Generator::META_REVIEW_AUDIO_URL, true));
+        $review_audio_duration = sanitize_text_field((string) get_post_meta($post_id, \OmniAI\Modules\Audio_Generator::META_REVIEW_DURATION, true));
 
         return [
-            'id'               => $post_id,
-            'slug'             => sanitize_title($post->post_name),
-            'title'            => $post_title,
-            'excerpt'          => $post_excerpt,
-            'content'          => $rendered_content,
-            'featured'         => $is_featured,
-            'audio_url'        => $audio_url ?: null,
-            'audio_duration'   => $audio_duration ?: null,
+            'id'                    => $post_id,
+            'slug'                  => sanitize_title($post->post_name),
+            'title'                 => $post_title,
+            'excerpt'               => $post_excerpt,
+            'content'               => $rendered_content,
+            'featured'              => $is_featured,
+            'audio_url'             => $audio_url ?: null,
+            'audio_duration'        => $audio_duration ?: null,
+            'review_audio_url'      => $review_audio_url ?: null,
+            'review_audio_duration' => $review_audio_duration ?: null,
             'views'            => (int) get_post_meta($post_id, '_omni_ai_views', true),
             'likes'            => (int) get_post_meta($post_id, '_omni_ai_likes', true),
             'category'         => $primary_category,
@@ -1027,11 +1132,13 @@ class Headless_Controller {
             'updated_at'       => get_post_modified_time('c', true, $post_id),
             'featured_image'   => $featured_image,
             'author'           => [
+                'slug'       => $author_slug,
                 'name'       => $author_name,
-                'role'       => 'تحریریه زبراکد',
+                'role'       => $author_role,
                 'bio'        => $author_bio,
                 'initials'   => mb_substr($author_name, 0, 2),
                 'avatar_url' => get_avatar_url((int) get_post_field('post_author', $post_id), ['size' => 128]) ?: '',
+                'website'    => $author_website,
             ],
             'meta_description' => $seo_desc,
             'faq'              => $formatted_faq,

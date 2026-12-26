@@ -14,6 +14,16 @@ import { formatNumber } from '@/lib/site';
 
 const SPEEDS = [1, 1.25, 1.5] as const;
 
+export type AudioTrackId = 'summary' | 'review';
+
+export interface AudioTrack {
+    id: AudioTrackId;
+    label: string;
+    shortLabel: string;
+    url: string;
+    duration?: string;
+}
+
 export function formatSeconds(sec: number): string {
     if (!Number.isFinite(sec) || sec < 0) return '۰۰:۰۰';
     const mins = Math.floor(sec / 60);
@@ -29,6 +39,8 @@ export function toPersianTimeText(value?: string): string {
 
 interface ArticleAudioContextValue {
     hasAudio: boolean;
+    tracks: AudioTrack[];
+    activeTrack: AudioTrack | null;
     playing: boolean;
     expanded: boolean;
     currentTime: number;
@@ -36,6 +48,7 @@ interface ArticleAudioContextValue {
     audioDuration?: string;
     speed: number;
     setExpanded: (expanded: boolean) => void;
+    selectTrack: (trackId: AudioTrackId, autoPlay?: boolean) => Promise<void>;
     togglePlay: () => Promise<void>;
     seekBy: (delta: number) => void;
     seekTo: (time: number) => void;
@@ -44,6 +57,8 @@ interface ArticleAudioContextValue {
 
 const DEFAULT_CONTEXT: ArticleAudioContextValue = {
     hasAudio: false,
+    tracks: [],
+    activeTrack: null,
     playing: false,
     expanded: false,
     currentTime: 0,
@@ -51,6 +66,7 @@ const DEFAULT_CONTEXT: ArticleAudioContextValue = {
     audioDuration: undefined,
     speed: 1,
     setExpanded: () => {},
+    selectTrack: async () => {},
     togglePlay: async () => {},
     seekBy: () => {},
     seekTo: () => {},
@@ -62,6 +78,8 @@ const ArticleAudioContext = createContext<ArticleAudioContextValue>(DEFAULT_CONT
 interface ArticleAudioProviderProps {
     audioUrl?: string;
     audioDuration?: string;
+    reviewAudioUrl?: string;
+    reviewAudioDuration?: string;
     title: string;
     children: ReactNode;
 }
@@ -84,32 +102,92 @@ function getMaxSeekableTime(audio: HTMLAudioElement, stateDuration: number): num
 export function ArticleAudioProvider({
     audioUrl,
     audioDuration,
+    reviewAudioUrl,
+    reviewAudioDuration,
     title,
     children,
 }: ArticleAudioProviderProps) {
     const audioRef = useRef<HTMLAudioElement | null>(null);
+    const pendingAutoPlayRef = useRef(false);
+
+    const tracks = useMemo<AudioTrack[]>(() => {
+        const list: AudioTrack[] = [];
+        if (audioUrl) {
+            list.push({
+                id: 'summary',
+                label: 'خلاصه مقاله',
+                shortLabel: 'خلاصه',
+                url: audioUrl,
+                duration: audioDuration,
+            });
+        }
+        if (reviewAudioUrl) {
+            list.push({
+                id: 'review',
+                label: 'نقد و بررسی عمیق',
+                shortLabel: 'نقد عمیق',
+                url: reviewAudioUrl,
+                duration: reviewAudioDuration,
+            });
+        }
+        return list;
+    }, [audioUrl, audioDuration, reviewAudioUrl, reviewAudioDuration]);
+
+    const [activeTrackId, setActiveTrackId] = useState<AudioTrackId>(
+        audioUrl ? 'summary' : 'review'
+    );
     const [expanded, setExpanded] = useState(false);
     const [playing, setPlaying] = useState(false);
     const [currentTime, setCurrentTime] = useState(0);
     const [duration, setDuration] = useState(0);
     const [speedIdx, setSpeedIdx] = useState(0);
 
-    const hasAudio = Boolean(audioUrl);
+    const activeTrack = useMemo<AudioTrack | null>(() => {
+        if (tracks.length === 0) return null;
+        return tracks.find((t) => t.id === activeTrackId) ?? tracks[0];
+    }, [tracks, activeTrackId]);
+
+    const hasAudio = tracks.length > 0;
     const speed = SPEEDS[speedIdx];
+    const activeUrl = activeTrack?.url;
 
+    // Reset state when article audio sources change
     useEffect(() => {
-        const audio = audioRef.current;
-        if (!audio) return;
-        audio.playbackRate = speed;
-    }, [speed]);
-
-    useEffect(() => {
+        setActiveTrackId(audioUrl ? 'summary' : 'review');
         setExpanded(false);
         setPlaying(false);
         setCurrentTime(0);
         setDuration(0);
         setSpeedIdx(0);
-    }, [audioUrl]);
+        pendingAutoPlayRef.current = false;
+    }, [audioUrl, reviewAudioUrl]);
+
+    useEffect(() => {
+        const audio = audioRef.current;
+        if (!audio) return;
+        audio.playbackRate = speed;
+    }, [speed, activeUrl]);
+
+    // When active track URL changes, reload and optionally auto-play
+    useEffect(() => {
+        const audio = audioRef.current;
+        setCurrentTime(0);
+        setDuration(0);
+        if (!audio || !activeUrl) {
+            setPlaying(false);
+            return;
+        }
+        audio.load();
+        if (pendingAutoPlayRef.current) {
+            pendingAutoPlayRef.current = false;
+            audio
+                .play()
+                .then(() => setPlaying(true))
+                .catch(() => setPlaying(false));
+        } else {
+            setPlaying(false);
+        }
+    }, [activeUrl]);
 
     const syncDuration = useCallback((el: HTMLAudioElement) => {
         if (Number.isFinite(el.duration) && el.duration > 0) {
@@ -133,6 +211,33 @@ export function ArticleAudioProvider({
             }
         }
     }, [expanded, playing]);
+
+    const selectTrack = useCallback(
+        async (trackId: AudioTrackId, autoPlay = false) => {
+            const target = tracks.find((t) => t.id === trackId);
+            if (!target) return;
+            if (!expanded) setExpanded(true);
+
+            if (activeTrack?.id === trackId) {
+                if (autoPlay && !playing) {
+                    const audio = audioRef.current;
+                    if (audio) {
+                        try {
+                            await audio.play();
+                            setPlaying(true);
+                        } catch {
+                            setPlaying(false);
+                        }
+                    }
+                }
+                return;
+            }
+
+            pendingAutoPlayRef.current = autoPlay || playing;
+            setActiveTrackId(trackId);
+        },
+        [tracks, expanded, activeTrack?.id, playing]
+    );
 
     const seekBy = useCallback(
         (delta: number) => {
@@ -172,13 +277,16 @@ export function ArticleAudioProvider({
     const value = useMemo<ArticleAudioContextValue>(
         () => ({
             hasAudio,
+            tracks,
+            activeTrack,
             playing,
             expanded,
             currentTime,
             duration,
-            audioDuration,
+            audioDuration: activeTrack?.duration,
             speed,
             setExpanded,
+            selectTrack,
             togglePlay,
             seekBy,
             seekTo,
@@ -186,12 +294,14 @@ export function ArticleAudioProvider({
         }),
         [
             hasAudio,
+            tracks,
+            activeTrack,
             playing,
             expanded,
             currentTime,
             duration,
-            audioDuration,
             speed,
+            selectTrack,
             togglePlay,
             seekBy,
             seekTo,
@@ -201,10 +311,10 @@ export function ArticleAudioProvider({
 
     return (
         <ArticleAudioContext.Provider value={value}>
-            {audioUrl && (
+            {activeUrl && (
                 <audio
                     ref={audioRef}
-                    src={audioUrl}
+                    src={activeUrl}
                     preload={expanded ? 'auto' : 'metadata'}
                     onLoadedMetadata={(e) => syncDuration(e.currentTarget)}
                     onDurationChange={(e) => syncDuration(e.currentTarget)}
@@ -212,7 +322,7 @@ export function ArticleAudioProvider({
                     onPlay={() => setPlaying(true)}
                     onPause={() => setPlaying(false)}
                     onEnded={() => setPlaying(false)}
-                    aria-label={`نسخه صوتی: ${title}`}
+                    aria-label={`${activeTrack?.label ?? 'نسخه صوتی'}: ${title}`}
                 />
             )}
             {children}

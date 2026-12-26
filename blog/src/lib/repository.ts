@@ -7,7 +7,8 @@ import { jsonDebugging } from '@/content/json-debugging';
 import { jsonToTypescript } from '@/content/json-to-typescript';
 import { jwtVerification } from '@/content/jwt-verification';
 import { uuidV4V7 } from '@/content/uuid-v4-v7';
-import type { Category, FeaturedImage, InlineToken, Post, PostComment, PostSummary, RankMathSeo, SiteSocialLinks, ToolLink } from '@/lib/types';
+import type { AuthorProfile, Category, FeaturedImage, InlineToken, Post, PostComment, PostSummary, RankMathSeo, SiteSocialLinks, ToolLink } from '@/lib/types';
+import { getAuthorSlug, slugsMatch } from '@/lib/site';
 
 // Static data behind an async repository boundary for a future API; no WordPress connection yet.
 const fallbackPosts: Post[] = [
@@ -98,20 +99,30 @@ export function toPost(value: unknown): Post | undefined {
     const rawAvatarUrl = typeof authorValue.avatar_url === 'string' && /^https?:\/\//i.test(authorValue.avatar_url.trim())
         ? authorValue.avatar_url.trim()
         : undefined;
+    const rawAuthorSlug = typeof authorValue.slug === 'string' && authorValue.slug.trim()
+        ? authorValue.slug.trim()
+        : undefined;
+    const rawAuthorWebsite = typeof authorValue.website === 'string' && /^https?:\/\//i.test(authorValue.website.trim())
+        ? authorValue.website.trim()
+        : undefined;
     const author = isEditorialAuthor
         ? {
+            slug: 'zebracode-editorial',
             name: 'تحریریه زبراکد',
             role: 'تیم فنی و تولید محتوا',
             bio: 'در تحریریه زبراکد، چالش‌های واقعی برنامه‌نویسی و مهندسی نرم‌افزار را با مثال‌های کاربردی و ابزارهای تعاملی بررسی می‌کنیم.',
             initials: 'ZC',
             ...(rawAvatarUrl ? { avatarUrl: rawAvatarUrl } : {}),
+            ...(rawAuthorWebsite ? { website: rawAuthorWebsite } : {}),
         }
         : {
+            slug: getAuthorSlug({ slug: rawAuthorSlug, name: rawAuthorName }),
             name: rawAuthorName,
             role: typeof authorValue.role === 'string' && authorValue.role.trim() ? authorValue.role.trim() : 'نویسنده',
             bio: typeof authorValue.bio === 'string' && authorValue.bio.trim() ? authorValue.bio.trim() : 'یادداشت‌های کاربردی برای ساختن نرم‌افزار بهتر.',
             initials: typeof authorValue.initials === 'string' && authorValue.initials.trim() ? authorValue.initials.trim() : rawAuthorName.slice(0, 2),
             ...(rawAvatarUrl ? { avatarUrl: rawAvatarUrl } : {}),
+            ...(rawAuthorWebsite ? { website: rawAuthorWebsite } : {}),
         };
 
     const faq = Array.isArray(item.faq) ? item.faq.filter((entry): entry is { question: string; answer: string } => Boolean(entry && typeof entry === 'object' && typeof (entry as Record<string, unknown>).question === 'string' && typeof (entry as Record<string, unknown>).answer === 'string')) : [];
@@ -155,11 +166,13 @@ export function toPost(value: unknown): Post | undefined {
     if (item.featured_image && typeof item.featured_image === 'object') {
         const fi = item.featured_image as Record<string, unknown>;
         if (typeof fi.url === 'string' && fi.url.trim()) {
+            const rawAlt = typeof fi.alt === 'string' ? fi.alt.trim() : '';
+            const isGeneratedFilename = /^(?:Gemini[\s_-]+Generated[\s_-]+Image|ChatGPT[\s_-]+Image|DALL[\s_-]*E|IMG[\s_-]*\d+|Screenshot[\s_-]*\d*|image[\s_-]*\d+)/i.test(rawAlt);
             featuredImage = {
                 url: fi.url.trim(),
                 width: typeof fi.width === 'number' ? fi.width : undefined,
                 height: typeof fi.height === 'number' ? fi.height : undefined,
-                alt: typeof fi.alt === 'string' ? fi.alt : title,
+                alt: rawAlt && !isGeneratedFilename ? rawAlt : title,
             };
         }
     }
@@ -251,6 +264,8 @@ export function toPost(value: unknown): Post | undefined {
         ...(parsedComments.length > 0 ? { comments: parsedComments } : {}),
         ...(typeof item.audio_url === 'string' && /^https?:\/\//i.test(item.audio_url.trim()) ? { audioUrl: item.audio_url.trim() } : {}),
         ...(typeof item.audio_duration === 'string' && item.audio_duration.trim() ? { audioDuration: item.audio_duration.trim() } : {}),
+        ...(typeof item.review_audio_url === 'string' && /^https?:\/\//i.test(item.review_audio_url.trim()) ? { reviewAudioUrl: item.review_audio_url.trim() } : {}),
+        ...(typeof item.review_audio_duration === 'string' && item.review_audio_duration.trim() ? { reviewAudioDuration: item.review_audio_duration.trim() } : {}),
         views: typeof item.views === 'number' ? item.views : Number(item.views) || 0,
         likes: typeof item.likes === 'number' ? item.likes : Number(item.likes) || 0,
     };
@@ -381,7 +396,10 @@ export function htmlToBlocks(html: string, stripFaq = false, usedHeadingIds = ne
             if (code) {
                 const lang = languageMatch?.[1] ?? 'text';
                 const prev = blocks[blocks.length - 1];
-                if (prev && prev.type === 'code' && lang === 'text' && prev.mergedLeaked) {
+                const prevOpenBraces = prev && prev.type === 'code'
+                    ? (prev.code.match(/\{/g) || []).length - (prev.code.match(/\}/g) || []).length
+                    : 0;
+                if (prev && prev.type === 'code' && lang === 'text' && (prev.mergedLeaked || prevOpenBraces > 0)) {
                     prev.code = `${prev.code}\n\n${code}`;
                 } else {
                     blocks.push({ type: 'code', language: lang, code });
@@ -557,11 +575,15 @@ function decodeHtmlEntities(value: string): string {
 }
 
 function normalizeExtractedCode(raw: string): string {
-    return decodeHtmlEntities(
-        raw
-            .replace(/<br\s*\/?>/gi, '\n')
-            .replace(/<[^>]+>/g, '')
-    )
+    const unwrapped = raw
+        .replace(/^\s*<code(?:\s[^>]*)?>/i, '')
+        .replace(/<\/code>\s*$/i, '')
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<\/?(?:span|strong|em|b|i)\b[^>]*>/gi, '');
+
+    return decodeHtmlEntities(unwrapped)
+        .replace(/([:=(\[{,\s])”(?=[,;\s)\]}]|$)/g, "$1''")
+        .replace(/^([ \t]*)—([ \t])/gm, '$1--$2')
         .replace(/[‘’]/g, "'")
         .replace(/[“”]/g, '"')
         .trim();
@@ -758,6 +780,40 @@ export async function getPostsByCategory(slug: string): Promise<PostSummary[]> {
     } catch {}
     return (await getPosts())
         .filter(post => post.category === slug || post.category === decodedSlug)
+        .map(summarize);
+}
+
+export async function getAuthors(): Promise<AuthorProfile[]> {
+    const posts = await getPosts();
+    const map = new Map<string, AuthorProfile>();
+
+    for (const post of posts) {
+        const slug = getAuthorSlug(post.author);
+        const existing = map.get(slug);
+        if (existing) {
+            existing.postCount += 1;
+            if (!existing.avatarUrl && post.author.avatarUrl) {
+                existing.avatarUrl = post.author.avatarUrl;
+            }
+            if (!existing.website && post.author.website) {
+                existing.website = post.author.website;
+            }
+        } else {
+            map.set(slug, {
+                ...post.author,
+                slug,
+                postCount: 1,
+            });
+        }
+    }
+
+    return Array.from(map.values()).sort((a, b) => b.postCount - a.postCount || a.name.localeCompare(b.name, 'fa'));
+}
+
+export async function getPostsByAuthor(slug: string): Promise<PostSummary[]> {
+    const posts = await getPosts();
+    return posts
+        .filter((post) => slugsMatch(getAuthorSlug(post.author), slug))
         .map(summarize);
 }
 

@@ -25,10 +25,25 @@ export default function DeployManager() {
     last_triggered: null,
   });
 
+  const detectInitialEnv = () => {
+    try {
+      const host = (window.location.hostname || '').toLowerCase();
+      if (/^(test|staging|stage|dev|beta)\./i.test(host) || host.includes('localhost') || host === '127.0.0.1' || host.endsWith('.local') || host.endsWith('.test')) {
+        return 'staging';
+      }
+    } catch (_) {}
+    return 'production';
+  };
+
+  const [environment, setEnvironment] = useState(detectInitialEnv);
+  const [siteHost, setSiteHost] = useState(() => window.location.hostname || '');
   const [inputToken, setInputToken] = useState('');
   const [runs, setRuns] = useState([]);
   const [githubError, setGithubError] = useState(null);
+  const [waitingForNewRun, setWaitingForNewRun] = useState(false);
   const pollTimerRef = useRef(null);
+  const watchTimerRef = useRef(null);
+  const previousTopRunIdRef = useRef(null);
 
   const [siteSettings, setSiteSettings] = useState({
     featured_mode: 'latest',
@@ -52,6 +67,7 @@ export default function DeployManager() {
     fetchSiteSettings();
     return () => {
       if (pollTimerRef.current) clearInterval(pollTimerRef.current);
+      if (watchTimerRef.current) clearInterval(watchTimerRef.current);
     };
   }, []);
 
@@ -100,9 +116,10 @@ export default function DeployManager() {
     }
   };
 
-  // Auto poll every 10 seconds if any run is queued or in_progress
+  // Auto poll every 10 seconds if any run is active (queued, in_progress, waiting, requested, pending)
   useEffect(() => {
-    const hasActiveRun = runs.some((r) => r.status === 'queued' || r.status === 'in_progress' || r.status === 'waiting');
+    const activeStatuses = ['queued', 'in_progress', 'waiting', 'requested', 'pending'];
+    const hasActiveRun = runs.some((r) => activeStatuses.includes(r.status));
     if (hasActiveRun) {
       if (!pollTimerRef.current) {
         pollTimerRef.current = setInterval(() => {
@@ -117,17 +134,40 @@ export default function DeployManager() {
     }
   }, [runs]);
 
+  const stopWatchPolling = () => {
+    if (watchTimerRef.current) {
+      clearInterval(watchTimerRef.current);
+      watchTimerRef.current = null;
+    }
+    setWaitingForNewRun(false);
+  };
+
   const fetchDeployStatus = async (isBackground = false) => {
     if (!isBackground) setLoading(true);
     else setRefreshing(true);
 
     try {
-      const res = await apiFetch('deploy');
+      const res = await apiFetch(`deploy?_ts=${Date.now()}`);
       const data = await res.json();
       if (data && data.success) {
+        if (data.environment === 'staging' || data.environment === 'production') {
+          setEnvironment(data.environment);
+        }
+        if (data.site_host) {
+          setSiteHost(data.site_host);
+        }
         setSettings(data.settings || {});
-        setRuns(Array.isArray(data.runs) ? data.runs : []);
+        const nextRuns = Array.isArray(data.runs) ? data.runs : [];
+        setRuns(nextRuns);
         setGithubError(data.github_error || null);
+
+        // If we were watching for a newly triggered run, stop fast watch once the new run ID appears
+        if (watchTimerRef.current && nextRuns.length > 0) {
+          const newestId = nextRuns[0]?.id;
+          if (newestId && newestId !== previousTopRunIdRef.current) {
+            stopWatchPolling();
+          }
+        }
       } else {
         throw new Error(data?.message || 'خطا در دریافت وضعیت CI/CD');
       }
@@ -161,6 +201,7 @@ export default function DeployManager() {
 
     setTriggering(target);
     setNotice(null);
+    previousTopRunIdRef.current = runs[0]?.id || null;
 
     try {
       const res = await apiFetch('deploy', {
@@ -175,11 +216,25 @@ export default function DeployManager() {
 
       const data = await res.json();
       if (data && data.success) {
+        if (data.last_triggered) {
+          setSettings((prev) => ({ ...prev, last_triggered: data.last_triggered }));
+        }
         setNotice({
           type: 'success',
           message: data.message || `بیلد ${target === 'production' ? 'پروداکشن' : 'استیجینگ'} با موفقیت آغاز شد 🚀`,
         });
-        // Immediately refresh status to show the newly queued run
+
+        // Poll every 4 seconds for up to 45 seconds so GitHub Actions has time to register the new run
+        stopWatchPolling();
+        setWaitingForNewRun(true);
+        let attempts = 0;
+        watchTimerRef.current = setInterval(() => {
+          attempts += 1;
+          fetchDeployStatus(true);
+          if (attempts >= 11) {
+            stopWatchPolling();
+          }
+        }, 4000);
         setTimeout(() => fetchDeployStatus(true), 2500);
       } else {
         throw new Error(data?.message || 'خطا در ارسال درخواست به گیت‌هاب');
@@ -229,7 +284,7 @@ export default function DeployManager() {
   };
 
   const formatRunStatus = (status, conclusion) => {
-    if (status === 'queued') {
+    if (status === 'queued' || status === 'waiting' || status === 'requested' || status === 'pending') {
       return (
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '3px 9px', borderRadius: '12px', background: '#fef3c7', color: '#92400e', fontSize: '11.5px', fontWeight: 600 }}>
           <span>⏳</span>
@@ -345,8 +400,22 @@ export default function DeployManager() {
         <CardBody style={{ padding: '24px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
             <div>
-              <h2 style={{ fontSize: '18px', fontWeight: 700, margin: '0 0 6px 0', color: '#0f172a', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <h2 style={{ fontSize: '18px', fontWeight: 700, margin: '0 0 6px 0', color: '#0f172a', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                 <span>🚀 بیلد و استقرار وبلاگ (GitHub Actions CI/CD)</span>
+                <span
+                  style={{
+                    fontSize: '11.5px',
+                    fontWeight: 600,
+                    padding: '3px 10px',
+                    borderRadius: '999px',
+                    background: environment === 'staging' ? '#e0f2fe' : '#dcfce7',
+                    color: environment === 'staging' ? '#0369a1' : '#15803d',
+                    border: `1px solid ${environment === 'staging' ? '#bae6fd' : '#bbf7d0'}`,
+                  }}
+                >
+                  {environment === 'staging' ? '🧪 سامانه تست (Staging)' : '🌐 سامانه اصلی (Production)'}
+                  {siteHost ? ` • ${siteHost}` : ''}
+                </span>
               </h2>
               <p style={{ margin: 0, fontSize: '13px', color: '#64748b', lineHeight: 1.6 }}>
                 اجرای آنی بیلد Next.js وبلاگ و آپلود امن استاتیک در سرور از طریق صف متوالی گیت‌هاب اکشنز (بدون تداخل FTP).
@@ -365,43 +434,47 @@ export default function DeployManager() {
                 <span>بروزرسانی وضعیت</span>
               </Button>
 
-              <Button
-                variant="primary"
-                onClick={() => handleTriggerDeploy('staging')}
-                disabled={triggering !== null || loading}
-                style={{
-                  height: '40px',
-                  fontSize: '13px',
-                  borderRadius: '8px',
-                  background: '#0284c7',
-                  borderColor: '#0284c7',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                }}
-              >
-                {triggering === 'staging' ? <Spinner /> : <span>🧪</span>}
-                <span>بیلد سرور تست (Staging)</span>
-              </Button>
-
-              <Button
-                variant="primary"
-                onClick={() => handleTriggerDeploy('production')}
-                disabled={triggering !== null || loading}
-                style={{
-                  height: '40px',
-                  fontSize: '13px',
-                  borderRadius: '8px',
-                  background: '#059669',
-                  borderColor: '#059669',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                }}
-              >
-                {triggering === 'production' ? <Spinner /> : <span>🌐</span>}
-                <span>بیلد سرور اصلی (Production)</span>
-              </Button>
+              {environment === 'staging' ? (
+                <Button
+                  key="btn-deploy-staging"
+                  variant="primary"
+                  onClick={() => handleTriggerDeploy('staging')}
+                  disabled={triggering !== null || loading}
+                  style={{
+                    height: '40px',
+                    fontSize: '13px',
+                    borderRadius: '8px',
+                    background: '#0284c7',
+                    borderColor: '#0284c7',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                  }}
+                >
+                  {triggering === 'staging' ? <Spinner key="spin-staging" /> : <span key="ico-staging">🧪</span>}
+                  <span>بیلد سرور تست (Staging)</span>
+                </Button>
+              ) : (
+                <Button
+                  key="btn-deploy-production"
+                  variant="primary"
+                  onClick={() => handleTriggerDeploy('production')}
+                  disabled={triggering !== null || loading}
+                  style={{
+                    height: '40px',
+                    fontSize: '13px',
+                    borderRadius: '8px',
+                    background: '#059669',
+                    borderColor: '#059669',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                  }}
+                >
+                  {triggering === 'production' ? <Spinner key="spin-prod" /> : <span key="ico-prod">🌐</span>}
+                  <span>بیلد سرور اصلی (Production)</span>
+                </Button>
+              )}
             </div>
           </div>
         </CardBody>
@@ -422,14 +495,22 @@ export default function DeployManager() {
       {/* Live GitHub Actions Queue Table */}
       <Card style={{ marginBottom: '24px' }}>
         <CardHeader style={{ padding: '14px 20px', background: '#f8fafc', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             <span style={{ fontSize: '15px' }}>📋</span>
             <strong style={{ fontSize: '14px', color: '#0f172a' }}>
-              {isFa ? 'صف و وضعیت آخرین گردش‌های کار در GitHub Actions' : 'GitHub Actions Workflow Runs & Queue'}
+              {isFa
+                ? `صف و وضعیت آخرین بیلدهای ${environment === 'staging' ? 'سرور تست' : 'سرور اصلی'} در GitHub Actions`
+                : 'GitHub Actions Workflow Runs & Queue'}
             </strong>
             <span style={{ fontSize: '12px', padding: '2px 8px', borderRadius: '12px', background: '#e2e8f0', color: '#475569', fontWeight: 600 }}>
               {runs.length} اجرا
             </span>
+            {waitingForNewRun && (
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11.5px', padding: '2px 9px', borderRadius: '12px', background: '#fef3c7', color: '#92400e', fontWeight: 600 }}>
+                <Spinner />
+                <span>در حال دریافت وضعیت بیلد جدید از گیت‌هاب...</span>
+              </span>
+            )}
           </div>
 
           {settings.last_triggered && (
@@ -646,7 +727,7 @@ export default function DeployManager() {
                 disabled={saving}
                 style={{ height: '38px', padding: '0 20px', borderRadius: '6px', fontSize: '13px' }}
               >
-                {saving ? <Spinner /> : 'ذخیره تنظیمات CI/CD'}
+                {saving ? <Spinner key="save-spin" /> : <span key="save-label">ذخیره تنظیمات CI/CD</span>}
               </Button>
             </div>
           </form>
