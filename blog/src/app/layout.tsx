@@ -1,8 +1,11 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
+import QueryRobotsGuard from '@/components/QueryRobotsGuard';
 import { getCategories, getPostSummaries, getSiteBranding } from '@/lib/repository';
+import { NOINDEX_QUERY_INLINE_SCRIPT } from '@/lib/seo';
 import { absoluteUrl, BLOG_BASE_PATH, site, slugsMatch } from '@/lib/site';
 import './globals.css';
 
@@ -56,8 +59,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         count: summaries.filter((post) => slugsMatch(post.category, cat.slug)).length,
     }));
     return <html lang="fa" dir="rtl" suppressHydrationWarning className={persian.variable}>
-        <head><script dangerouslySetInnerHTML={{ __html: initializeTheme }} /></head>
+        <head>
+            <script dangerouslySetInnerHTML={{ __html: initializeTheme }} />
+            <script dangerouslySetInnerHTML={{ __html: NOINDEX_QUERY_INLINE_SCRIPT }} />
+        </head>
         <body>
+            <Suspense fallback={null}>
+                <QueryRobotsGuard />
+            </Suspense>
             <a className="skip-link" href="#main-content">رفتن به محتوای اصلی</a>
             <SiteHeader logoUrl={branding.logoUrl} savedPostsIndex={savedPostsIndex} categories={categoriesWithCounts} />
             <main id="main-content" tabIndex={-1}>{children}</main>

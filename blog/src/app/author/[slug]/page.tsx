@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ChevronLeft, ExternalLink, FileText } from 'lucide-react';
 import { getAuthors, getCategories, getPostsByAuthor } from '@/lib/repository';
-import { absoluteUrl, authorPath, findAuthorBySlug, findCategoryBySlug, formatNumber, site } from '@/lib/site';
+import { absoluteUrl, authorPath, findAuthorBySlug, findCategoryBySlug, formatNumber } from '@/lib/site';
 import PostCard from '@/components/PostCard';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         title: `${author.name} | نویسنده`,
         description,
         alternates: { canonical: url },
-        robots: { index: site.indexable, follow: true },
+        robots: { index: false, follow: true },
         openGraph: {
             title: `${author.name} | وبلاگ زبراکد`,
             description,

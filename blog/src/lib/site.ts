@@ -19,8 +19,12 @@ export const site = {
     indexable: process.env.NEXT_PUBLIC_BLOG_INDEXABLE === 'true',
 };
 
+export const CATEGORY_PAGE_SIZE = 9;
+
 export const postPath = (slug: string) => `/${encodeURIComponent(slug)}/`;
 export const categoryPath = (slug: string) => `/category/${encodeURIComponent(slug)}/`;
+export const categoryPagePath = (slug: string, page: number) =>
+    page <= 1 ? categoryPath(slug) : `/category/${encodeURIComponent(slug)}/page/${page}/`;
 export const authorPath = (slug: string) => `/author/${encodeURIComponent(slug)}/`;
 
 export function getAuthorSlug(author: { slug?: string; name: string }): string {

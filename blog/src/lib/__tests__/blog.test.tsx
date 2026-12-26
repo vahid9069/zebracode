@@ -4,12 +4,16 @@ import { describe, expect, it, vi } from 'vitest';
 import * as repository from '@/lib/repository';
 import { getAllPosts, getCategories, getPostBySlug, getPostSummaries, getPostsByCategory, getRelatedPosts, htmlToBlocks } from '@/lib/repository';
 import { filterPosts } from '@/lib/search';
-import { absoluteUrl, categoryPath, formatDate, getToolUrl, postPath, site } from '@/lib/site';
+import { absoluteUrl, authorPath, categoryPagePath, categoryPath, formatDate, getToolUrl, postPath, site } from '@/lib/site';
+import { hasNoindexQueryParams, isInherentlyNoindexPath, syncQuerySeoTags } from '@/lib/seo';
 import ArticleCatalog, { buildPaginationItems } from '@/components/ArticleCatalog';
 import ArticleReader from '@/components/ArticleReader';
+import CategoryPageView, { buildCategoryMetadata } from '@/components/CategoryPageView';
 import { metadata as homeMetadata } from '@/app/page';
 import ArticlePage, { generateMetadata, generateStaticParams } from '@/app/[slug]/page';
-import CategoryPage, { generateMetadata as generateCategoryMetadata, generateStaticParams as categoryParams } from '@/app/category/[slug]/page';
+import AuthorPage, { generateMetadata as generateAuthorMetadata } from '@/app/author/[slug]/page';
+import CategoryPage, { generateMetadata as generateCategoryMetadata, generateStaticParams as categoryParams } from '@/app/category/[...segments]/page';
+import robots from '@/app/robots';
 import sitemap from '@/app/sitemap';
 
 describe('static Persian blog content', () => {
@@ -104,7 +108,7 @@ describe('blog routing and metadata', () => {
         expect(await generateStaticParams()).toHaveLength(8);
         expect(await categoryParams()).toHaveLength(6);
         const sitemapEntries = await sitemap();
-        expect(sitemapEntries).toHaveLength(16);
+        expect(sitemapEntries).toHaveLength(15);
         expect(sitemapEntries.map((entry) => entry.url)).toEqual(
             expect.arrayContaining([
                 absoluteUrl('/'),
@@ -112,11 +116,19 @@ describe('blog routing and metadata', () => {
                 absoluteUrl(postPath('json-debugging')),
             ])
         );
+        expect(sitemapEntries.some((entry) => entry.url.includes('/author/'))).toBe(false);
+        expect(sitemapEntries.some((entry) => entry.url.includes('/page/'))).toBe(false);
+        expect(sitemapEntries.every((entry) => entry.url.endsWith('/'))).toBe(true);
         expect(homeMetadata.robots).toEqual({ index: site.indexable, follow: true });
-        const categoryMeta = await generateCategoryMetadata({ params: Promise.resolve({ slug: 'security' }) });
+        const categoryMeta = await generateCategoryMetadata({ params: Promise.resolve({ segments: ['security'] }) });
         expect(categoryMeta.robots).toEqual({ index: site.indexable, follow: true });
+        const authorMeta = await generateAuthorMetadata({ params: Promise.resolve({ slug: 'zebracode-editorial' }) });
+        expect(authorMeta.robots).toEqual({ index: false, follow: true });
+        expect(authorMeta.alternates?.canonical).toBe(absoluteUrl(authorPath('zebracode-editorial')));
         expect(postPath('json-debugging')).toBe('/json-debugging/');
         expect(categoryPath('data')).toBe('/category/data/');
+        expect(categoryPagePath('data', 1)).toBe('/category/data/');
+        expect(categoryPagePath('data', 2)).toBe('/category/data/page/2/');
         expect(new URL(absoluteUrl(postPath('json-debugging'))).pathname).toBe('/blog/json-debugging/');
         expect(new URL(getToolUrl('json-format')).pathname).toBe('/json-format/');
         expect(formatDate('2026-10-17')).not.toContain('Invalid');
@@ -344,11 +356,171 @@ describe('server-rendered Persian reading experience', () => {
     });
 
     it('renders category page with navigable category links and accurate counts', async () => {
-        const html = renderToStaticMarkup(await CategoryPage({ params: Promise.resolve({ slug: 'security' }) }));
+        const html = renderToStaticMarkup(await CategoryPage({ params: Promise.resolve({ segments: ['security'] }) }));
         expect(html).toContain('aria-current="page"');
         expect(html).toContain('href="/category/data"');
         expect(html).toContain('توسعه و برنامه‌نویسی</span><span class="zc-filter-count">۳</span>');
         expect(html).toContain('href="/"');
         expect(html).toContain('مقالات این موضوع');
+    });
+
+    it('enforces SEO rules for category pagination, query params, authors, and robots.txt', async () => {
+        const categories = await getCategories();
+        const securityCat = categories.find((c) => c.slug === 'security')!;
+        const allPosts = await getPostSummaries();
+
+        // Page 1 metadata & description
+        const metaPage1 = buildCategoryMetadata(securityCat, 1);
+        expect(metaPage1.title).toBe(securityCat.name);
+        expect(metaPage1.alternates?.canonical).toBe(absoluteUrl(categoryPath('security')));
+        expect(metaPage1.robots).toEqual({ index: site.indexable, follow: true });
+
+        const htmlPage1 = renderToStaticMarkup(
+            <CategoryPageView category={securityCat} categories={categories} allPosts={allPosts} page={1} />
+        );
+        expect(htmlPage1).toContain(securityCat.description);
+
+        // Page 2 metadata & hidden intro description
+        const metaPage2 = buildCategoryMetadata(securityCat, 2);
+        expect(metaPage2.title).toBe(`${securityCat.name} — صفحه ۲`);
+        expect(metaPage2.alternates?.canonical).toBe(absoluteUrl(categoryPagePath('security', 2)));
+        expect(metaPage2.robots).toEqual({ index: site.indexable, follow: true });
+
+        const htmlPage2 = renderToStaticMarkup(
+            <CategoryPageView category={securityCat} categories={categories} allPosts={allPosts} page={2} />
+        );
+        expect(htmlPage2).not.toContain(securityCat.description);
+        expect(htmlPage2).toContain(`${securityCat.name} — صفحه ۲`);
+
+        // Query param noindex detection
+        expect(hasNoindexQueryParams('?q=json')).toBe(true);
+        expect(hasNoindexQueryParams('?q=')).toBe(true);
+        expect(hasNoindexQueryParams('?s=jwt')).toBe(true);
+        expect(hasNoindexQueryParams('?sort=newest')).toBe(true);
+        expect(hasNoindexQueryParams('?filter=saved')).toBe(true);
+        expect(hasNoindexQueryParams('?page=2&SORT=asc')).toBe(true);
+        expect(hasNoindexQueryParams('?page=2')).toBe(false);
+        expect(hasNoindexQueryParams('')).toBe(false);
+
+        // Author page still renders cleanly while marked noindex, follow
+        const authorHtml = renderToStaticMarkup(await AuthorPage({ params: Promise.resolve({ slug: 'zebracode-editorial' }) }));
+        expect(authorHtml).toContain('تحریریه زبراکد');
+
+        // /category/[slug]/page/1/ must never be generated or accepted, and page 1 links point to /category/[slug]/
+        const generatedCategoryParams = await categoryParams();
+        expect(generatedCategoryParams.some((p) => p.segments[1] === 'page' && p.segments[2] === '1')).toBe(false);
+        await expect(CategoryPage({ params: Promise.resolve({ segments: ['security', 'page', '1'] }) })).rejects.toThrow();
+
+        const paginatedCatalogHtml = renderToStaticMarkup(
+            <ArticleCatalog
+                initialPosts={allPosts}
+                categories={categories}
+                initialCategory="development"
+                categoryPaginationSlug="development"
+                initialPage={2}
+                pageSize={1}
+            />
+        );
+        expect(paginatedCatalogHtml).toContain('href="/category/development"');
+        expect(paginatedCatalogHtml).not.toContain('/page/1');
+
+        // syncQuerySeoTags: single robots tag, temporary canonical removal, and safe SPA restoration
+        const createMockDocument = (initialRobots: string, initialCanonical: string) => {
+            type MockEl = {
+                tag: string;
+                attrs: Record<string, string>;
+                getAttribute: (name: string) => string | null;
+                setAttribute: (name: string, value: string) => void;
+                removeAttribute: (name: string) => void;
+                remove: () => void;
+            };
+            const headNodes: MockEl[] = [];
+            const makeEl = (tag: string, attrs: Record<string, string> = {}): MockEl => {
+                const el: MockEl = {
+                    tag: tag.toLowerCase(),
+                    attrs: { ...attrs },
+                    getAttribute(name: string) {
+                        return Object.prototype.hasOwnProperty.call(this.attrs, name) ? this.attrs[name] : null;
+                    },
+                    setAttribute(name: string, value: string) {
+                        this.attrs[name] = value;
+                    },
+                    removeAttribute(name: string) {
+                        delete this.attrs[name];
+                    },
+                    remove() {
+                        const idx = headNodes.indexOf(el);
+                        if (idx >= 0) headNodes.splice(idx, 1);
+                    },
+                };
+                return el;
+            };
+            headNodes.push(makeEl('meta', { name: 'robots', content: initialRobots }));
+            headNodes.push(makeEl('link', { rel: 'canonical', href: initialCanonical }));
+
+            const matchSelector = (selector: string) => {
+                if (selector.startsWith('meta[name="robots"')) {
+                    return headNodes.filter((el) => el.tag === 'meta' && el.attrs.name?.toLowerCase() === 'robots');
+                }
+                if (selector.startsWith('link[rel="canonical"')) {
+                    return headNodes.filter((el) => el.tag === 'link' && el.attrs.rel?.toLowerCase() === 'canonical');
+                }
+                return [];
+            };
+
+            const dataset: Record<string, string> = {};
+            const doc = {
+                documentElement: { dataset },
+                head: {
+                    querySelector: (selector: string) => matchSelector(selector)[0] ?? null,
+                    querySelectorAll: (selector: string) => matchSelector(selector),
+                    appendChild: (el: MockEl) => {
+                        headNodes.push(el);
+                        return el;
+                    },
+                },
+                createElement: (tag: string) => makeEl(tag),
+            } as unknown as Document;
+
+            return { doc, headNodes };
+        };
+
+        // 1) Parameterized URL updates existing robots (no duplicate) and removes canonical
+        const mock1 = createMockDocument('index, follow', 'https://blog.zebracode.ir/');
+        syncQuerySeoTags(mock1.doc, '/', '?q=json');
+        expect(mock1.headNodes.filter((n) => n.tag === 'meta' && n.attrs.name === 'robots')).toHaveLength(1);
+        expect(mock1.headNodes.find((n) => n.tag === 'meta')?.attrs.content).toBe('noindex, follow');
+        expect(mock1.headNodes.filter((n) => n.tag === 'link' && n.attrs.rel === 'canonical')).toHaveLength(0);
+
+        // 2) Returning to clean same pathname restores both robots and canonical
+        syncQuerySeoTags(mock1.doc, '/', '');
+        expect(mock1.headNodes.find((n) => n.tag === 'meta')?.attrs.content).toBe('index, follow');
+        expect(mock1.headNodes.find((n) => n.tag === 'link')?.attrs.href).toBe('https://blog.zebracode.ir/');
+
+        // 3) Navigating from parameterized URL to inherently noindex /author/* preserves noindex
+        const mock2 = createMockDocument('index, follow', 'https://blog.zebracode.ir/');
+        syncQuerySeoTags(mock2.doc, '/', '?sort=newest');
+        expect(isInherentlyNoindexPath('/author/zebracode-editorial/')).toBe(true);
+        expect(isInherentlyNoindexPath('/blog/author/zebracode-editorial/')).toBe(true);
+        syncQuerySeoTags(mock2.doc, '/author/zebracode-editorial/', '');
+        expect(mock2.headNodes.find((n) => n.tag === 'meta')?.attrs.content).toBe('noindex, follow');
+
+        // 4) Navigating from parameterized URL to normal article restores index, follow
+        const mock3 = createMockDocument('index, follow', 'https://blog.zebracode.ir/');
+        syncQuerySeoTags(mock3.doc, '/', '?filter=saved');
+        syncQuerySeoTags(mock3.doc, '/json-debugging/', '');
+        expect(mock3.headNodes.find((n) => n.tag === 'meta')?.attrs.content).toBe('index, follow');
+
+        // robots.txt never disallows noindex routes when indexable
+        const prevIndexable = site.indexable;
+        site.indexable = true;
+        try {
+            const robotsConfig = robots();
+            const rules = Array.isArray(robotsConfig.rules) ? robotsConfig.rules : [robotsConfig.rules];
+            expect(rules.every((rule) => !rule.disallow)).toBe(true);
+            expect(robotsConfig.sitemap).toBe(absoluteUrl('/sitemap.xml'));
+        } finally {
+            site.indexable = prevIndexable;
+        }
     });
 });

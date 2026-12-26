@@ -9,7 +9,7 @@ interface ArticlePageProps {
     params: Promise<{ slug: string }>;
 }
 
-const RESERVED_SLUGS = new Set(['category', 'preview']);
+const RESERVED_SLUGS = new Set(['author', 'category', 'preview', 'search', 'tag']);
 
 export const dynamicParams = false;
 
